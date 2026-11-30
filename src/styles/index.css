@@ -17,6 +17,41 @@
   --font-sans: "Inter", system-ui, sans-serif;
 }
 
-body {
-  @apply bg-bg font-sans text-white;
+@layer base {
+  html {
+    color-scheme: dark;
+    scrollbar-gutter: stable;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--color-bg);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent);
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.72);
+    backdrop-filter: blur(2px);
+  }
+
+  body {
+    @apply bg-bg font-sans text-white antialiased;
+    background-image: radial-gradient(
+      ellipse at 50% -10%,
+      rgb(214 182 108 / 0.07),
+      transparent 60%
+    );
+    background-attachment: fixed;
+  }
 }

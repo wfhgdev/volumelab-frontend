@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Login } from '@/pages/login/Login'
+import { Progress } from '@/pages/progress/Progress'
 import { PATHS } from './paths'
 
 type AppRouterProps = {
@@ -20,6 +21,16 @@ export function AppRouter({ isAuthenticated, onLoginSuccess }: AppRouterProps) {
             <Navigate to={PATHS.HOME} replace />
           ) : (
             <Login onLoginSuccess={onLoginSuccess} />
+          )
+        }
+      />
+      <Route
+        path={PATHS.PROGRESS}
+        element={
+          isAuthenticated ? (
+            <Progress />
+          ) : (
+            <Navigate to={PATHS.LOGIN} replace />
           )
         }
       />
