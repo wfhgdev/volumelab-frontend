@@ -19,10 +19,10 @@ function buildLoginErrorMessage(error: unknown): string {
 
 export async function login(credentials: LoginCredentials): Promise<LoginResponse> {
   try {
-    const response = await api.post<LoginResponse>(LOGIN_ENDPOINT, credentials, {
+    const response = await api.post<{ access_token: string }>(LOGIN_ENDPOINT, credentials, {
       skipAuthRedirect: true,
     })
-    return response.data
+    return { token: response.data.access_token }
   } catch (error) {
     throw new Error(buildLoginErrorMessage(error), { cause: error })
   }
