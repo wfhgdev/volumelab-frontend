@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { Catalog } from '@/pages/catalog/Catalog'
 import { Login } from '@/pages/login/Login'
+import { ProtectedRoute } from './ProtectedRoute'
 import { PATHS } from './paths'
 
 type AppRouterProps = {
@@ -23,6 +25,9 @@ export function AppRouter({ isAuthenticated, onLoginSuccess }: AppRouterProps) {
           )
         }
       />
+      <Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
+        <Route path={PATHS.CATALOG} element={<Catalog />} />
+      </Route>
     </Routes>
   )
 }
