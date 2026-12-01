@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom'
 import { Logo } from '@/components/atoms/logo/Logo'
 import { TextLink } from '@/components/atoms/textLink/TextLink'
 import { LoginForm } from '@/components/organisms/loginForm/LoginForm'
@@ -9,8 +10,14 @@ type LoginProps = {
   onLoginSuccess: (token: string) => void
 }
 
+type LoginLocationState = {
+  registrationSuccess?: string
+}
+
 export function Login({ onLoginSuccess }: LoginProps) {
   const { login } = useAuth(onLoginSuccess)
+  const location = useLocation()
+  const registrationSuccess = (location.state as LoginLocationState | null)?.registrationSuccess
 
   return (
     <AuthLayout
@@ -24,10 +31,18 @@ export function Login({ onLoginSuccess }: LoginProps) {
       }
     >
       <Logo />
-      <h1 className="mt-6 text-[22px] font-bold tracking-[0.05em] text-accent-light">
+      <h1 className="mt-6 text-center text-[22px] font-bold tracking-[0.05em] text-accent-light">
         BIENVENIDO A VOLUMELAB
       </h1>
-      <div className="mt-24 w-full max-w-[280px]">
+      <div className={`${registrationSuccess ? 'mt-12' : 'mt-24'} w-full max-w-[280px]`}>
+        {registrationSuccess && (
+          <p
+            role="status"
+            className="mb-8 rounded-lg border border-accent-light/40 bg-accent-soft px-4 py-3 text-center text-sm text-accent-light"
+          >
+            {registrationSuccess}
+          </p>
+        )}
         <LoginForm onSubmit={login} />
       </div>
     </AuthLayout>

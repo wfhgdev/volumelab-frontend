@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Login } from '@/pages/login/Login'
+import { Register } from '@/pages/register/Register'
 import { PATHS } from './paths'
 
 type AppRouterProps = {
@@ -22,6 +23,10 @@ export function AppRouter({ isAuthenticated, onLoginSuccess }: AppRouterProps) {
             <Login onLoginSuccess={onLoginSuccess} />
           )
         }
+      />
+      <Route
+        path={PATHS.REGISTER}
+        element={isAuthenticated ? <Navigate to={PATHS.HOME} replace /> : <Register />}
       />
     </Routes>
   )
