@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { ExerciseDetail } from '@/pages/exerciseDetail/ExerciseDetail'
 import { Login } from '@/pages/login/Login'
 import { Register } from '@/pages/register/Register'
+import { ProtectedRoute } from './ProtectedRoute'
 import { PATHS } from './paths'
 
 type AppRouterProps = {
@@ -28,6 +30,9 @@ export function AppRouter({ isAuthenticated, onLoginSuccess }: AppRouterProps) {
         path={PATHS.REGISTER}
         element={isAuthenticated ? <Navigate to={PATHS.HOME} replace /> : <Register />}
       />
+      <Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
+        <Route path={PATHS.EXERCISE_DETAIL} element={<ExerciseDetail />} />
+      </Route>
     </Routes>
   )
 }
