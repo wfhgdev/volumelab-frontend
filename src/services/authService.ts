@@ -9,7 +9,7 @@ import type {
 } from '@/types/auth'
 import { RegisterServiceError } from '@/utils/authErrors'
 import api from './api'
-import { runRequest } from './serviceHelper'
+import { runRequest, type RequestOptions } from './serviceHelper'
 
 const LOGIN_ENDPOINT = '/auth/login'
 const REGISTER_ENDPOINT = '/auth/register'
@@ -123,9 +123,9 @@ export async function register(payload: RegisterPayload): Promise<RegisteredUser
   }
 }
 
-export function getCurrentUser(): Promise<RegisteredUserResponse> {
+export function getCurrentUser(options?: RequestOptions): Promise<RegisteredUserResponse> {
   return runRequest<RegisteredUserResponse>(
-    () => api.get<RegisteredUserResponse>(ME_ENDPOINT),
+    () => api.get<RegisteredUserResponse>(ME_ENDPOINT, { signal: options?.signal }),
     'No se pudo obtener el perfil del usuario.',
   )
 }

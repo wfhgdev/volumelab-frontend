@@ -6,7 +6,7 @@ import type {
   WorkoutSessionUpdate,
 } from '@/types/training'
 import api from './api'
-import { createCrudService, runRequest } from './serviceHelper'
+import { createCrudService, runRequest, type RequestOptions } from './serviceHelper'
 
 const workoutSessionCrud = createCrudService<
   WorkoutSession,
@@ -39,4 +39,32 @@ export function exportWorkoutSession(
       }),
     'No se pudo exportar la sesión de entrenamiento.',
   )
+}
+
+const SESSION_PAGE_SIZE = 500
+
+export async function listOwnSessionIds(
+  userId: number,
+  options?: RequestOptions,
+): Promise<Set<number>> {
+  const ownSessionIds = new Set<number>()
+  let skip = 0
+
+  while (true) {
+    const page = await workoutSessionCrud.list(
+      { user_id: userId, skip, limit: SESSION_PAGE_SIZE },
+      options,
+    )
+    for (const session of page) {
+      if (session.user_id === userId) {
+        ownSessionIds.add(session.id)
+      }
+    }
+    if (page.length < SESSION_PAGE_SIZE) {
+      break
+    }
+    skip += SESSION_PAGE_SIZE
+  }
+
+  return ownSessionIds
 }

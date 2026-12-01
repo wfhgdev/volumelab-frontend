@@ -6,7 +6,12 @@ import type {
   WorkoutScore,
 } from '@/types/tracking'
 import api from './api'
-import { createCrudService, runRequest } from './serviceHelper'
+import {
+  createCrudService,
+  getErrorStatus,
+  runRequest,
+  type RequestOptions,
+} from './serviceHelper'
 
 const BASE_PATH = '/workout-rates'
 
@@ -36,16 +41,44 @@ export function upsertWorkoutRate(payload: WorkoutRateCreate): Promise<WorkoutRa
   )
 }
 
-export function getWorkoutScore(workoutId: number): Promise<WorkoutScore> {
+export function getWorkoutScore(
+  workoutId: number,
+  options?: RequestOptions,
+): Promise<WorkoutScore> {
   return runRequest<WorkoutScore>(
-    () => api.get<WorkoutScore>(`${BASE_PATH}/workout/${workoutId}/score`),
+    () =>
+      api.get<WorkoutScore>(`${BASE_PATH}/workout/${workoutId}/score`, {
+        signal: options?.signal,
+      }),
     'No se pudo obtener la puntuación del ejercicio.',
   )
 }
 
-export function getUserWorkoutRate(workoutId: number, userId: number): Promise<WorkoutRate> {
+export function getUserWorkoutRate(
+  workoutId: number,
+  userId: number,
+  options?: RequestOptions,
+): Promise<WorkoutRate> {
   return runRequest<WorkoutRate>(
-    () => api.get<WorkoutRate>(`${BASE_PATH}/workout/${workoutId}/user/${userId}`),
+    () =>
+      api.get<WorkoutRate>(`${BASE_PATH}/workout/${workoutId}/user/${userId}`, {
+        signal: options?.signal,
+      }),
     'No se pudo obtener la valoración del usuario.',
   )
+}
+
+export async function getOptionalUserWorkoutRate(
+  workoutId: number,
+  userId: number,
+  options?: RequestOptions,
+): Promise<WorkoutRate | null> {
+  try {
+    return await getUserWorkoutRate(workoutId, userId, options)
+  } catch (error) {
+    if (getErrorStatus(error) === 404) {
+      return null
+    }
+    throw error
+  }
 }

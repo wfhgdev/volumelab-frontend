@@ -1,5 +1,15 @@
-import { isAxiosError } from 'axios'
+import { isAxiosError, type AxiosRequestConfig } from 'axios'
 import api from './api'
+
+export class ServiceError extends Error {
+  status?: number
+
+  constructor(message: string, status?: number, cause?: unknown) {
+    super(message, { cause })
+    this.name = 'ServiceError'
+    this.status = status
+  }
+}
 
 function extractApiDetailMessage(detail: unknown): string | null {
   if (typeof detail === 'string' && detail.trim()) {
@@ -14,16 +24,47 @@ function extractApiDetailMessage(detail: unknown): string | null {
   return null
 }
 
+export function getErrorStatus(error: unknown): number | undefined {
+  if (error instanceof ServiceError && error.status !== undefined) {
+    return error.status
+  }
+  if (isAxiosError(error)) {
+    return error.response?.status
+  }
+  if (error instanceof Error && isAxiosError(error.cause)) {
+    return error.cause.response?.status
+  }
+  return undefined
+}
+
+export function isRequestCanceled(error: unknown): boolean {
+  if (isAxiosError(error) && error.code === 'ERR_CANCELED') {
+    return true
+  }
+  if (error instanceof Error) {
+    if (error.name === 'CanceledError' || error.name === 'AbortError') {
+      return true
+    }
+    if (isAxiosError(error.cause) && error.cause.code === 'ERR_CANCELED') {
+      return true
+    }
+  }
+  return false
+}
+
 export function toServiceError(error: unknown, fallbackMessage: string): Error {
+  if (isRequestCanceled(error)) {
+    return error instanceof Error ? error : new Error('Solicitud cancelada.', { cause: error })
+  }
   if (!isAxiosError(error)) {
-    return new Error('Ha ocurrido un error inesperado.', { cause: error })
+    return new ServiceError('Ha ocurrido un error inesperado.', undefined, error)
   }
   if (!error.response) {
-    return new Error('No se pudo conectar con el servidor.', { cause: error })
+    return new ServiceError('No se pudo conectar con el servidor.', undefined, error)
   }
   const detail = (error.response.data as { detail?: unknown } | undefined)?.detail
   const detailMessage = extractApiDetailMessage(detail)
-  return new Error(detailMessage ?? fallbackMessage, { cause: error })
+  return new ServiceError(detailMessage ?? fallbackMessage, error.response.status, error)
 }
 
 export async function runRequest<T>(
@@ -57,15 +98,25 @@ type CrudMessages = {
   remove: string
 }
 
+export type RequestOptions = {
+  signal?: AbortSignal
+}
+
 export function createCrudService<TItem, TCreate, TUpdate, TListParams extends object>(
   basePath: string,
   messages: CrudMessages,
 ) {
   return {
-    list: (params?: TListParams) =>
-      runRequest<TItem[]>(() => api.get<TItem[]>(`${basePath}/`, { params }), messages.list),
-    getById: (id: number) =>
-      runRequest<TItem>(() => api.get<TItem>(`${basePath}/${id}`), messages.get),
+    list: (params?: TListParams, options?: RequestOptions) =>
+      runRequest<TItem[]>(
+        () => api.get<TItem[]>(`${basePath}/`, { params, signal: options?.signal }),
+        messages.list,
+      ),
+    getById: (id: number, options?: RequestOptions) =>
+      runRequest<TItem>(
+        () => api.get<TItem>(`${basePath}/${id}`, { signal: options?.signal } as AxiosRequestConfig),
+        messages.get,
+      ),
     create: (payload: TCreate) =>
       runRequest<TItem>(() => api.post<TItem>(`${basePath}/`, payload), messages.create),
     update: (id: number, payload: TUpdate) =>

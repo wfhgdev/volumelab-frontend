@@ -5,13 +5,16 @@ import type {
   MuscleWorkoutUpdate,
 } from '@/types/catalog'
 import api from './api'
-import { runRequest, runVoidRequest } from './serviceHelper'
+import { runRequest, runVoidRequest, type RequestOptions } from './serviceHelper'
 
 const BASE_PATH = '/muscle-workouts'
 
-export function listMuscleWorkouts(params?: MuscleWorkoutListParams): Promise<MuscleWorkout[]> {
+export function listMuscleWorkouts(
+  params?: MuscleWorkoutListParams,
+  options?: RequestOptions,
+): Promise<MuscleWorkout[]> {
   return runRequest<MuscleWorkout[]>(
-    () => api.get<MuscleWorkout[]>(`${BASE_PATH}/`, { params }),
+    () => api.get<MuscleWorkout[]>(`${BASE_PATH}/`, { params, signal: options?.signal }),
     'No se pudieron obtener las asociaciones musculares.',
   )
 }
