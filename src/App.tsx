@@ -19,7 +19,13 @@ function App() {
     setIsAuthenticated(false)
   }
 
-  return <AppRouter isAuthenticated={isAuthenticated} onLoginSuccess={handleLoginSuccess} onLogout={handleLogout} />
+  return (
+    <AppRouter
+      isAuthenticated={isAuthenticated}
+      onLoginSuccess={handleLoginSuccess}
+      onLogout={handleLogout}
+    />
+  )
 }
 
 export default App

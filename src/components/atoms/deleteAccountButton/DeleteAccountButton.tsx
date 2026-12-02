@@ -1,0 +1,15 @@
+type DeleteAccountButtonProps = {
+  onClick: () => void
+}
+
+export function DeleteAccountButton({ onClick }: DeleteAccountButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center gap-2 rounded-xl border border-danger bg-transparent px-4 py-3 text-left text-sm font-medium text-danger transition-colors hover:bg-danger hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+    >
+      <span aria-hidden="true">🗑</span> Eliminar cuenta
+    </button>
+  )
+}
