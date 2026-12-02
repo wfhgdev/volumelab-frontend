@@ -266,6 +266,30 @@ export async function fetchPublicSessions(
   }
 }
 
+export async function fetchPublicSessionsCount(
+  userId: number,
+  signal?: AbortSignal,
+): Promise<number> {
+  try {
+    const response = await api.get<PublicSession[]>(WORKOUT_SESSIONS_ENDPOINT, {
+      params: {
+        public: true,
+        limit: DEFAULT_MUSCLE_WORKOUTS_LIMIT,
+      },
+      signal,
+    })
+    return response.data.filter((session) => session.user_id === userId && session.public).length
+  } catch (error) {
+    if (isRequestCanceled(error)) {
+      throw error
+    }
+    throw new Error(
+      buildCatalogErrorMessage(error, 'No se pudo obtener el conteo de sesiones públicas.'),
+      { cause: error },
+    )
+  }
+}
+
 export async function fetchSessionScore(
   sessionId: number,
   signal?: AbortSignal,

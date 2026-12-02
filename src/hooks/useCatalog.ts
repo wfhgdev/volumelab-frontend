@@ -4,9 +4,9 @@ import {
   fetchMuscleGroups,
   fetchMuscleWorkoutsByGroup,
   fetchPublicSessions,
+  fetchPublicSessionsCount,
   fetchPublicWorkoutsCount,
   fetchSessionScoresBatch,
-  fetchWorkoutById,
   fetchWorkouts,
   fetchWorkoutScoresBatch,
   isRequestCanceled,
@@ -21,6 +21,7 @@ import {
 } from '@/types/catalog'
 
 const CATALOG_PAGE_SIZE = 20
+const WORKOUTS_BATCH_LIMIT = 500
 const FALLBACK_EXERCISES_ERROR = 'No se pudieron cargar los ejercicios.'
 const FALLBACK_SESSIONS_ERROR = 'No se pudieron cargar las sesiones públicas.'
 
@@ -46,6 +47,24 @@ export type UseCatalogResult = {
   retrySessions: () => void
   publicExercisesCount: number
   publicExercisesLimit: number
+  publicSessionsCount: number
+  publicSessionsLimit: number
+}
+
+function compareSpanishText(first: string, second: string): number {
+  return first.localeCompare(second, 'es', { sensitivity: 'base' })
+}
+
+function sortByNameAlphabetically<T extends { name: string }>(items: T[]): T[] {
+  return [...items].sort((first, second) => compareSpanishText(first.name, second.name))
+}
+
+function sortSessionsAlphabetically(
+  sessions: PublicSessionCatalogItem[],
+): PublicSessionCatalogItem[] {
+  return [...sessions].sort((first, second) =>
+    compareSpanishText(first.title ?? 'Sesión sin título', second.title ?? 'Sesión sin título'),
+  )
 }
 
 function extractErrorMessage(error: unknown, fallbackMessage: string): string {
@@ -61,68 +80,42 @@ function mergeUniqueById<T extends { id: number }>(existing: T[], incoming: T[])
   return [...existing, ...uniqueIncoming]
 }
 
-async function resolveActiveWorkoutsPage(
-  workoutIds: number[],
-  signal: AbortSignal,
-): Promise<ExerciseCatalogItem[]> {
-  if (workoutIds.length === 0) {
-    return []
+async function fetchAllSortedWorkouts(signal: AbortSignal): Promise<Workout[]> {
+  const collected: Workout[] = []
+  let skip = 0
+
+  while (true) {
+    const batch = await fetchWorkouts(
+      { skip, limit: WORKOUTS_BATCH_LIMIT, state: true },
+      signal,
+    )
+    collected.push(...batch)
+    if (batch.length < WORKOUTS_BATCH_LIMIT) {
+      break
+    }
+    skip += batch.length
   }
 
-  const resolvedWorkouts = await Promise.all(
-    workoutIds.map(async (workoutId): Promise<Workout | null> => {
-      try {
-        return await fetchWorkoutById(workoutId, signal)
-      } catch (error) {
-        if (isRequestCanceled(error)) {
-          throw error
-        }
-        return null
-      }
-    }),
-  )
-
-  const activeWorkouts = resolvedWorkouts.filter(
-    (workout): workout is Workout => workout !== null && workout.state,
-  )
-
-  if (activeWorkouts.length === 0) {
-    return []
-  }
-
-  const scores = await fetchWorkoutScoresBatch(
-    activeWorkouts.map((workout) => workout.id),
-    signal,
-  )
-
-  return activeWorkouts.map((workout) => ({
-    ...workout,
-    score: scores[workout.id] ?? null,
-  }))
+  return sortByNameAlphabetically(collected)
 }
 
-async function fetchUnfilteredWorkoutsPage(
-  skip: number,
+async function attachWorkoutScores(
+  workouts: Workout[],
   signal: AbortSignal,
-): Promise<{ items: ExerciseCatalogItem[]; fetchedCount: number; hasMore: boolean }> {
-  const workouts = await fetchWorkouts(
-    { skip, limit: CATALOG_PAGE_SIZE, state: true },
-    signal,
-  )
+): Promise<ExerciseCatalogItem[]> {
+  if (workouts.length === 0) {
+    return []
+  }
+
   const scores = await fetchWorkoutScoresBatch(
     workouts.map((workout) => workout.id),
     signal,
   )
-  const items = workouts.map((workout) => ({
+
+  return workouts.map((workout) => ({
     ...workout,
     score: scores[workout.id] ?? null,
   }))
-
-  return {
-    items,
-    fetchedCount: workouts.length,
-    hasMore: workouts.length === CATALOG_PAGE_SIZE,
-  }
 }
 
 async function fetchPublicSessionsPage(
@@ -137,10 +130,12 @@ async function fetchPublicSessionsPage(
     sessions.map((session) => session.id),
     signal,
   )
-  const items = sessions.map((session) => ({
-    ...session,
-    score: scores[session.id] ?? null,
-  }))
+  const items = sortSessionsAlphabetically(
+    sessions.map((session) => ({
+      ...session,
+      score: scores[session.id] ?? null,
+    })),
+  )
 
   return {
     items,
@@ -170,8 +165,10 @@ export function useCatalog(): UseCatalogResult {
   const [sessionsReloadKey, setSessionsReloadKey] = useState<number>(0)
 
   const [publicExercisesCount, setPublicExercisesCount] = useState<number>(0)
+  const [publicSessionsCount, setPublicSessionsCount] = useState<number>(0)
 
-  const filteredWorkoutIdsRef = useRef<number[] | null>(null)
+  const allSortedWorkoutsRef = useRef<Workout[] | null>(null)
+  const activeSortedWorkoutsRef = useRef<Workout[]>([])
   const exercisesOffsetRef = useRef<number>(0)
   const sessionsOffsetRef = useRef<number>(0)
   const exercisesMoreAbortRef = useRef<AbortController | null>(null)
@@ -184,7 +181,7 @@ export function useCatalog(): UseCatalogResult {
       try {
         const groups = await fetchMuscleGroups(controller.signal)
         if (!controller.signal.aborted) {
-          setMuscleGroups(groups)
+          setMuscleGroups(sortByNameAlphabetically(groups))
         }
       } catch (error) {
         if (isRequestCanceled(error)) {
@@ -206,9 +203,13 @@ export function useCatalog(): UseCatalogResult {
     async function loadPublicQuota() {
       try {
         const user = await getCurrentUser(controller.signal)
-        const count = await fetchPublicWorkoutsCount(user.id, controller.signal)
+        const [exercisesCount, sessionsCount] = await Promise.all([
+          fetchPublicWorkoutsCount(user.id, controller.signal),
+          fetchPublicSessionsCount(user.id, controller.signal),
+        ])
         if (!controller.signal.aborted) {
-          setPublicExercisesCount(count)
+          setPublicExercisesCount(exercisesCount)
+          setPublicSessionsCount(sessionsCount)
         }
       } catch (error) {
         if (isRequestCanceled(error)) {
@@ -216,6 +217,7 @@ export function useCatalog(): UseCatalogResult {
         }
         if (!controller.signal.aborted) {
           setPublicExercisesCount(0)
+          setPublicSessionsCount(0)
         }
       }
     }
@@ -232,36 +234,38 @@ export function useCatalog(): UseCatalogResult {
 
     async function loadInitialExercises() {
       try {
-        if (selectedMuscleGroupId === null) {
-          filteredWorkoutIdsRef.current = null
-          const page = await fetchUnfilteredWorkoutsPage(0, controller.signal)
+        let allWorkouts = allSortedWorkoutsRef.current
+        if (allWorkouts === null) {
+          allWorkouts = await fetchAllSortedWorkouts(controller.signal)
           if (controller.signal.aborted) {
             return
           }
-          exercisesOffsetRef.current = page.fetchedCount
-          setExercises(page.items)
-          setHasMoreExercises(page.hasMore)
-          setExercisesError(null)
-          setIsLoadingExercises(false)
-          return
+          allSortedWorkoutsRef.current = allWorkouts
         }
 
-        const relations = await fetchMuscleWorkoutsByGroup(
-          selectedMuscleGroupId,
-          controller.signal,
-        )
-        const uniqueIds = Array.from(
-          new Set(relations.map((relation) => relation.workout_id)),
-        )
-        filteredWorkoutIdsRef.current = uniqueIds
-        const firstSlice = uniqueIds.slice(0, CATALOG_PAGE_SIZE)
-        const items = await resolveActiveWorkoutsPage(firstSlice, controller.signal)
+        let targetWorkouts = allWorkouts
+        if (selectedMuscleGroupId !== null) {
+          const relations = await fetchMuscleWorkoutsByGroup(
+            selectedMuscleGroupId,
+            controller.signal,
+          )
+          if (controller.signal.aborted) {
+            return
+          }
+          const matchingIds = new Set(relations.map((relation) => relation.workout_id))
+          targetWorkouts = allWorkouts.filter((workout) => matchingIds.has(workout.id))
+        }
+
+        activeSortedWorkoutsRef.current = targetWorkouts
+        const firstSlice = targetWorkouts.slice(0, CATALOG_PAGE_SIZE)
+        const items = await attachWorkoutScores(firstSlice, controller.signal)
         if (controller.signal.aborted) {
           return
         }
+
         exercisesOffsetRef.current = firstSlice.length
         setExercises(items)
-        setHasMoreExercises(firstSlice.length < uniqueIds.length)
+        setHasMoreExercises(firstSlice.length < targetWorkouts.length)
         setExercisesError(null)
         setIsLoadingExercises(false)
       } catch (error) {
@@ -339,7 +343,7 @@ export function useCatalog(): UseCatalogResult {
         return
       }
       exercisesMoreAbortRef.current?.abort()
-      filteredWorkoutIdsRef.current = null
+      activeSortedWorkoutsRef.current = []
       exercisesOffsetRef.current = 0
       setSelectedMuscleGroupIdState(muscleGroupId)
       setExercises([])
@@ -365,32 +369,18 @@ export function useCatalog(): UseCatalogResult {
 
     async function fetchNextExercisesPage() {
       try {
-        if (selectedMuscleGroupId === null) {
-          const page = await fetchUnfilteredWorkoutsPage(
-            exercisesOffsetRef.current,
-            controller.signal,
-          )
-          if (controller.signal.aborted) {
-            return
-          }
-          exercisesOffsetRef.current += page.fetchedCount
-          setExercises((previous) => mergeUniqueById(previous, page.items))
-          setHasMoreExercises(page.hasMore)
-          return
-        }
-
-        const allIds = filteredWorkoutIdsRef.current ?? []
-        const nextSlice = allIds.slice(
+        const targetWorkouts = activeSortedWorkoutsRef.current
+        const nextSlice = targetWorkouts.slice(
           exercisesOffsetRef.current,
           exercisesOffsetRef.current + CATALOG_PAGE_SIZE,
         )
-        const items = await resolveActiveWorkoutsPage(nextSlice, controller.signal)
+        const items = await attachWorkoutScores(nextSlice, controller.signal)
         if (controller.signal.aborted) {
           return
         }
         exercisesOffsetRef.current += nextSlice.length
         setExercises((previous) => mergeUniqueById(previous, items))
-        setHasMoreExercises(exercisesOffsetRef.current < allIds.length)
+        setHasMoreExercises(exercisesOffsetRef.current < targetWorkouts.length)
       } catch (error) {
         if (isRequestCanceled(error) || controller.signal.aborted) {
           return
@@ -404,11 +394,12 @@ export function useCatalog(): UseCatalogResult {
     }
 
     void fetchNextExercisesPage()
-  }, [hasMoreExercises, isLoadingExercises, isLoadingMoreExercises, selectedMuscleGroupId])
+  }, [hasMoreExercises, isLoadingExercises, isLoadingMoreExercises])
 
   const retryExercises = useCallback(() => {
     exercisesMoreAbortRef.current?.abort()
-    filteredWorkoutIdsRef.current = null
+    allSortedWorkoutsRef.current = null
+    activeSortedWorkoutsRef.current = []
     exercisesOffsetRef.current = 0
     setExercises([])
     setHasMoreExercises(false)
@@ -440,7 +431,9 @@ export function useCatalog(): UseCatalogResult {
           return
         }
         sessionsOffsetRef.current += page.fetchedCount
-        setPublicSessions((previous) => mergeUniqueById(previous, page.items))
+        setPublicSessions((previous) =>
+          sortSessionsAlphabetically(mergeUniqueById(previous, page.items)),
+        )
         setHasMoreSessions(page.hasMore)
       } catch (error) {
         if (isRequestCanceled(error) || controller.signal.aborted) {
@@ -491,5 +484,7 @@ export function useCatalog(): UseCatalogResult {
     retrySessions,
     publicExercisesCount,
     publicExercisesLimit: PUBLIC_EXERCISES_LIMIT,
+    publicSessionsCount,
+    publicSessionsLimit: PUBLIC_EXERCISES_LIMIT,
   }
 }

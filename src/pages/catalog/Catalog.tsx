@@ -172,6 +172,8 @@ export function Catalog() {
     retrySessions,
     publicExercisesCount,
     publicExercisesLimit,
+    publicSessionsCount,
+    publicSessionsLimit,
   } = useCatalog()
 
   const [statusNotice, setStatusNotice] = useState<string | null>(null)
@@ -213,7 +215,11 @@ export function Catalog() {
   }
 
   function handleCreateClick() {
-    showStatusNotice('La creación de ejercicios estará disponible próximamente.')
+    const message =
+      activeTab === 'exercises'
+        ? 'La creación de ejercicios estará disponible próximamente.'
+        : 'La creación de sesiones estará disponible próximamente.'
+    showStatusNotice(message)
   }
 
   const headerContent = (
@@ -223,15 +229,20 @@ export function Catalog() {
     />
   )
 
-  const footerContent =
-    activeTab === 'exercises' ? (
-      <CatalogFooter
-        onCreateClick={handleCreateClick}
-        publicCount={publicExercisesCount}
-        publicLimit={publicExercisesLimit}
-        isLimitReached={publicExercisesCount >= publicExercisesLimit}
-      />
-    ) : undefined
+  const isExercisesTab = activeTab === 'exercises'
+  const activePublicCount = isExercisesTab ? publicExercisesCount : publicSessionsCount
+  const activePublicLimit = isExercisesTab ? publicExercisesLimit : publicSessionsLimit
+
+  const footerContent = (
+    <CatalogFooter
+      onCreateClick={handleCreateClick}
+      createLabel={isExercisesTab ? '+ Crear ejercicio' : '+ Crear sesión'}
+      quotaLabel={isExercisesTab ? 'públicos' : 'públicas'}
+      publicCount={activePublicCount}
+      publicLimit={activePublicLimit}
+      isLimitReached={activePublicCount >= activePublicLimit}
+    />
+  )
 
   return (
     <AppLayout header={headerContent} footer={footerContent}>

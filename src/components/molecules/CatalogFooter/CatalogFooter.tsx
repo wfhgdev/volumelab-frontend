@@ -5,6 +5,8 @@ export type CatalogFooterProps = {
   onCreateClick: () => void
   publicCount: number
   publicLimit: number
+  createLabel?: string
+  quotaLabel?: string
   isLimitReached?: boolean
   className?: string
 }
@@ -13,6 +15,8 @@ export function CatalogFooter({
   onCreateClick,
   publicCount,
   publicLimit,
+  createLabel = '+ Crear ejercicio',
+  quotaLabel = 'públicos',
   isLimitReached = false,
   className = '',
 }: CatalogFooterProps) {
@@ -25,13 +29,13 @@ export function CatalogFooter({
           disabled={isLimitReached}
           className="cursor-pointer text-base font-semibold tracking-normal disabled:cursor-not-allowed"
         >
-          + Crear ejercicio
+          {createLabel}
         </Button>
       </div>
       <QuotaCounter
         current={publicCount}
         max={publicLimit}
-        label="públicos"
+        label={quotaLabel}
       />
     </div>
   )
