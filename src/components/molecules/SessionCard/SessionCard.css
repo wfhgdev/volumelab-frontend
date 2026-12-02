@@ -1,0 +1,6 @@
+.session-card { display: flex; flex-direction: column; justify-content: flex-end; gap: .75rem; min-height: 11rem; height: 100%; padding: 1.25rem; border: 1px solid #d6b66c20; border-radius: 1.25rem; background: linear-gradient(145deg, #393226, #211f1a); }
+.session-card h3 { margin: 0 0 .4rem; font-size: 1.15rem; overflow-wrap: anywhere; }
+.session-card p { margin: 0; }
+.session-card time, .session-card__observation { font-size: .875rem; color: var(--color-placeholder); }
+.session-card__visibility { align-self: flex-start; margin-bottom: auto; padding: .25rem .6rem; border: 1px solid #d6b66c40; border-radius: 2rem; color: var(--color-accent-light); font-size: .875rem; }
+.session-card__observation { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }

@@ -1,0 +1,18 @@
+.carousel { min-width: 0; scroll-margin-top: 1rem; }
+.carousel__heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: .85rem; }
+.carousel h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+.carousel__controls { display: flex; gap: .25rem; }
+.carousel__controls button { min-height: 2.75rem; padding: .25rem .5rem; border: 0; background: transparent; color: var(--color-accent-light); font: inherit; font-size: .875rem; cursor: pointer; }
+.carousel__controls button:disabled { opacity: .4; cursor: default; }
+.carousel__track { position: relative; display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; border-radius: 1.25rem; }
+.carousel__slide { flex: 0 0 clamp(12rem, 27vw, 18rem); scroll-snap-align: start; }
+.carousel--featured .carousel__slide { flex-basis: 100%; }
+.carousel--featured .session-card { min-height: clamp(16rem, 55vw, 23rem); padding: 1.75rem; }
+.carousel--featured .session-card h3 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+.carousel__pagination { display: flex; justify-content: center; flex-wrap: wrap; }
+.carousel__pagination button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; cursor: pointer; }
+.carousel__pagination span { width: 1.25rem; height: .2rem; border-radius: 1rem; background: var(--color-line); }
+.carousel__pagination [aria-current] span { background: var(--color-accent-light); }
+.carousel__empty { padding: 2rem 1rem; border: 1px dashed var(--color-line); border-radius: 1.25rem; color: var(--color-placeholder); }
+.carousel :focus-visible { outline: 2px solid var(--color-accent-light); outline-offset: -3px; }
+@media (prefers-reduced-motion: reduce) { .carousel__track { scroll-behavior: auto; } }
