@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
+import { LogoutButton } from '@/components/atoms/LogoutButton/LogoutButton'
 import { UserGreeting } from '@/components/molecules/UserGreeting/UserGreeting'
 import './HomeHeader.css'
 
@@ -38,7 +39,13 @@ export function HomeHeader({ name, onSearch, onLogout }: HomeHeaderProps) {
         <a href="#current-week" onClick={() => setIsMenuOpen(false)}>Semana actual</a>
         <a href="#recent-sessions" onClick={() => setIsMenuOpen(false)}>Últimas sesiones</a>
         <button type="button" onClick={() => { setIsMenuOpen(false); onSearch() }}>Buscar</button>
-        <button type="button" onClick={onLogout}>Cerrar sesión</button>
+        <LogoutButton
+          variant="menu"
+          onClick={() => {
+            setIsMenuOpen(false)
+            onLogout()
+          }}
+        />
       </nav>}
     </div>
     <UserGreeting name={name} />

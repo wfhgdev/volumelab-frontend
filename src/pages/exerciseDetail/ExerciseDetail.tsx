@@ -2,6 +2,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { BackButton } from '@/components/atoms/backButton/BackButton'
 import { Badge } from '@/components/atoms/badge/Badge'
 import { Button } from '@/components/atoms/button/Button'
+import { LogoutButton } from '@/components/atoms/LogoutButton/LogoutButton'
 import { ExerciseHeaderCard } from '@/components/organisms/exerciseHeaderCard/ExerciseHeaderCard'
 import { MuscleBreakdownCard } from '@/components/organisms/muscleBreakdownCard/MuscleBreakdownCard'
 import { PersonalHistoryCard } from '@/components/organisms/personalHistoryCard/PersonalHistoryCard'
@@ -21,7 +22,11 @@ function ExerciseDetailSkeleton() {
   )
 }
 
-export function ExerciseDetail() {
+type ExerciseDetailProps = {
+  onLogout: () => void
+}
+
+export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const exerciseId = parseExerciseId(id)
@@ -45,6 +50,7 @@ export function ExerciseDetail() {
     <header className="mb-6 flex items-center gap-3">
       <BackButton onClick={() => navigate(-1)} />
       {data && <Badge>{getExerciseTypeLabel(data.exerciseType)}</Badge>}
+      <LogoutButton onClick={onLogout} className="ml-auto" />
     </header>
   )
 

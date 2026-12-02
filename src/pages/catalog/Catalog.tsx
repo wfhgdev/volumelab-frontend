@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { LogoutButton } from '@/components/atoms/LogoutButton/LogoutButton'
 import { Rating } from '@/components/atoms/Rating/Rating'
 import { CatalogFooter } from '@/components/molecules/CatalogFooter/CatalogFooter'
 import {
@@ -148,7 +149,11 @@ function PublicSessionsSection({
   )
 }
 
-export function Catalog() {
+type CatalogProps = {
+  onLogout: () => void
+}
+
+export function Catalog({ onLogout }: CatalogProps) {
   const navigate = useNavigate()
   const {
     activeTab,
@@ -225,7 +230,7 @@ export function Catalog() {
   const headerContent = (
     <PageHeader
       title="Explorar"
-      rightAction={<div aria-hidden="true" className="h-11 w-11 rounded-full bg-surface" />}
+      rightAction={<LogoutButton onClick={onLogout} />}
     />
   )
 

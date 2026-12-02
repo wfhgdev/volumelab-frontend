@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Logo } from '@/components/atoms/logo/Logo'
+import { LogoutButton } from '@/components/atoms/LogoutButton/LogoutButton'
 
 export type AppLayoutProps = {
   children: ReactNode
@@ -46,13 +47,7 @@ function DashboardLayout({
                 {userEmail}
               </span>
             )}
-            <button
-              type="button"
-              onClick={onLogout}
-              className="rounded-full border border-line px-4 py-2 text-sm font-medium text-muted transition-colors hover:border-accent-light hover:text-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light"
-            >
-              Cerrar sesión
-            </button>
+            <LogoutButton onClick={onLogout} variant="pill" />
           </div>
         </div>
       </header>
