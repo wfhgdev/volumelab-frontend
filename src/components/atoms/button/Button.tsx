@@ -1,11 +1,12 @@
 import type { ButtonHTMLAttributes } from 'react'
 
 export type ButtonVariant = 'primary' | 'outline'
-export type ButtonSize = 'md' | 'sm'
+export type ButtonSize = 'md' | 'sm' | 'compact' | 'cta'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: ButtonVariant
   size?: ButtonSize
+  fullWidth?: boolean
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
@@ -14,19 +15,24 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 }
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  md: 'h-[50px] w-full text-xl tracking-[0.04em]',
-  sm: 'h-10 w-full text-sm tracking-[0.02em]',
+  md: 'h-[50px] rounded-[30px] text-xl font-medium tracking-[0.04em]',
+  sm: 'h-10 rounded-[30px] text-sm font-medium tracking-[0.02em]',
+  compact: 'h-11 rounded-[22px] px-[14px] text-[13px] font-semibold',
+  cta: 'h-12 rounded-3xl text-[15px] font-semibold',
 }
 
 export function Button({
   variant = 'primary',
   size = 'md',
+  fullWidth = true,
   className = '',
   ...props
 }: ButtonProps) {
+  const widthClass = fullWidth ? 'w-full' : 'w-auto'
+
   return (
     <button
-      className={`cursor-pointer rounded-[30px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-60 ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`}
+      className={`cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-60 ${widthClass} ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
       {...props}
     />
   )
