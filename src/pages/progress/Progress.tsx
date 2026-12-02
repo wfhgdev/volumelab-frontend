@@ -1,21 +1,25 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
-import { PATHS } from '@/routes/paths'
-import { AUTH_TOKEN_KEY } from '@/services/api'
 import {
   getWeightHistory,
   getCurrentUser,
+  getWorkoutSessions,
+  getWorkoutSets,
   createWeightEntry,
   deleteUser,
   type AppUser,
   type WeightHistory,
 } from '@/services/progressService'
+import { buildWeeklyVolume, type WeeklyVolumePoint } from '@/utils/weeklyVolume'
 import { TabSelector } from '@/components/molecules/tabSelector/TabSelector'
 import { RegisterWeightDialog } from '@/components/molecules/registerWeightDialog/RegisterWeightDialog'
 import { VolumeChartCard } from '@/components/organisms/volumeChartCard/VolumeChartCard'
 import { BodyWeightCard } from '@/components/organisms/bodyWeightCard/BodyWeightCard'
 import { ProfileSection } from '@/components/molecules/profileSection/ProfileSection'
+
+type ProgressProps = {
+  onLogout: () => void
+}
 
 function LoadingState({ onLogout }: { onLogout: () => void }) {
   return (
@@ -32,14 +36,14 @@ function LoadingState({ onLogout }: { onLogout: () => void }) {
   )
 }
 
-export function Progress() {
+export function Progress({ onLogout }: ProgressProps) {
   const [weightHistory, setWeightHistory] = useState<WeightHistory[]>([])
+  const [weeklyVolume, setWeeklyVolume] = useState<WeeklyVolumePoint[]>([])
   const [user, setUser] = useState<AppUser | null>(null)
   const [activeTab, setActiveTab] = useState('Volumen')
   const [isRegisterOpen, setIsRegisterOpen] = useState(false)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const navigate = useNavigate()
 
   const latestWeight =
     weightHistory.length > 0 ? weightHistory[weightHistory.length - 1].weight_kg : null
@@ -56,17 +60,21 @@ export function Progress() {
 
     async function load() {
       try {
-        const [history, currentUser] = await Promise.all([
-          getWeightHistory(),
-          getCurrentUser(),
+        const currentUser = await getCurrentUser()
+        const [history, sessions, sets] = await Promise.all([
+          getWeightHistory(currentUser.id),
+          getWorkoutSessions(currentUser.id),
+          getWorkoutSets(),
         ])
         if (!isActive) return
+
         setWeightHistory(
           [...history].sort(
             (first, second) =>
               new Date(first.created_at).getTime() - new Date(second.created_at).getTime(),
           ),
         )
+        setWeeklyVolume(buildWeeklyVolume(sessions, sets, currentUser.id))
         setUser(currentUser)
       } catch {
         if (isActive) setError('No se pudo cargar tu progreso. Inténtalo de nuevo.')
@@ -91,11 +99,6 @@ export function Progress() {
     )
   }
 
-  function handleLogout() {
-    localStorage.removeItem(AUTH_TOKEN_KEY)
-    window.location.assign(PATHS.LOGIN)
-  }
-
   function handleExportCsv() {
     const header = 'date,weight_kg\n'
     const body = weightHistory
@@ -117,17 +120,16 @@ export function Progress() {
     try {
       const userId = user?.id ?? (await getCurrentUser()).id
       await deleteUser(userId)
-      localStorage.removeItem(AUTH_TOKEN_KEY)
-      navigate(PATHS.LOGIN, { replace: true })
+      onLogout()
     } catch {
       window.alert('No se pudo eliminar la cuenta. Inténtalo de nuevo.')
     }
   }
 
-  if (loading) return <LoadingState onLogout={handleLogout} />
+  if (loading) return <LoadingState onLogout={onLogout} />
 
   return (
-    <AppLayout userEmail={user?.email} onLogout={handleLogout}>
+    <AppLayout userEmail={user?.email} onLogout={onLogout}>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-semibold tracking-[0.2em] text-accent-light uppercase">
@@ -165,7 +167,7 @@ export function Progress() {
       <div className="mt-4 grid items-stretch gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           {activeTab === 'Volumen' ? (
-            <VolumeChartCard data={weightHistory} />
+            <VolumeChartCard data={weeklyVolume} />
           ) : (
             <section className="flex h-full min-h-64 flex-col items-center justify-center rounded-2xl border border-line bg-surface p-6 text-center">
               <p className="text-[11px] font-semibold tracking-[0.18em] text-muted uppercase">

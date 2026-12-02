@@ -1,37 +1,49 @@
-import { LineChart } from '@/components/atoms/lineChart/LineChart'
+import { LineChart, type ChartPoint } from '@/components/atoms/lineChart/LineChart'
 import { RegisterWeightButton } from '@/components/atoms/registerWeightButton/RegisterWeightButton'
 
-const VIEW_WIDTH = 300
-const VIEW_HEIGHT = 80
 const MAX_POINTS = 8
 
+type WeightValue = number | string
+
 type BodyWeightCardProps = {
-  latestWeight: number | null
-  data: Array<{ weight_kg: number; created_at: string }>
+  latestWeight: WeightValue | null
+  data: Array<{ weight_kg: WeightValue; created_at: string }>
   onRegister: () => void
 }
 
-function buildPoints(data: BodyWeightCardProps['data']): string {
-  const values = data.slice(-MAX_POINTS).map((entry) => entry.weight_kg)
-  if (values.length < 2) return `0,${VIEW_HEIGHT / 2} ${VIEW_WIDTH},${VIEW_HEIGHT / 2}`
+const dateFormatter = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+})
 
-  const min = Math.min(...values)
-  const max = Math.max(...values)
-  const range = max - min || 1
+function toNumber(value: WeightValue | null): number | null {
+  if (value === null || value === undefined || value === '') return null
+  const parsed = typeof value === 'number' ? value : Number(value)
+  return Number.isFinite(parsed) ? parsed : null
+}
 
-  return values
-    .map((value, index) => {
-      const x = (index / (values.length - 1)) * VIEW_WIDTH
-      const y = VIEW_HEIGHT - 6 - ((value - min) / range) * (VIEW_HEIGHT - 18)
-      return `${x.toFixed(1)},${y.toFixed(1)}`
-    })
-    .join(' ')
+function formatWeightDate(createdAt: string): string {
+  const datePart = createdAt.slice(0, 10)
+  return dateFormatter.format(new Date(`${datePart}T00:00:00Z`))
 }
 
 export function BodyWeightCard({ latestWeight, data, onRegister }: BodyWeightCardProps) {
-  const previousWeight = data.length > 1 ? data[data.length - 2].weight_kg : null
-  const trend =
-    latestWeight !== null && previousWeight !== null ? latestWeight - previousWeight : null
+  const chartData: ChartPoint[] = data
+    .map((entry) => ({
+      value: toNumber(entry.weight_kg),
+      label: formatWeightDate(entry.created_at),
+    }))
+    .filter((point): point is ChartPoint => point.value !== null)
+    .slice(-MAX_POINTS)
+    .map((point) => ({
+      ...point,
+      valueLabel: `${point.value.toFixed(1)} kg`,
+    }))
+
+  const latest = toNumber(latestWeight) ?? chartData[chartData.length - 1]?.value ?? null
+  const previous = chartData.length > 1 ? chartData[chartData.length - 2].value : null
+  const trend = latest !== null && previous !== null ? latest - previous : null
 
   return (
     <section className="flex h-full flex-col rounded-2xl border border-line bg-surface p-4 shadow-[0_18px_50px_rgba(0,0,0,0.22)] sm:p-5">
@@ -57,13 +69,18 @@ export function BodyWeightCard({ latestWeight, data, onRegister }: BodyWeightCar
 
       <div className="mt-5 flex items-end gap-2">
         <p className="text-5xl leading-none font-bold tracking-tight text-white">
-          {latestWeight?.toFixed(1) ?? '--'}
+          {latest?.toFixed(1) ?? '--'}
         </p>
         <span className="mb-1 text-lg text-accent-light">kg</span>
       </div>
 
-      <div className="mt-4 h-16 w-full">
-        <LineChart points={buildPoints(data)} width={VIEW_WIDTH} height={VIEW_HEIGHT} />
+      <div className="mt-4 h-36 w-full">
+        <LineChart
+          data={chartData}
+          height={150}
+          yAxisTitle="kg"
+          ariaLabel="Peso corporal por fecha"
+        />
       </div>
 
       <div className="mt-auto pt-5">

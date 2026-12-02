@@ -6,9 +6,10 @@ import { PATHS } from './paths'
 type AppRouterProps = {
   isAuthenticated: boolean
   onLoginSuccess: (token: string) => void
+  onLogout: () => void
 }
 
-export function AppRouter({ isAuthenticated, onLoginSuccess }: AppRouterProps) {
+export function AppRouter({ isAuthenticated, onLoginSuccess, onLogout }: AppRouterProps) {
   const entryPath = isAuthenticated ? PATHS.HOME : PATHS.LOGIN
 
   return (
@@ -28,7 +29,7 @@ export function AppRouter({ isAuthenticated, onLoginSuccess }: AppRouterProps) {
         path={PATHS.PROGRESS}
         element={
           isAuthenticated ? (
-            <Progress />
+            <Progress onLogout={onLogout} />
           ) : (
             <Navigate to={PATHS.LOGIN} replace />
           )
