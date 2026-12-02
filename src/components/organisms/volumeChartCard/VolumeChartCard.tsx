@@ -1,4 +1,6 @@
+import { Card } from '@/components/atoms/card/Card'
 import { LineChart, type ChartPoint } from '@/components/atoms/lineChart/LineChart'
+import { SectionHeader } from '@/components/molecules/sectionHeader/SectionHeader'
 import type { WeeklyVolumePoint } from '@/utils/weeklyVolume'
 
 const MAX_POINTS = 10
@@ -26,20 +28,18 @@ export function VolumeChartCard({ data }: VolumeChartCardProps) {
   }))
 
   return (
-    <section className="h-full rounded-2xl border border-line bg-surface p-4 shadow-[0_18px_50px_rgba(0,0,0,0.22)] sm:p-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold tracking-[0.18em] text-muted uppercase">
-            Evolución
-          </p>
-          <h2 className="mt-1 text-lg font-semibold text-white">
-            Volumen semanal
-          </h2>
-        </div>
-        <span className="rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent-light">
-          {entries.length} {entries.length === 1 ? 'semana' : 'semanas'}
-        </span>
-      </div>
+    <Card className="h-full">
+      <SectionHeader
+        eyebrow="Evolución"
+        title="Volumen semanal"
+        wrap
+        gap="lg"
+        action={
+          <span className="rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent-light">
+            {entries.length} {entries.length === 1 ? 'semana' : 'semanas'}
+          </span>
+        }
+      />
 
       <div className="mt-4 h-56 w-full sm:h-64">
         {chartData.length > 0 ? (
@@ -63,6 +63,6 @@ export function VolumeChartCard({ data }: VolumeChartCardProps) {
           dinámico {formatNumber(lastWeek.dynamic)} · isométrico {formatNumber(lastWeek.isometric)}
         </p>
       )}
-    </section>
+    </Card>
   )
 }
