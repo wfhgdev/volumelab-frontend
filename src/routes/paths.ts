@@ -3,7 +3,7 @@ export const PATHS = {
   LOGIN: '/login',
   REGISTER: '/register',
   FORGOT_PASSWORD: '/forgot-password',
-  HOME: '/progress',
+  HOME: '/home',
   PLANNING: '/planning',
   ACTIVE_SESSION: '/active-session',
   CATALOG: '/catalog',
