@@ -18,5 +18,11 @@
 }
 
 body {
+  margin: 0;
+  min-width: 20rem;
   @apply bg-bg font-sans text-white;
 }
+
+* { box-sizing: border-box; }
+button, input, select { font: inherit; }
+input::placeholder { color: var(--color-placeholder); }

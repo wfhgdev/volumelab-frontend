@@ -14,7 +14,12 @@ function App() {
     setIsAuthenticated(true)
   }
 
-  return <AppRouter isAuthenticated={isAuthenticated} onLoginSuccess={handleLoginSuccess} />
+  function handleLogout() {
+    localStorage.removeItem(AUTH_TOKEN_KEY)
+    setIsAuthenticated(false)
+  }
+
+  return <AppRouter isAuthenticated={isAuthenticated} onLoginSuccess={handleLoginSuccess} onLogout={handleLogout} />
 }
 
 export default App
