@@ -1,7 +1,4 @@
-import { Badge } from '@/components/atoms/badge/Badge'
-import { Button } from '@/components/atoms/button/Button'
-import { Card } from '@/components/atoms/card/Card'
-import { SetRow } from '@/components/molecules/setRow/SetRow'
+import { SET_GRID_CLASSES, SetRow } from '@/components/molecules/setRow/SetRow'
 import type { SessionExerciseGroup, SetEditableField } from '@/types/activeSession'
 import { validateSetRow } from '@/utils/activeSession'
 import { getExerciseTypeLabel } from '@/utils/exerciseDetail'
@@ -18,7 +15,7 @@ type ExerciseSetsCardProps = {
   onToggleComplete: (exerciseId: number, localKey: string) => void
   onAddSet: (exerciseId: number) => void
   onDeleteLastSet: (exerciseId: number) => void
-  cardRef?: (element: HTMLDivElement | null) => void
+  cardRef?: (element: HTMLElement | null) => void
 }
 
 export function ExerciseSetsCard({
@@ -31,61 +28,75 @@ export function ExerciseSetsCard({
   cardRef,
 }: ExerciseSetsCardProps) {
   const { workout, sets } = group
-  const weightColumnLabel = workout.is_bodyweight ? 'Lastre' : 'Kg/Lastre'
+  const weightColumnLabel =
+    workout.type === 'ISOMETRICO' || workout.is_bodyweight ? 'Lastre' : 'Kg/Lastre'
   const metricColumnLabel = workout.type === 'ISOMETRICO' ? 'Segundos' : 'Reps'
+  const lastSet = sets.at(-1)
 
   return (
-    <div ref={cardRef}>
-      <Card>
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="truncate text-base font-bold text-white">{workout.name}</h2>
-          <Badge className="shrink-0">{getExerciseTypeLabel(workout.type)}</Badge>
-        </div>
+    <section
+      ref={cardRef}
+      className="flex flex-col gap-2 rounded-[20px] bg-surface p-4"
+    >
+      <div className="flex items-center gap-3">
+        <h2 className="min-w-0 flex-1 truncate text-base font-bold text-white">{workout.name}</h2>
+        <span className="shrink-0 rounded-[10px] bg-accent-soft px-2 py-[3px] text-[11px] font-semibold text-accent">
+          {getExerciseTypeLabel(workout.type)}
+        </span>
+      </div>
 
-        <div className="mb-2 grid grid-cols-[28px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto] items-center gap-2 text-center text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">
-          <span>Serie</span>
-          <span>{weightColumnLabel}</span>
-          <span>{metricColumnLabel}</span>
-          <span>RIR</span>
-          <span className="min-w-9 text-right" aria-hidden="true" />
-        </div>
+      <div className={`${SET_GRID_CLASSES} h-4 text-[13px] font-normal leading-none text-muted`}>
+        <span className="text-left">Serie</span>
+        <span className="text-center">{weightColumnLabel}</span>
+        <span className="text-center">{metricColumnLabel}</span>
+        <span className="text-center">RIR</span>
+        <span aria-hidden="true" />
+      </div>
 
-        <div className="flex flex-col gap-2.5">
-          {sets.map((row, index) => {
-            const validation = validateSetRow(row, workout)
-            return (
-              <SetRow
-                key={row.localKey}
-                row={row}
-                exerciseName={workout.name}
-                exerciseType={workout.type}
-                isBodyweight={workout.is_bodyweight}
-                isSessionClosed={isSessionClosed}
-                canDelete={index === sets.length - 1}
-                isValidForCheck={validation.isValid}
-                validationHint={validation.error}
-                onChangeField={(field, value) =>
-                  onChangeField(group.exerciseId, row.localKey, field, value)
-                }
-                onToggleComplete={() => onToggleComplete(group.exerciseId, row.localKey)}
-                onDelete={() => onDeleteLastSet(group.exerciseId)}
-              />
-            )
-          })}
-        </div>
+      <div className="flex flex-col gap-2">
+        {sets.map((row) => {
+          const validation = validateSetRow(row, workout)
+          return (
+            <SetRow
+              key={row.localKey}
+              row={row}
+              exerciseName={workout.name}
+              exerciseType={workout.type}
+              isBodyweight={workout.is_bodyweight}
+              isSessionClosed={isSessionClosed}
+              validationHint={validation.error}
+              onChangeField={(field, value) =>
+                onChangeField(group.exerciseId, row.localKey, field, value)
+              }
+              onToggleComplete={() => onToggleComplete(group.exerciseId, row.localKey)}
+            />
+          )
+        })}
+      </div>
 
-        {!isSessionClosed && (
-          <Button
+      {!isSessionClosed && (
+        <button
+          type="button"
+          onClick={() => onAddSet(group.exerciseId)}
+          className="h-11 w-full cursor-pointer rounded-[14px] border border-dashed border-line bg-transparent text-sm font-semibold text-accent transition-colors hover:border-accent hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light"
+        >
+          + Añadir serie
+        </button>
+      )}
+
+      {!isSessionClosed && sets.length > 0 && (
+        <div className="flex justify-end">
+          <button
             type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => onAddSet(group.exerciseId)}
-            className="mt-4"
+            aria-label="Eliminar última serie"
+            disabled={Boolean(lastSet?.isSaving)}
+            onClick={() => onDeleteLastSet(group.exerciseId)}
+            className="cursor-pointer text-xs text-muted transition-colors hover:text-danger focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-40"
           >
-            + Añadir serie
-          </Button>
-        )}
-      </Card>
-    </div>
+            Eliminar serie
+          </button>
+        </div>
+      )}
+    </section>
   )
 }

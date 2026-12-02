@@ -3,6 +3,7 @@ type SetCheckButtonProps = {
   disabled?: boolean
   ariaLabel: string
   title?: string
+  className?: string
   onClick: () => void
 }
 
@@ -11,6 +12,7 @@ export function SetCheckButton({
   disabled = false,
   ariaLabel,
   title,
+  className = '',
   onClick,
 }: SetCheckButtonProps) {
   return (
@@ -21,15 +23,15 @@ export function SetCheckButton({
       title={title}
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-40 ${
+      className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-[20px] border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-60 ${
         checked
           ? 'border-accent bg-accent text-on-accent'
-          : 'border-line bg-surface-2 text-transparent hover:border-accent-light'
-      }`}
+          : 'border-line bg-transparent text-transparent hover:border-accent-light'
+      } ${className}`.trim()}
     >
       <svg
-        width="16"
-        height="16"
+        width="18"
+        height="18"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
