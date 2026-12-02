@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { ActiveSession } from '@/pages/activeSession/ActiveSession'
 import { Catalog } from '@/pages/catalog/Catalog'
 import { ExerciseDetail } from '@/pages/exerciseDetail/ExerciseDetail'
 import { Home } from '@/pages/home/Home'
@@ -38,9 +39,12 @@ export function AppRouter({ isAuthenticated, onLoginSuccess, onLogout }: AppRout
         <Route path={PATHS.HOME} element={<Home onLogout={onLogout} />} />
         <Route path={PATHS.CATALOG} element={<Catalog onLogout={onLogout} />} />
         <Route path={PATHS.EXERCISE_DETAIL} element={<ExerciseDetail onLogout={onLogout} />} />
+        <Route path={PATHS.ACTIVE_SESSION} element={<ActiveSession />} />
         <Route path={PATHS.PROGRESS} element={<Progress onLogout={onLogout} />} />
       </Route>
       <Route path="*" element={<Navigate to={entryPath} replace />} />
     </Routes>
   )
 }
+
+
