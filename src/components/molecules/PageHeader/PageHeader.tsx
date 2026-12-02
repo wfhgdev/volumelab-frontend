@@ -2,12 +2,14 @@ import type { ReactNode } from 'react'
 
 export interface PageHeaderProps {
   title: string
+  leftAction?: ReactNode
   rightAction?: ReactNode
   className?: string
 }
 
 export function PageHeader({
   title,
+  leftAction,
   rightAction,
   className = '',
 }: PageHeaderProps) {
@@ -20,7 +22,12 @@ export function PageHeader({
 
   return (
     <header className={classes}>
-      <h1 className="text-[28px] font-bold tracking-tight text-white">
+      {leftAction ? <div className="shrink-0">{leftAction}</div> : null}
+      <h1
+        className={`min-w-0 flex-1 truncate text-[28px] font-bold tracking-tight text-white ${
+          leftAction ? 'text-center' : ''
+        }`.trim()}
+      >
         {title}
       </h1>
       {rightAction ? <div className="shrink-0">{rightAction}</div> : null}

@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LogoutButton } from '@/components/atoms/LogoutButton/LogoutButton'
+import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { Rating } from '@/components/atoms/Rating/Rating'
 import { CatalogFooter } from '@/components/molecules/CatalogFooter/CatalogFooter'
 import {
   FilterChipList,
   type FilterChipOption,
 } from '@/components/molecules/FilterChipList/FilterChipList'
+import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
 import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
+import { SearchBar } from '@/components/molecules/SearchBar/SearchBar'
 import { TabBar, type TabBarOption } from '@/components/molecules/TabBar/TabBar'
 import { ExerciseList } from '@/components/organisms/ExerciseList/ExerciseList'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
@@ -158,6 +160,8 @@ export function Catalog({ onLogout }: CatalogProps) {
   const {
     activeTab,
     setActiveTab,
+    searchQuery,
+    setSearchQuery,
     muscleGroups,
     selectedMuscleGroupId,
     setSelectedMuscleGroupId,
@@ -181,8 +185,10 @@ export function Catalog({ onLogout }: CatalogProps) {
     publicSessionsLimit,
   } = useCatalog()
 
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [statusNotice, setStatusNotice] = useState<string | null>(null)
   const noticeTimerRef = useRef<number | null>(null)
+  const searchTriggerRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     return () => {
@@ -220,21 +226,67 @@ export function Catalog({ onLogout }: CatalogProps) {
   }
 
   function handleCreateClick() {
-    const message =
-      activeTab === 'exercises'
-        ? 'La creación de ejercicios estará disponible próximamente.'
-        : 'La creación de sesiones estará disponible próximamente.'
-    showStatusNotice(message)
+    if (activeTab === 'exercises') {
+      navigate(PATHS.CREATE_EXERCISE)
+      return
+    }
+    showStatusNotice('La creación de sesiones estará disponible próximamente.')
   }
+
+  function handleToggleSearch() {
+    if (isSearchOpen) {
+      setIsSearchOpen(false)
+      setSearchQuery('')
+      return
+    }
+    setIsSearchOpen(true)
+  }
+
+  function handleCloseSearch() {
+    setIsSearchOpen(false)
+    setSearchQuery('')
+    searchTriggerRef.current?.focus()
+  }
+
+  const isExercisesTab = activeTab === 'exercises'
+  const searchLabel = isExercisesTab ? 'Buscar ejercicios' : 'Buscar sesiones públicas'
+  const searchPlaceholder = isExercisesTab
+    ? 'Buscar ejercicios…'
+    : 'Buscar sesiones públicas…'
 
   const headerContent = (
     <PageHeader
-      title="Explorar"
-      rightAction={<LogoutButton onClick={onLogout} />}
+      title="Catálogo"
+      leftAction={<NavigationMenu onLogout={onLogout} />}
+      rightAction={
+        <IconButton
+          ref={searchTriggerRef}
+          variant={isSearchOpen ? 'surface-accent' : 'surface'}
+          size="md"
+          ariaLabel={isSearchOpen ? 'Cerrar búsqueda' : searchLabel}
+          aria-expanded={isSearchOpen}
+          aria-controls="catalog-search-bar"
+          onClick={handleToggleSearch}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.65" y2="16.65" />
+          </svg>
+        </IconButton>
+      }
     />
   )
 
-  const isExercisesTab = activeTab === 'exercises'
   const activePublicCount = isExercisesTab ? publicExercisesCount : publicSessionsCount
   const activePublicLimit = isExercisesTab ? publicExercisesLimit : publicSessionsLimit
 
@@ -245,17 +297,29 @@ export function Catalog({ onLogout }: CatalogProps) {
       quotaLabel={isExercisesTab ? 'públicos' : 'públicas'}
       publicCount={activePublicCount}
       publicLimit={activePublicLimit}
-      isLimitReached={activePublicCount >= activePublicLimit}
+      isLimitReached={!isExercisesTab && activePublicCount >= activePublicLimit}
     />
   )
 
   return (
     <AppLayout header={headerContent} footer={footerContent}>
+      {isSearchOpen && (
+        <SearchBar
+          id="catalog-search-bar"
+          value={searchQuery}
+          label={searchLabel}
+          placeholder={searchPlaceholder}
+          onChange={setSearchQuery}
+          onClose={handleCloseSearch}
+          className="mt-4"
+        />
+      )}
+
       <TabBar
         tabs={CATALOG_TABS}
         activeTab={activeTab}
         onTabChange={setActiveTab}
-        ariaLabel="Secciones de explorar"
+        ariaLabel="Secciones del catálogo"
         className="mt-4"
       />
 
