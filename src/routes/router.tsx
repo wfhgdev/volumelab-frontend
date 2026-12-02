@@ -31,8 +31,10 @@ export function AppRouter({ isAuthenticated, onLoginSuccess }: AppRouterProps) {
         element={isAuthenticated ? <Navigate to={PATHS.HOME} replace /> : <Register />}
       />
       <Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
+        <Route path={PATHS.HOME} element={<Navigate to="/exercise-detail/1" replace />} />
         <Route path={PATHS.EXERCISE_DETAIL} element={<ExerciseDetail />} />
       </Route>
+      <Route path="*" element={<Navigate to={entryPath} replace />} />
     </Routes>
   )
 }
