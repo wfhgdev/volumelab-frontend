@@ -30,15 +30,6 @@ export function AppRouter({ isAuthenticated, onLoginSuccess, onLogout }: AppRout
         }
       />
       <Route
-        path={PATHS.PROGRESS}
-        element={
-          isAuthenticated ? (
-            <Progress onLogout={onLogout} />
-          ) : (
-            <Navigate to={PATHS.LOGIN} replace />
-          )
-        }
-      />
         path={PATHS.REGISTER}
         element={isAuthenticated ? <Navigate to={PATHS.HOME} replace /> : <Register />}
       />
@@ -46,6 +37,7 @@ export function AppRouter({ isAuthenticated, onLoginSuccess, onLogout }: AppRout
         <Route path={PATHS.HOME} element={<Navigate to="/exercise-detail/1" replace />} />
         <Route path={PATHS.CATALOG} element={<Catalog />} />
         <Route path={PATHS.EXERCISE_DETAIL} element={<ExerciseDetail />} />
+        <Route path={PATHS.PROGRESS} element={<Progress onLogout={onLogout} />} />
       </Route>
       <Route path="*" element={<Navigate to={entryPath} replace />} />
     </Routes>

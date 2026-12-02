@@ -1,13 +1,25 @@
 import type { ReactNode } from 'react'
 import { Logo } from '@/components/atoms/logo/Logo'
 
-type AppLayoutProps = {
+export type AppLayoutProps = {
+  children: ReactNode
+  userEmail?: string | null
+  onLogout?: () => void
+  header?: ReactNode
+  footer?: ReactNode
+  className?: string
+  mainClassName?: string
+}
+
+function DashboardLayout({
+  children,
+  userEmail,
+  onLogout,
+}: {
   children: ReactNode
   userEmail?: string | null
   onLogout: () => void
-}
-
-export function AppLayout({ children, userEmail, onLogout }: AppLayoutProps) {
+}) {
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-white">
       <header className="sticky top-0 z-20 border-b border-divider bg-bg/95 backdrop-blur-sm">
@@ -48,22 +60,27 @@ export function AppLayout({ children, userEmail, onLogout }: AppLayoutProps) {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-10">
         {children}
       </main>
-
-export type AppLayoutProps = {
-  header?: ReactNode
-  children: ReactNode
-  footer?: ReactNode
-  className?: string
-  mainClassName?: string
+    </div>
+  )
 }
 
 export function AppLayout({
   header,
   children,
   footer,
+  userEmail,
+  onLogout,
   className = '',
   mainClassName = '',
 }: AppLayoutProps) {
+  if (onLogout) {
+    return (
+      <DashboardLayout userEmail={userEmail} onLogout={onLogout}>
+        {children}
+      </DashboardLayout>
+    )
+  }
+
   return (
     <div
       className={`mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg px-5 text-white ${className}`.trim()}
