@@ -1,5 +1,5 @@
-import { BackButton } from '@/components/atoms/backButton/BackButton'
 import { Button } from '@/components/atoms/button/Button'
+import { IconButton } from '@/components/atoms/IconButton/IconButton'
 
 type SessionHeaderProps = {
   title: string
@@ -19,22 +19,43 @@ export function SessionHeader({
   isClosed = false,
 }: SessionHeaderProps) {
   return (
-    <header className="mb-4 flex items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <BackButton onClick={onBack} />
-        <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold tracking-tight text-white">{title}</h1>
-          <p className="truncate text-xs text-muted">{subtitle}</p>
-        </div>
+    <header className="flex items-center gap-3">
+      <IconButton
+        variant="surface"
+        size="md"
+        ariaLabel="Volver"
+        onClick={onBack}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="h-5 w-5"
+        >
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </IconButton>
+
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate text-[19px] font-semibold leading-tight text-white">{title}</h1>
+        <p className="truncate text-[13px] text-muted">{subtitle}</p>
       </div>
+
       {!isClosed && onCloseSession && (
         <Button
           type="button"
           variant="outline"
-          size="sm"
+          size="compact"
+          fullWidth={false}
           disabled={isClosing}
           onClick={onCloseSession}
-          className="w-auto shrink-0 px-4"
+          className="shrink-0"
         >
           Cerrar
         </Button>

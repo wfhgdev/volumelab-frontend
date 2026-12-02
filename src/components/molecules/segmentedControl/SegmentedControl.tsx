@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string = string>({
       ref={listRef}
       role="tablist"
       aria-label={ariaLabel}
-      className={`grid grid-cols-2 rounded-full border border-divider bg-surface p-1 ${className}`}
+      className={`flex w-full rounded-3xl bg-surface p-1 ${className}`.trim()}
     >
       {options.map((option, index) => {
         const isActive = option.id === activeId
@@ -72,10 +72,10 @@ export function SegmentedControl<T extends string = string>({
             disabled={disabled}
             onClick={() => onChange(option.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
-            className={`min-h-9 cursor-pointer rounded-full px-4 py-1.5 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`flex h-10 flex-1 cursor-pointer items-center justify-center rounded-[20px] px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-50 ${
               isActive
-                ? 'bg-accent font-semibold text-on-accent'
-                : 'font-medium text-muted hover:text-white'
+                ? 'bg-accent text-on-accent'
+                : 'bg-transparent text-muted hover:text-white'
             }`}
           >
             {option.label}
