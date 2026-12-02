@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { BackButton } from '@/components/atoms/backButton/BackButton'
 import { Button } from '@/components/atoms/button/Button'
 import { Card } from '@/components/atoms/card/Card'
+import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import {
   SegmentedControl,
   type SegmentedOption,
@@ -22,11 +22,11 @@ const VISIBILITY_OPTIONS: ReadonlyArray<SegmentedOption<SessionVisibility>> = [
 
 function ActiveSessionSkeleton() {
   return (
-    <div aria-busy="true" className="flex flex-col gap-4 pt-2">
+    <div aria-busy="true" className="flex flex-col gap-[14px]">
       <span className="sr-only">Cargando sesión activa…</span>
-      <div className="h-11 animate-pulse rounded-full bg-surface" />
-      <div className="h-48 animate-pulse rounded-2xl border border-divider bg-surface" />
-      <div className="h-44 animate-pulse rounded-2xl border border-divider bg-surface" />
+      <div className="h-12 animate-pulse rounded-3xl bg-surface" />
+      <div className="h-48 animate-pulse rounded-[20px] bg-surface" />
+      <div className="h-44 animate-pulse rounded-[20px] bg-surface" />
     </div>
   )
 }
@@ -38,7 +38,7 @@ export function ActiveSession() {
 
   const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false)
   const closeDialogRef = useRef<HTMLDialogElement>(null)
-  const cardRefs = useRef<Record<number, HTMLDivElement | null>>({})
+  const cardRefs = useRef<Record<number, HTMLElement | null>>({})
 
   const handleConsumeLocationState = useCallback(() => {
     navigate(location.pathname, { replace: true, state: null })
@@ -120,21 +120,40 @@ export function ActiveSession() {
       isClosed={isClosed}
     />
   ) : (
-    <header className="mb-4 flex items-center gap-3">
-      <BackButton onClick={() => navigate(-1)} />
-      <h1 className="text-lg font-bold tracking-tight text-white">Sesión activa</h1>
+    <header className="flex items-center gap-3">
+      <IconButton variant="surface" size="md" ariaLabel="Volver" onClick={() => navigate(-1)}>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="h-5 w-5"
+        >
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </IconButton>
+      <h1 className="text-[19px] font-semibold text-white">Sesión activa</h1>
     </header>
   )
 
   const footer =
     session && !isClosed ? (
-      <Button type="button" onClick={() => navigate(PATHS.CATALOG)}>
+      <Button type="button" size="cta" onClick={() => navigate(PATHS.CATALOG)}>
         + Añadir ejercicio
       </Button>
     ) : undefined
 
   return (
-    <AppLayout header={header} footer={footer} mainClassName="gap-4 pb-6">
+    <AppLayout
+      header={header}
+      footer={footer}
+      mainClassName={`gap-[14px] pt-[14px] ${footer ? '' : 'pb-6'}`.trim()}
+    >
       {isLoading && <ActiveSessionSkeleton />}
 
       {!isLoading && isNotFound && (
@@ -221,7 +240,7 @@ export function ActiveSession() {
               </p>
             </Card>
           ) : (
-            <div className="flex flex-col gap-4">
+            <div className="flex flex-col gap-[14px]">
               {groups.map((group) => (
                 <ExerciseSetsCard
                   key={group.exerciseId}
