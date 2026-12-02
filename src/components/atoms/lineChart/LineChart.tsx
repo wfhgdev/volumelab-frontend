@@ -21,6 +21,7 @@ type LineChartProps = {
   yAxisTitle?: string
   ariaLabel?: string
   className?: string
+  startAtZero?: boolean
 }
 
 const tickFormatter = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 })
@@ -53,6 +54,7 @@ export function LineChart({
   yAxisTitle,
   ariaLabel = 'Gráfica de evolución',
   className = '',
+  startAtZero = false,
 }: LineChartProps) {
   const validData = data.filter(
     (point): point is ChartPoint & { value: number } =>
@@ -76,6 +78,7 @@ export function LineChart({
             minTickGap={18}
           />
           <YAxis
+            domain={startAtZero ? [0, 'auto'] : undefined}
             tickFormatter={formatTick}
             tick={{ fill: 'var(--color-muted)', fontSize: 11 }}
             tickLine={false}

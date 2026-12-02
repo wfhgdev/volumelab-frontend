@@ -48,6 +48,7 @@ export function VolumeChartCard({ data }: VolumeChartCardProps) {
             height={220}
             yAxisTitle="Volumen"
             ariaLabel="Volumen total por semana"
+            startAtZero
           />
         ) : (
           <p className="flex h-full items-center justify-center px-4 text-center text-sm text-muted">
