@@ -1,21 +1,10 @@
-<<<<<<< HEAD
 import type { PaginationParams } from '@/types/appUser'
 
 export type ExerciseType = 'DINAMICO' | 'ISOMETRICO'
 export type MuscleRole = 'PRIMARIO' | 'SECUNDARIO' | 'TERCIARIO'
-
-=======
-export type ExerciseType = 'DINAMICO' | 'ISOMETRICO'
-
-export type MuscleRole = 'PRIMARIO' | 'SECUNDARIO' | 'TERCIARIO'
-
 export type SessionStatus = 'ABIERTO' | 'CERRADO'
-
 export type CatalogTab = 'exercises' | 'public-sessions'
-
 export const PUBLIC_EXERCISES_LIMIT = 20
-
->>>>>>> origin/feature/exercise-catalog
 export type MuscleGroup = {
   id: number
   name: string
@@ -23,7 +12,6 @@ export type MuscleGroup = {
   created_by: number | null
 }
 
-<<<<<<< HEAD
 export type MuscleGroupCreate = {
   name: string
   description?: string | null
@@ -40,8 +28,6 @@ export type MuscleGroupListParams = PaginationParams & {
   created_by?: number
 }
 
-=======
->>>>>>> origin/feature/exercise-catalog
 export type Workout = {
   id: number
   name: string
@@ -55,7 +41,6 @@ export type Workout = {
   created_by: number | null
 }
 
-<<<<<<< HEAD
 export type WorkoutCreate = {
   name: string
   description?: string | null
@@ -87,8 +72,6 @@ export type WorkoutListParams = PaginationParams & {
   state?: boolean
 }
 
-=======
->>>>>>> origin/feature/exercise-catalog
 export type MuscleWorkout = {
   workout_id: number
   muscle_group_id: number
@@ -96,7 +79,6 @@ export type MuscleWorkout = {
   weighing: number
 }
 
-<<<<<<< HEAD
 export type MuscleWorkoutCreate = {
   workout_id: number
   muscle_group_id: number
@@ -113,7 +95,8 @@ export type MuscleWorkoutListParams = PaginationParams & {
   workout_id?: number
   muscle_group_id?: number
   muscle_role?: MuscleRole
-=======
+}
+
 export type WorkoutScore = {
   id_workout: number
   avg_rate: number
@@ -146,5 +129,4 @@ export type ExerciseCatalogItem = Workout & {
 
 export type PublicSessionCatalogItem = PublicSession & {
   score?: SessionScore | null
->>>>>>> origin/feature/exercise-catalog
 }

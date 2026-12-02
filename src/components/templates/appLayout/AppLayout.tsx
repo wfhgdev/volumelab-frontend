@@ -1,26 +1,30 @@
 import type { ReactNode } from 'react'
 
-type AppLayoutProps = {
-  children: ReactNode
+export type AppLayoutProps = {
   header?: ReactNode
+  children: ReactNode
   footer?: ReactNode
+  className?: string
+  mainClassName?: string
 }
 
-export function AppLayout({ children, header, footer }: AppLayoutProps) {
+export function AppLayout({
+  header,
+  children,
+  footer,
+  className = '',
+  mainClassName = '',
+}: AppLayoutProps) {
   return (
-    <div className="min-h-dvh bg-bg text-white">
-      <div
-        className={`mx-auto flex min-h-dvh w-full max-w-md flex-col px-5 pt-6 ${
-          footer ? 'pb-28' : 'pb-8'
-        }`}
-      >
-        {header && <header className="mb-6 flex items-center gap-3">{header}</header>}
-        <main className="flex flex-1 flex-col gap-4">{children}</main>
-      </div>
+    <div
+      className={`mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg px-5 text-white ${className}`.trim()}
+    >
+      {header && <div className="pt-6">{header}</div>}
+      <main className={`flex min-h-0 flex-1 flex-col ${mainClassName}`.trim()}>{children}</main>
       {footer && (
-        <div className="fixed inset-x-0 bottom-0 border-t border-divider/60 bg-bg/95 px-5 py-4 backdrop-blur-sm">
-          <div className="mx-auto w-full max-w-md">{footer}</div>
-        </div>
+        <footer className="sticky bottom-0 bg-bg/95 pb-6 pt-4 backdrop-blur-sm">
+          {footer}
+        </footer>
       )}
     </div>
   )

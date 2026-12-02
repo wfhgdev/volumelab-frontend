@@ -42,10 +42,10 @@ export function ExerciseDetail() {
   }
 
   const header = (
-    <>
+    <header className="mb-6 flex items-center gap-3">
       <BackButton onClick={() => navigate(-1)} />
       {data && <Badge>{getExerciseTypeLabel(data.exerciseType)}</Badge>}
-    </>
+    </header>
   )
 
   const footer = data ? (
@@ -58,7 +58,7 @@ export function ExerciseDetail() {
   ) : undefined
 
   return (
-    <AppLayout header={header} footer={footer}>
+    <AppLayout header={header} footer={footer} mainClassName="gap-4 pb-6">
       {isLoading && <ExerciseDetailSkeleton />}
 
       {!isLoading && isNotFound && (

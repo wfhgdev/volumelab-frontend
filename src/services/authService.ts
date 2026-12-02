@@ -1,6 +1,6 @@
 import { isAxiosError } from 'axios'
-<<<<<<< HEAD
 import type {
+  AuthUser,
   LoginCredentials,
   LoginResponse,
   RegisterFieldErrors,
@@ -30,22 +30,6 @@ const BACKEND_FIELD_MAP: Record<string, RegisterFieldName> = {
 type ValidationDetailItem = {
   loc?: unknown[]
   msg?: unknown
-=======
-import api from '@/services/api'
-import type { AuthUser, LoginCredentials, LoginResponse } from '@/types/auth'
-
-const LOGIN_ENDPOINT = '/auth/login'
-const CURRENT_USER_ENDPOINT = '/auth/me'
-
-function isRequestCanceled(error: unknown): boolean {
-  if (isAxiosError(error) && error.code === 'ERR_CANCELED') {
-    return true
-  }
-  if (error instanceof DOMException && error.name === 'AbortError') {
-    return true
-  }
-  return error instanceof Error && (error.name === 'CanceledError' || error.name === 'AbortError')
->>>>>>> origin/feature/exercise-catalog
 }
 
 function buildLoginErrorMessage(error: unknown): string {
@@ -61,7 +45,6 @@ function buildLoginErrorMessage(error: unknown): string {
   return 'No se pudo iniciar sesión. Inténtalo de nuevo.'
 }
 
-<<<<<<< HEAD
 function cleanValidationMessage(message: string): string {
   return message.replace(/^Value error,\s*/i, '').trim()
 }
@@ -117,16 +100,20 @@ function buildRegisterError(error: unknown): RegisterServiceError {
   }
 
   return new RegisterServiceError('No se pudo completar el registro. Inténtalo de nuevo.', {}, error)
-=======
-function buildCurrentUserErrorMessage(error: unknown): string {
-  if (!isAxiosError(error)) {
-    return 'Ha ocurrido un error inesperado.'
+}
+
+function isAbortSignal(value: AbortSignal | RequestOptions): value is AbortSignal {
+  return (
+    (typeof AbortSignal !== 'undefined' && value instanceof AbortSignal) ||
+    ('aborted' in value && typeof value.aborted === 'boolean')
+  )
+}
+
+function resolveRequestSignal(signalOrOptions?: AbortSignal | RequestOptions): AbortSignal | undefined {
+  if (!signalOrOptions) {
+    return undefined
   }
-  if (!error.response) {
-    return 'No se pudo conectar con el servidor.'
-  }
-  return 'No se pudo obtener la información del usuario.'
->>>>>>> origin/feature/exercise-catalog
+  return isAbortSignal(signalOrOptions) ? signalOrOptions : signalOrOptions.signal
 }
 
 export async function login(credentials: LoginCredentials): Promise<LoginResponse> {
@@ -140,7 +127,6 @@ export async function login(credentials: LoginCredentials): Promise<LoginRespons
   }
 }
 
-<<<<<<< HEAD
 export async function register(payload: RegisterPayload): Promise<RegisteredUserResponse> {
   try {
     const response = await api.post<RegisteredUserResponse>(REGISTER_ENDPOINT, payload, {
@@ -152,22 +138,10 @@ export async function register(payload: RegisterPayload): Promise<RegisteredUser
   }
 }
 
-export function getCurrentUser(options?: RequestOptions): Promise<RegisteredUserResponse> {
-  return runRequest<RegisteredUserResponse>(
-    () => api.get<RegisteredUserResponse>(ME_ENDPOINT, { signal: options?.signal }),
+export function getCurrentUser(signalOrOptions?: AbortSignal | RequestOptions): Promise<AuthUser> {
+  const signal = resolveRequestSignal(signalOrOptions)
+  return runRequest<AuthUser>(
+    () => api.get<AuthUser>(ME_ENDPOINT, { signal }),
     'No se pudo obtener el perfil del usuario.',
   )
 }
-=======
-export async function getCurrentUser(signal?: AbortSignal): Promise<AuthUser> {
-  try {
-    const response = await api.get<AuthUser>(CURRENT_USER_ENDPOINT, { signal })
-    return response.data
-  } catch (error) {
-    if (isRequestCanceled(error)) {
-      throw error
-    }
-    throw new Error(buildCurrentUserErrorMessage(error), { cause: error })
-  }
-}
->>>>>>> origin/feature/exercise-catalog

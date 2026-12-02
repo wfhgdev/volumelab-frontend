@@ -1,3 +1,9 @@
+export type UserRole = 'ADMIN' | 'CLIENTE'
+
+export type UserStatus = 'ACTIVO' | 'BLOQUEADO'
+
+export type UserGender = 'HOMBRE' | 'MUJER' | 'PREFIERO NO DECIR'
+
 export type LoginCredentials = {
   email: string
   password: string
@@ -6,9 +12,6 @@ export type LoginCredentials = {
 export type LoginResponse = {
   token: string
 }
-
-<<<<<<< HEAD
-export type UserGender = 'HOMBRE' | 'MUJER' | 'PREFIERO NO DECIR'
 
 export type RegisterPayload = {
   name: string
@@ -29,8 +32,8 @@ export type RegisteredUserResponse = {
   birth_date: string
   gender: UserGender
   height_cm: number
-  role: 'ADMIN' | 'CLIENTE'
-  status: 'ACTIVO' | 'BLOQUEADO'
+  role: UserRole
+  status: UserStatus
   created_at: string
 }
 
@@ -46,12 +49,6 @@ export type RegisterFieldName =
   | 'initial_weight_kg'
 
 export type RegisterFieldErrors = Partial<Record<RegisterFieldName, string>>
-=======
-export type UserRole = 'ADMIN' | 'CLIENTE'
-
-export type UserStatus = 'ACTIVO' | 'BLOQUEADO'
-
-export type UserGender = 'HOMBRE' | 'MUJER' | 'PREFIERO NO DECIR'
 
 export type AuthUser = {
   id: number
@@ -65,4 +62,3 @@ export type AuthUser = {
   gender?: UserGender | null
   height_cm?: number | null
 }
->>>>>>> origin/feature/exercise-catalog

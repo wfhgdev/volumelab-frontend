@@ -9,7 +9,7 @@ import {
 import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
 import { TabBar, type TabBarOption } from '@/components/molecules/TabBar/TabBar'
 import { ExerciseList } from '@/components/organisms/ExerciseList/ExerciseList'
-import { AppLayout } from '@/components/templates/AppLayout/AppLayout'
+import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useCatalog } from '@/hooks/useCatalog'
 import { PATHS } from '@/routes/paths'
 import type {
