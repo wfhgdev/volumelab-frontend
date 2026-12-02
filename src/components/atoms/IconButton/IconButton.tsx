@@ -1,42 +1,31 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { ComponentPropsWithRef } from 'react'
+import './IconButton.css'
 
-export type IconButtonVariant = 'surface' | 'surface-accent'
-
+export type IconButtonVariant = 'transparent' | 'surface' | 'surface-accent'
 export type IconButtonSize = 'sm' | 'md'
 
-export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  ariaLabel: string
+type AccessibleLabel =
+  | { ariaLabel: string; label?: string }
+  | { ariaLabel?: string; label: string }
+
+export type IconButtonProps = ComponentPropsWithRef<'button'> & AccessibleLabel & {
   variant?: IconButtonVariant
   size?: IconButtonSize
 }
 
-const VARIANT_CLASSES: Record<IconButtonVariant, string> = {
-  surface: 'bg-surface text-white hover:bg-surface-2',
-  'surface-accent': 'bg-surface-2 text-accent hover:bg-line',
-}
-
-const SIZE_CLASSES: Record<IconButtonSize, string> = {
-  sm: 'h-10 w-10',
-  md: 'h-11 w-11',
-}
-
 export function IconButton({
   ariaLabel,
-  variant = 'surface-accent',
+  label,
+  variant = label === undefined ? 'surface-accent' : 'transparent',
   size = 'md',
   type = 'button',
   className = '',
+  title,
   children,
   ...props
 }: IconButtonProps) {
-  const classes = [
-    'inline-flex shrink-0 items-center justify-center rounded-full transition-colors cursor-pointer',
-    'disabled:opacity-50 disabled:cursor-not-allowed',
-    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light',
-    VARIANT_CLASSES[variant],
-    SIZE_CLASSES[size],
-    className,
-  ]
+  const accessibleLabel = ariaLabel ?? label
+  const classes = ['icon-button', `icon-button--${variant}`, `icon-button--${size}`, className]
     .filter(Boolean)
     .join(' ')
 
@@ -44,7 +33,8 @@ export function IconButton({
     <button
       {...props}
       type={type}
-      aria-label={ariaLabel}
+      aria-label={accessibleLabel}
+      title={title ?? accessibleLabel}
       className={classes}
     >
       {children}

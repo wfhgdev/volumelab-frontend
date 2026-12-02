@@ -1,0 +1,2 @@
+.user-greeting { display: grid; justify-items: center; gap: .25rem; min-width: 0; color: var(--color-accent-light); font-weight: 700; }
+.user-greeting p { margin: 0; max-width: 100%; overflow-wrap: anywhere; text-align: center; }

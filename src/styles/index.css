@@ -17,6 +17,10 @@
   --font-sans: "Inter", system-ui, sans-serif;
 }
 
+body {
+  margin: 0;
+  min-width: 20rem;
+  @apply bg-bg font-sans text-white;
 @layer base {
   html {
     color-scheme: dark;
@@ -55,3 +59,7 @@
     background-attachment: fixed;
   }
 }
+
+* { box-sizing: border-box; }
+button, input, select { font: inherit; }
+input::placeholder { color: var(--color-placeholder); }
