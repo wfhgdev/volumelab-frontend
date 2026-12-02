@@ -1,0 +1,5 @@
+.icon-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 2.75rem; height: 2.75rem; border: 1px solid transparent; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; }
+.icon-button:hover { background: var(--color-accent-soft); }
+.icon-button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.icon-button:disabled { opacity: .4; cursor: default; }
+.icon-button svg { width: 1.4rem; height: 1.4rem; }
