@@ -1,11 +1,16 @@
 import type { SelectHTMLAttributes } from 'react'
-import { SelectField, type SelectOption } from '@/components/atoms/selectField/SelectField'
+import {
+  SelectField,
+  type SelectOption,
+  type SelectOptionGroup,
+} from '@/components/atoms/selectField/SelectField'
 import { FieldWrapper } from '@/components/molecules/fieldWrapper/FieldWrapper'
 
 type SelectFormFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   id: string
   label: string
   options: readonly SelectOption[]
+  groups?: readonly SelectOptionGroup[]
   placeholder?: string
   error?: string
   showLabel?: boolean
@@ -16,6 +21,7 @@ export function SelectFormField({
   id,
   label,
   options,
+  groups,
   placeholder,
   error,
   showLabel = false,
@@ -38,6 +44,7 @@ export function SelectFormField({
         <SelectField
           id={id}
           options={options}
+          groups={groups}
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : undefined}

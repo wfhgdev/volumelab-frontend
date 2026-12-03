@@ -13,7 +13,7 @@ export type SessionSubtitleInfo = {
   mesocycleName: string
 }
 
-export type SetEditableField = 'weightInput' | 'metricInput' | 'rirInput'
+export type SetEditableField = 'weightInput' | 'metricInput'
 
 export type EditableSetRow = {
   localKey: string
@@ -23,7 +23,7 @@ export type EditableSetRow = {
   setNumber: number
   weightInput: string
   metricInput: string
-  rirInput: string
+  savedRir: number | null
   completed: boolean
   isSaving: boolean
   error: string | null

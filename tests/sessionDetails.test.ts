@@ -67,6 +67,7 @@ async function openSession({ owner = 7, isPublic = false, closed = false, missin
     react: hooks,
     ...serviceModules,
     '@/utils/activeSession': loadSource('utils/activeSession.ts'),
+    '@/utils/activeSessionStorage': loadSource('utils/activeSessionStorage.ts'),
     '@/utils/sessionNavigation': { canEditSession, canViewSession, createUnavailableSessionWorkout },
   })
   const render = () => { cursor = 0; return runHook({ initialSessionId: id, onConsumeLocationState() {} }) }
