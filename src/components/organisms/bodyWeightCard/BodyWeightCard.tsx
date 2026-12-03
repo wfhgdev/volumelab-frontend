@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Card } from '@/components/atoms/card/Card'
 import { LineChart, type ChartPoint } from '@/components/atoms/lineChart/LineChart'
 import { RegisterWeightButton } from '@/components/atoms/registerWeightButton/RegisterWeightButton'
+import { PillToggleGroup } from '@/components/molecules/PillToggleGroup/PillToggleGroup'
 import { SectionHeader } from '@/components/molecules/sectionHeader/SectionHeader'
 
 type WeightValue = number | string
@@ -155,26 +156,13 @@ export function BodyWeightCard({ latestWeight, data, onRegister }: BodyWeightCar
         <span className="mb-1 text-lg text-accent-light">kg</span>
       </div>
 
-      <div className="mt-4 flex gap-2" role="group" aria-label="Rango temporal del peso corporal">
-        {RANGES.map((option) => {
-          const active = option.id === range
-          return (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setRange(option.id)}
-              aria-pressed={active}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light ${
-                active
-                  ? 'bg-accent text-on-accent'
-                  : 'border border-line text-muted hover:border-accent-light hover:text-accent-light'
-              }`}
-            >
-              {option.label}
-            </button>
-          )
-        })}
-      </div>
+      <PillToggleGroup<Range>
+        options={RANGES}
+        activeId={range}
+        onChange={setRange}
+        ariaLabel="Rango temporal del peso corporal"
+        className="mt-4"
+      />
 
       <div className="mt-4 h-44 w-full">
         <LineChart
