@@ -43,7 +43,7 @@ export function AppRouter({ isAuthenticated, onLoginSuccess, onLogout }: AppRout
         <Route path={PATHS.TRAINING_WEEKS} element={<Upcoming title="Semanas" />} />
         <Route path={PATHS.CATALOG} element={<Catalog onLogout={onLogout} />} />
         <Route path={PATHS.CREATE_EXERCISE} element={<CreateExercise />} />
-        <Route path={PATHS.EXERCISE_DETAIL} element={<ExerciseDetail onLogout={onLogout} />} />
+        <Route path={PATHS.EXERCISE_DETAIL} element={<ExerciseDetail />} />
         <Route path={PATHS.ACTIVE_SESSION} element={<ActiveSession />} />
         <Route path={PATHS.SESSION_DETAIL} element={<ActiveSession />} />
         <Route path={PATHS.PROGRESS} element={<Progress onLogout={onLogout} />} />
