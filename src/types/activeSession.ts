@@ -37,6 +37,7 @@ export type SessionExerciseGroup = {
 }
 
 export type ActiveSessionViewData = {
+  viewerId: number
   session: WorkoutSession
   subtitleInfo: SessionSubtitleInfo | null
   groups: SessionExerciseGroup[]

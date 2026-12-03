@@ -12,9 +12,10 @@ import {
   getLocalTodayIsoDate,
   resolveNextSetPosition,
 } from '@/utils/activeSession'
+import { canEditSession } from '@/utils/sessionNavigation'
 import api from './api'
 import { getCurrentUser } from './authService'
-import { createCrudService, runRequest, type RequestOptions } from './serviceHelper'
+import { createCrudService, runRequest, ServiceError, type RequestOptions } from './serviceHelper'
 import { listWeightHistory } from './weightHistoryService'
 import { createWorkoutSet, listWorkoutSets } from './workoutSetService'
 
@@ -119,9 +120,18 @@ export type AddExerciseToSessionResult = {
 export async function addExerciseToActiveSession(
   exerciseId: number,
   exerciseType: ExerciseType,
+  targetSessionId?: number,
 ): Promise<AddExerciseToSessionResult> {
+  if (targetSessionId !== undefined && (!Number.isSafeInteger(targetSessionId) || targetSessionId < 1)) {
+    throw new ServiceError('La sesión seleccionada no es válida.')
+  }
   const user = await getCurrentUser()
-  let session = await findLatestOpenSession(user.id)
+  let session = targetSessionId === undefined
+    ? await findLatestOpenSession(user.id)
+    : await getWorkoutSession(targetSessionId)
+  if (session && !canEditSession(session, user.id)) {
+    throw new ServiceError('Solo puedes añadir ejercicios a una sesión propia abierta.')
+  }
   let createdNewSession = false
 
   if (!session) {

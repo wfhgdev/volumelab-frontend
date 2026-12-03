@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Logo } from '@/components/atoms/logo/Logo'
+import { Logo } from '@/components/atoms/Logo/Logo'
 import { LogoutButton } from '@/components/atoms/LogoutButton/LogoutButton'
 
 export type AppLayoutProps = {

@@ -1,6 +1,6 @@
-.home-search { position: fixed; inset: 0; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 1rem; border: 0; background: var(--color-bg); color: white; overflow-y: auto; }
+.home-search { position: fixed; inset: 0; width: 100%; max-width: 28rem; height: 100dvh; max-height: none; margin: 0 auto; padding: 1.25rem; border: 0; background: var(--color-bg); color: white; overflow-y: auto; }
 .home-search::backdrop { background: var(--color-bg); }
-.home-search__container { width: min(100%, 68rem); margin: auto; padding-bottom: 2rem; }
+.home-search__container { width: 100%; margin: auto; padding-bottom: 2rem; }
 .home-search__header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
 .home-search__header h2 { margin: 0; font-size: 1.5rem; }
 .home-search__filters { display: grid; gap: 1rem; margin-bottom: 1.5rem; }
@@ -8,9 +8,8 @@
 .home-search :is(input, select) { width: 100%; min-height: 3rem; padding: .75rem; border: 1px solid var(--color-line); border-radius: .75rem; background: var(--color-surface); color: inherit; font: inherit; }
 .home-search select { appearance: none; padding-right: 2.5rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D6B66C' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-position: right .75rem center; background-size: 1rem; background-repeat: no-repeat; }
 .home-search :focus-visible { outline: 2px solid var(--color-accent-light); outline-offset: 3px; }
-.home-search__results { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; margin-block: 1rem; }
+.home-search__results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-block: 1rem; }
 .home-search__workout { height: 100%; padding: 1.25rem; border: 1px solid var(--color-line); border-radius: 1.25rem; background: var(--color-surface); overflow-wrap: anywhere; }
 .home-search__workout span { color: var(--color-accent-light); font-size: .875rem; }
 .home-search__workout h3 { margin-block: .75rem; }
 .home-search__workout p { color: var(--color-placeholder); }
-@media (min-width: 48rem) { .home-search { padding: 2rem; } .home-search__filters { grid-template-columns: 2fr 1fr; } }

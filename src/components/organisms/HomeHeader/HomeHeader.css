@@ -1,6 +1,9 @@
-.home-header { position: relative; z-index: 2; display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 1rem; padding: 1.25rem 0; }
-.home-header__navigation { position: relative; }
-.home-header__menu { position: absolute; top: calc(100% + .5rem); left: 0; display: grid; width: max-content; min-width: 13rem; padding: .5rem; border: 1px solid var(--color-line); border-radius: 1rem; background: var(--color-surface); box-shadow: 0 1rem 3rem #0008; }
-.home-header__menu a, .home-header__menu button { display: block; padding: .8rem 1rem; border: 0; border-radius: .5rem; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-.home-header__menu :is(a, button):hover { background: var(--color-accent-soft); }
-.home-header__menu :is(a, button):focus-visible { outline: 2px solid var(--color-accent); }
+.home-header {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+}

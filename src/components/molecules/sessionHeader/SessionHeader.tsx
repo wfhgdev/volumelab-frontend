@@ -8,6 +8,7 @@ type SessionHeaderProps = {
   onCloseSession?: () => void
   isClosing?: boolean
   isClosed?: boolean
+  isReadOnly?: boolean
 }
 
 export function SessionHeader({
@@ -17,6 +18,7 @@ export function SessionHeader({
   onCloseSession,
   isClosing = false,
   isClosed = false,
+  isReadOnly = isClosed,
 }: SessionHeaderProps) {
   return (
     <header className="flex items-center gap-3">
@@ -47,7 +49,7 @@ export function SessionHeader({
         <p className="truncate text-[13px] text-muted">{subtitle}</p>
       </div>
 
-      {!isClosed && onCloseSession && (
+      {!isReadOnly && onCloseSession && (
         <Button
           type="button"
           variant="outline"

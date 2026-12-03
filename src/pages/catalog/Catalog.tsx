@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { Rating } from '@/components/atoms/Rating/Rating'
 import { CatalogFooter } from '@/components/molecules/CatalogFooter/CatalogFooter'
@@ -15,6 +15,7 @@ import { ExerciseList } from '@/components/organisms/ExerciseList/ExerciseList'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useCatalog } from '@/hooks/useCatalog'
 import { PATHS } from '@/routes/paths'
+import { getSessionContext, withSessionContext } from '@/utils/sessionNavigation'
 import { addExerciseToActiveSession } from '@/services/workoutSessionService'
 import type {
   CatalogTab,
@@ -163,6 +164,8 @@ type CatalogProps = {
 
 export function Catalog({ onLogout }: CatalogProps) {
   const navigate = useNavigate()
+  const { search } = useLocation()
+  const targetSessionId = getSessionContext(search)
   const {
     activeTab,
     setActiveTab,
@@ -225,7 +228,7 @@ export function Catalog({ onLogout }: CatalogProps) {
   }
 
   function handleSelectExercise(exerciseId: number) {
-    navigate(PATHS.EXERCISE_DETAIL.replace(':id', String(exerciseId)))
+    navigate(withSessionContext(PATHS.EXERCISE_DETAIL.replace(':id', String(exerciseId)), targetSessionId))
   }
 
   async function handleAddExercise(exercise: ExerciseCatalogItem) {
@@ -235,7 +238,7 @@ export function Catalog({ onLogout }: CatalogProps) {
     isAddingExerciseRef.current = true
 
     try {
-      const result = await addExerciseToActiveSession(exercise.id, exercise.type)
+      const result = await addExerciseToActiveSession(exercise.id, exercise.type, targetSessionId)
       if (result.createdNewSession) {
         showStatusNotice(`Sesión iniciada y "${exercise.name}" añadido (serie 1).`)
       } else if (result.isAdditionalSet) {
@@ -259,7 +262,7 @@ export function Catalog({ onLogout }: CatalogProps) {
 
   function handleCreateClick() {
     if (activeTab === 'exercises') {
-      navigate(PATHS.CREATE_EXERCISE)
+      navigate(withSessionContext(PATHS.CREATE_EXERCISE, targetSessionId))
       return
     }
     navigate(PATHS.ACTIVE_SESSION)
