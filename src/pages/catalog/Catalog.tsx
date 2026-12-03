@@ -15,6 +15,7 @@ import { ExerciseList } from '@/components/organisms/ExerciseList/ExerciseList'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useCatalog } from '@/hooks/useCatalog'
 import { PATHS } from '@/routes/paths'
+import { addExerciseToActiveSession } from '@/services/workoutSessionService'
 import type {
   CatalogTab,
   ExerciseCatalogItem,
@@ -151,6 +152,11 @@ function PublicSessionsSection({
   )
 }
 
+type StatusNotice = {
+  message: string
+  isError: boolean
+}
+
 type CatalogProps = {
   onLogout: () => void
 }
@@ -186,9 +192,10 @@ export function Catalog({ onLogout }: CatalogProps) {
   } = useCatalog()
 
   const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [statusNotice, setStatusNotice] = useState<string | null>(null)
+  const [statusNotice, setStatusNotice] = useState<StatusNotice | null>(null)
   const noticeTimerRef = useRef<number | null>(null)
   const searchTriggerRef = useRef<HTMLButtonElement>(null)
+  const isAddingExerciseRef = useRef(false)
 
   useEffect(() => {
     return () => {
@@ -206,11 +213,11 @@ export function Catalog({ onLogout }: CatalogProps) {
     [muscleGroups],
   )
 
-  function showStatusNotice(message: string) {
+  function showStatusNotice(message: string, isError = false) {
     if (noticeTimerRef.current !== null) {
       window.clearTimeout(noticeTimerRef.current)
     }
-    setStatusNotice(message)
+    setStatusNotice({ message, isError })
     noticeTimerRef.current = window.setTimeout(() => {
       setStatusNotice(null)
       noticeTimerRef.current = null
@@ -221,8 +228,33 @@ export function Catalog({ onLogout }: CatalogProps) {
     navigate(PATHS.EXERCISE_DETAIL.replace(':id', String(exerciseId)))
   }
 
-  function handleAddExercise(exercise: ExerciseCatalogItem) {
-    showStatusNotice(`Ejercicio "${exercise.name}" seleccionado para añadir.`)
+  async function handleAddExercise(exercise: ExerciseCatalogItem) {
+    if (isAddingExerciseRef.current) {
+      return
+    }
+    isAddingExerciseRef.current = true
+
+    try {
+      const result = await addExerciseToActiveSession(exercise.id, exercise.type)
+      if (result.createdNewSession) {
+        showStatusNotice(`Sesión iniciada y "${exercise.name}" añadido (serie 1).`)
+      } else if (result.isAdditionalSet) {
+        showStatusNotice(
+          `Serie ${result.workoutSet.set_number} de "${exercise.name}" añadida a la sesión actual.`,
+        )
+      } else {
+        showStatusNotice(`"${exercise.name}" añadido a la sesión actual.`)
+      }
+    } catch (error) {
+      showStatusNotice(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo añadir el ejercicio a la sesión actual.',
+        true,
+      )
+    } finally {
+      isAddingExerciseRef.current = false
+    }
   }
 
   function handleCreateClick() {
@@ -230,7 +262,7 @@ export function Catalog({ onLogout }: CatalogProps) {
       navigate(PATHS.CREATE_EXERCISE)
       return
     }
-    showStatusNotice('La creación de sesiones estará disponible próximamente.')
+    navigate(PATHS.ACTIVE_SESSION)
   }
 
   function handleToggleSearch() {
@@ -302,7 +334,7 @@ export function Catalog({ onLogout }: CatalogProps) {
       quotaLabel={isExercisesTab ? 'públicos' : 'públicas'}
       publicCount={activePublicCount}
       publicLimit={activePublicLimit}
-      isLimitReached={!isExercisesTab && activePublicCount >= activePublicLimit}
+      isLimitReached={false}
     />
   )
 
@@ -329,15 +361,17 @@ export function Catalog({ onLogout }: CatalogProps) {
       />
 
       <div role="status" aria-live="polite" className="sr-only">
-        {statusNotice ?? ''}
+        {statusNotice?.message ?? ''}
       </div>
 
       {statusNotice && (
         <div
           aria-hidden="true"
-          className="mt-3 rounded-xl bg-surface-2 px-4 py-2.5 text-xs font-medium text-accent-light"
+          className={`mt-3 rounded-xl bg-surface-2 px-4 py-2.5 text-xs font-medium ${
+            statusNotice.isError ? 'text-danger' : 'text-accent-light'
+          }`}
         >
-          {statusNotice}
+          {statusNotice.message}
         </div>
       )}
 
