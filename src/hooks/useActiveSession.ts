@@ -1,0 +1,807 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { getCurrentUser } from '@/services/authService'
+import { getMesocycle } from '@/services/mesocycleService'
+import { getErrorStatus, isRequestCanceled } from '@/services/serviceHelper'
+import { getTrainingWeek } from '@/services/trainingWeekService'
+import { listWeightHistory } from '@/services/weightHistoryService'
+import { getWorkout } from '@/services/workoutService'
+import {
+  createWorkoutSession,
+  findLatestOpenSession,
+  getWorkoutSession,
+  updateWorkoutSession,
+} from '@/services/workoutSessionService'
+import {
+  createWorkoutSet,
+  deleteWorkoutSet,
+  listWorkoutSets,
+  updateWorkoutSet,
+} from '@/services/workoutSetService'
+import type {
+  ActiveSessionViewData,
+  EditableSetRow,
+  SessionExerciseGroup,
+  SessionSubtitleInfo,
+  SetEditableField,
+} from '@/types/activeSession'
+import type { Workout } from '@/types/catalog'
+import type { WorkoutSession } from '@/types/training'
+import {
+  createDraftSetRow,
+  getLatestBodyweightKg,
+  getLocalTodayIsoDate,
+  getNextExerciseOrder,
+  groupSetsByExercise,
+  validateSetRow,
+} from '@/utils/activeSession'
+
+const SETS_LIMIT = 500
+const WEIGHT_HISTORY_LIMIT = 100
+const DEFAULT_SESSION_TITLE = 'Sesión de entrenamiento'
+
+type UseActiveSessionParams = {
+  initialSessionId?: number
+  initialExerciseId?: number
+  onConsumeLocationState: () => void
+}
+
+type ResolvedActiveSessionState = {
+  key: string
+  data: ActiveSessionViewData | null
+  error: string | null
+  isNotFound: boolean
+}
+
+async function resolveSubtitleInfo(
+  weekId: number | null,
+  signal: AbortSignal,
+): Promise<SessionSubtitleInfo | null> {
+  if (weekId === null) {
+    return null
+  }
+  try {
+    const week = await getTrainingWeek(weekId, { signal })
+    const mesocycle = await getMesocycle(week.mesocycle_id, { signal })
+    return {
+      weekOrder: week.week_order,
+      mesocycleName: mesocycle.name,
+    }
+  } catch (error) {
+    if (isRequestCanceled(error)) {
+      throw error
+    }
+    return null
+  }
+}
+
+async function createOpenSessionForUser(userId: number): Promise<WorkoutSession> {
+  const weights = await listWeightHistory({ user_id: userId, limit: WEIGHT_HISTORY_LIMIT })
+  const latestWeight = getLatestBodyweightKg(weights)
+
+  return createWorkoutSession({
+    title: DEFAULT_SESSION_TITLE,
+    session_date: getLocalTodayIsoDate(),
+    public: false,
+    status: 'ABIERTO',
+    week_id: null,
+    current_bodyweight_kg: latestWeight,
+  })
+}
+
+async function loadWorkoutsMap(
+  exerciseIds: ReadonlyArray<number>,
+  signal: AbortSignal,
+): Promise<Map<number, Workout>> {
+  const uniqueIds = Array.from(new Set(exerciseIds))
+  if (uniqueIds.length === 0) {
+    return new Map()
+  }
+  const workouts = await Promise.all(uniqueIds.map((id) => getWorkout(id, { signal })))
+  return new Map(workouts.map((workout) => [workout.id, workout]))
+}
+
+function updateGroupRow(
+  groups: ReadonlyArray<SessionExerciseGroup>,
+  exerciseId: number,
+  localKey: string,
+  updater: (row: EditableSetRow) => EditableSetRow,
+): SessionExerciseGroup[] {
+  return groups.map((group) => {
+    if (group.exerciseId !== exerciseId) {
+      return group
+    }
+    return {
+      ...group,
+      sets: group.sets.map((row) => (row.localKey === localKey ? updater(row) : row)),
+    }
+  })
+}
+
+export function useActiveSession({
+  initialSessionId,
+  initialExerciseId,
+  onConsumeLocationState,
+}: UseActiveSessionParams) {
+  const [reloadToken, setReloadToken] = useState(0)
+  const [resolved, setResolved] = useState<ResolvedActiveSessionState | null>(null)
+  const [scrollTargetExerciseId, setScrollTargetExerciseId] = useState<number | null>(null)
+  const [isStartingSession, setIsStartingSession] = useState(false)
+  const [startSessionError, setStartSessionError] = useState<string | null>(null)
+  const [visibilityError, setVisibilityError] = useState<string | null>(null)
+  const [isUpdatingVisibility, setIsUpdatingVisibility] = useState(false)
+  const [isClosingSession, setIsClosingSession] = useState(false)
+  const [closeSessionError, setCloseSessionError] = useState<string | null>(null)
+
+  const pendingExerciseIdRef = useRef<number | null>(initialExerciseId ?? null)
+  const autoCreatePromiseRef = useRef<Promise<WorkoutSession> | null>(null)
+  const currentUserIdRef = useRef<number | null>(null)
+  const onConsumeRef = useRef(onConsumeLocationState)
+
+  useEffect(() => {
+    onConsumeRef.current = onConsumeLocationState
+  }, [onConsumeLocationState])
+
+  useEffect(() => {
+    if (initialExerciseId !== undefined) {
+      pendingExerciseIdRef.current = initialExerciseId
+    }
+  }, [initialExerciseId])
+
+  const loadKey = `${initialSessionId ?? 'open'}:${reloadToken}`
+
+  const reload = useCallback(() => {
+    setStartSessionError(null)
+    setVisibilityError(null)
+    setCloseSessionError(null)
+    setReloadToken((prev) => prev + 1)
+  }, [])
+
+  const clearScrollTarget = useCallback(() => {
+    setScrollTargetExerciseId(null)
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    const currentKey = loadKey
+
+    async function loadActiveSession() {
+      try {
+        const user = await getCurrentUser({ signal })
+        currentUserIdRef.current = user.id
+
+        let targetSession: WorkoutSession | null = null
+
+        if (initialSessionId !== undefined) {
+          const fetchedSession = await getWorkoutSession(initialSessionId, { signal })
+          if (fetchedSession.user_id !== user.id) {
+            setResolved({
+              key: currentKey,
+              data: null,
+              error: null,
+              isNotFound: true,
+            })
+            return
+          }
+          targetSession = fetchedSession
+        } else {
+          targetSession = await findLatestOpenSession(user.id, { signal })
+          if (!targetSession && pendingExerciseIdRef.current !== null) {
+            if (signal.aborted) {
+              return
+            }
+            if (!autoCreatePromiseRef.current) {
+              autoCreatePromiseRef.current = createOpenSessionForUser(user.id).catch((err) => {
+                autoCreatePromiseRef.current = null
+                throw err
+              })
+            }
+            targetSession = await autoCreatePromiseRef.current
+          }
+        }
+
+        if (signal.aborted) {
+          return
+        }
+
+        if (!targetSession) {
+          setResolved({
+            key: currentKey,
+            data: null,
+            error: null,
+            isNotFound: false,
+          })
+          return
+        }
+
+        const [subtitleInfo, sets] = await Promise.all([
+          resolveSubtitleInfo(targetSession.week_id, signal),
+          listWorkoutSets({ session_id: targetSession.id, limit: SETS_LIMIT }, { signal }),
+        ])
+
+        const exerciseIds = sets.map((item) => item.exercise_id)
+        const pendingExerciseId = pendingExerciseIdRef.current
+        if (
+          pendingExerciseId !== null &&
+          targetSession.status === 'ABIERTO' &&
+          !exerciseIds.includes(pendingExerciseId)
+        ) {
+          exerciseIds.push(pendingExerciseId)
+        }
+
+        const workoutsById = await loadWorkoutsMap(exerciseIds, signal)
+        if (signal.aborted) {
+          return
+        }
+
+        const groups = groupSetsByExercise(sets, workoutsById)
+        let targetScrollId: number | null = null
+
+        if (pendingExerciseId !== null && targetSession.status === 'ABIERTO') {
+          const alreadyInSession = groups.some((group) => group.exerciseId === pendingExerciseId)
+          if (alreadyInSession) {
+            targetScrollId = pendingExerciseId
+          } else {
+            const addedWorkout = workoutsById.get(pendingExerciseId)
+            if (addedWorkout) {
+              const nextOrder = getNextExerciseOrder(groups)
+              groups.push({
+                exerciseId: pendingExerciseId,
+                exerciseOrder: nextOrder,
+                workout: addedWorkout,
+                sets: [createDraftSetRow(pendingExerciseId, nextOrder, 1)],
+              })
+              targetScrollId = pendingExerciseId
+            }
+          }
+          pendingExerciseIdRef.current = null
+          autoCreatePromiseRef.current = null
+          onConsumeRef.current()
+        }
+
+        setResolved({
+          key: currentKey,
+          data: {
+            session: targetSession,
+            subtitleInfo,
+            groups,
+          },
+          error: null,
+          isNotFound: false,
+        })
+        if (targetScrollId !== null) {
+          setScrollTargetExerciseId(targetScrollId)
+        }
+      } catch (error) {
+        if (isRequestCanceled(error) || signal.aborted) {
+          return
+        }
+        if (getErrorStatus(error) === 404) {
+          setResolved({
+            key: currentKey,
+            data: null,
+            error: null,
+            isNotFound: true,
+          })
+          return
+        }
+        setResolved({
+          key: currentKey,
+          data: null,
+          error:
+            error instanceof Error
+              ? error.message
+              : 'No se pudo cargar la sesión activa.',
+          isNotFound: false,
+        })
+      }
+    }
+
+    void loadActiveSession()
+
+    return () => {
+      controller.abort()
+    }
+  }, [initialSessionId, loadKey])
+
+  const activeResolved = resolved?.key === loadKey ? resolved : null
+  const isLoading = activeResolved === null
+  const error = activeResolved?.error ?? null
+  const isNotFound = activeResolved?.isNotFound ?? false
+  const session = activeResolved?.data?.session ?? null
+  const subtitleInfo = activeResolved?.data?.subtitleInfo ?? null
+  const groups = useMemo(
+    () => activeResolved?.data?.groups ?? [],
+    [activeResolved],
+  )
+
+  const startSession = useCallback(async () => {
+    if (isStartingSession) {
+      return
+    }
+    setStartSessionError(null)
+    setIsStartingSession(true)
+
+    try {
+      const userId = currentUserIdRef.current ?? (await getCurrentUser()).id
+      currentUserIdRef.current = userId
+      const created = await createOpenSessionForUser(userId)
+      setResolved({
+        key: loadKey,
+        data: {
+          session: created,
+          subtitleInfo: null,
+          groups: [],
+        },
+        error: null,
+        isNotFound: false,
+      })
+    } catch (err) {
+      setStartSessionError(
+        err instanceof Error ? err.message : 'No se pudo iniciar la sesión.',
+      )
+    } finally {
+      setIsStartingSession(false)
+    }
+  }, [isStartingSession, loadKey])
+
+  const toggleVisibility = useCallback(
+    async (nextPublic: boolean) => {
+      if (!session || session.status === 'CERRADO' || isUpdatingVisibility) {
+        return
+      }
+      if (session.public === nextPublic) {
+        return
+      }
+
+      const previousPublic = session.public
+      setVisibilityError(null)
+      setIsUpdatingVisibility(true)
+      setResolved((current) =>
+        current && current.key === loadKey && current.data
+          ? {
+              ...current,
+              data: {
+                ...current.data,
+                session: { ...current.data.session, public: nextPublic },
+              },
+            }
+          : current,
+      )
+
+      try {
+        const updated = await updateWorkoutSession(session.id, { public: nextPublic })
+        setResolved((current) =>
+          current && current.key === loadKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  session: updated,
+                },
+              }
+            : current,
+        )
+      } catch (err) {
+        setResolved((current) =>
+          current && current.key === loadKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  session: { ...current.data.session, public: previousPublic },
+                },
+              }
+            : current,
+        )
+        setVisibilityError(
+          err instanceof Error
+            ? err.message
+            : 'No se pudo actualizar la visibilidad de la sesión.',
+        )
+      } finally {
+        setIsUpdatingVisibility(false)
+      }
+    },
+    [isUpdatingVisibility, loadKey, session],
+  )
+
+  const updateSetField = useCallback(
+    (exerciseId: number, localKey: string, field: SetEditableField, value: string) => {
+      setResolved((current) => {
+        if (!current || current.key !== loadKey || !current.data) {
+          return current
+        }
+        return {
+          ...current,
+          data: {
+            ...current.data,
+            groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+              ...row,
+              [field]: value,
+              error: null,
+            })),
+          },
+        }
+      })
+    },
+    [loadKey],
+  )
+
+  const toggleSetComplete = useCallback(
+    async (exerciseId: number, localKey: string) => {
+      if (!session || session.status === 'CERRADO') {
+        return
+      }
+
+      const targetGroup = groups.find((group) => group.exerciseId === exerciseId)
+      const targetRow = targetGroup?.sets.find((row) => row.localKey === localKey)
+      if (!targetGroup || !targetRow || targetRow.isSaving) {
+        return
+      }
+
+      if (targetRow.completed) {
+        if (targetRow.id === null) {
+          return
+        }
+        setResolved((current) =>
+          current && current.key === loadKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                    ...row,
+                    isSaving: true,
+                    error: null,
+                  })),
+                },
+              }
+            : current,
+        )
+
+        try {
+          const updated = await updateWorkoutSet(targetRow.id, { completed: false })
+          setResolved((current) =>
+            current && current.key === loadKey && current.data
+              ? {
+                  ...current,
+                  data: {
+                    ...current.data,
+                    groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                      ...row,
+                      completed: updated.completed,
+                      isSaving: false,
+                      error: null,
+                    })),
+                  },
+                }
+              : current,
+          )
+        } catch (err) {
+          const message =
+            err instanceof Error ? err.message : 'No se pudo actualizar la serie.'
+          setResolved((current) =>
+            current && current.key === loadKey && current.data
+              ? {
+                  ...current,
+                  data: {
+                    ...current.data,
+                    groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                      ...row,
+                      isSaving: false,
+                      error: message,
+                    })),
+                  },
+                }
+              : current,
+          )
+        }
+        return
+      }
+
+      const validation = validateSetRow(targetRow, targetGroup.workout)
+      if (!validation.isValid) {
+        setResolved((current) =>
+          current && current.key === loadKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                    ...row,
+                    error: validation.error,
+                  })),
+                },
+              }
+            : current,
+        )
+        return
+      }
+
+      setResolved((current) =>
+        current && current.key === loadKey && current.data
+          ? {
+              ...current,
+              data: {
+                ...current.data,
+                groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                  ...row,
+                  isSaving: true,
+                  error: null,
+                })),
+              },
+            }
+          : current,
+      )
+
+      try {
+        let currentSession = session
+        if (targetGroup.workout.is_bodyweight && currentSession.current_bodyweight_kg === null) {
+          const userId = currentUserIdRef.current ?? currentSession.user_id
+          const weights = await listWeightHistory({
+            user_id: userId,
+            limit: WEIGHT_HISTORY_LIMIT,
+          })
+          const latestWeight = getLatestBodyweightKg(weights)
+          if (latestWeight === null) {
+            setResolved((current) =>
+              current && current.key === loadKey && current.data
+                ? {
+                    ...current,
+                    data: {
+                      ...current.data,
+                      groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                        ...row,
+                        isSaving: false,
+                        error:
+                          'Registra tu peso corporal antes de guardar series de ejercicios con peso corporal.',
+                      })),
+                    },
+                  }
+                : current,
+            )
+            return
+          }
+          currentSession = await updateWorkoutSession(currentSession.id, {
+            current_bodyweight_kg: latestWeight,
+          })
+        }
+
+        const savedSet =
+          targetRow.id === null
+            ? await createWorkoutSet({
+                session_id: currentSession.id,
+                exercise_id: exerciseId,
+                exercise_order: targetRow.exerciseOrder,
+                set_number: targetRow.setNumber,
+                added_weight_kg: validation.payload.added_weight_kg,
+                reps: validation.payload.reps,
+                duration_second: validation.payload.duration_second,
+                rir: validation.payload.rir,
+                completed: true,
+              })
+            : await updateWorkoutSet(targetRow.id, {
+                added_weight_kg: validation.payload.added_weight_kg,
+                reps: validation.payload.reps,
+                duration_second: validation.payload.duration_second,
+                rir: validation.payload.rir,
+                completed: true,
+              })
+
+        setResolved((current) =>
+          current && current.key === loadKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  session: currentSession,
+                  groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                    ...row,
+                    id: savedSet.id,
+                    completed: savedSet.completed,
+                    isSaving: false,
+                    error: null,
+                  })),
+                },
+              }
+            : current,
+        )
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : 'No se pudo guardar la serie.'
+        setResolved((current) =>
+          current && current.key === loadKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                    ...row,
+                    isSaving: false,
+                    error: message,
+                  })),
+                },
+              }
+            : current,
+        )
+      }
+    },
+    [groups, loadKey, session],
+  )
+
+  const addDraftSet = useCallback(
+    (exerciseId: number) => {
+      if (!session || session.status === 'CERRADO') {
+        return
+      }
+      setResolved((current) => {
+        if (!current || current.key !== loadKey || !current.data) {
+          return current
+        }
+        return {
+          ...current,
+          data: {
+            ...current.data,
+            groups: current.data.groups.map((group) => {
+              if (group.exerciseId !== exerciseId) {
+                return group
+              }
+              const lastRow = group.sets.at(-1)
+              const nextSetNumber = (lastRow?.setNumber ?? 0) + 1
+              const newRow = createDraftSetRow(
+                exerciseId,
+                group.exerciseOrder,
+                nextSetNumber,
+                lastRow?.weightInput ?? '',
+              )
+              return {
+                ...group,
+                sets: [...group.sets, newRow],
+              }
+            }),
+          },
+        }
+      })
+    },
+    [loadKey, session],
+  )
+
+  const deleteLastSet = useCallback(
+    async (exerciseId: number) => {
+      if (!session || session.status === 'CERRADO') {
+        return
+      }
+      const targetGroup = groups.find((group) => group.exerciseId === exerciseId)
+      const lastRow = targetGroup?.sets.at(-1)
+      if (!targetGroup || !lastRow || lastRow.isSaving) {
+        return
+      }
+
+      if (lastRow.id !== null) {
+        setResolved((current) =>
+          current && current.key === loadKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  groups: updateGroupRow(
+                    current.data.groups,
+                    exerciseId,
+                    lastRow.localKey,
+                    (row) => ({
+                      ...row,
+                      isSaving: true,
+                      error: null,
+                    }),
+                  ),
+                },
+              }
+            : current,
+        )
+
+        try {
+          await deleteWorkoutSet(lastRow.id)
+        } catch (err) {
+          const message =
+            err instanceof Error ? err.message : 'No se pudo eliminar la serie.'
+          setResolved((current) =>
+            current && current.key === loadKey && current.data
+              ? {
+                  ...current,
+                  data: {
+                    ...current.data,
+                    groups: updateGroupRow(
+                      current.data.groups,
+                      exerciseId,
+                      lastRow.localKey,
+                      (row) => ({
+                        ...row,
+                        isSaving: false,
+                        error: message,
+                      }),
+                    ),
+                  },
+                }
+              : current,
+          )
+          return
+        }
+      }
+
+      setResolved((current) => {
+        if (!current || current.key !== loadKey || !current.data) {
+          return current
+        }
+        const nextGroups = current.data.groups
+          .map((group) => {
+            if (group.exerciseId !== exerciseId) {
+              return group
+            }
+            return {
+              ...group,
+              sets: group.sets.slice(0, -1),
+            }
+          })
+          .filter((group) => group.sets.length > 0)
+
+        return {
+          ...current,
+          data: {
+            ...current.data,
+            groups: nextGroups,
+          },
+        }
+      })
+    },
+    [groups, loadKey, session],
+  )
+
+  const closeSession = useCallback(async (): Promise<boolean> => {
+    if (!session || session.status === 'CERRADO' || isClosingSession) {
+      return false
+    }
+    setCloseSessionError(null)
+    setIsClosingSession(true)
+
+    try {
+      await updateWorkoutSession(session.id, {
+        status: 'CERRADO',
+        closed_at: new Date().toISOString(),
+      })
+      return true
+    } catch (err) {
+      setCloseSessionError(
+        err instanceof Error ? err.message : 'No se pudo cerrar la sesión.',
+      )
+      return false
+    } finally {
+      setIsClosingSession(false)
+    }
+  }, [isClosingSession, session])
+
+  return {
+    session,
+    subtitleInfo,
+    groups,
+    isLoading,
+    error,
+    isNotFound,
+    scrollTargetExerciseId,
+    clearScrollTarget,
+    isStartingSession,
+    startSessionError,
+    visibilityError,
+    isUpdatingVisibility,
+    isClosingSession,
+    closeSessionError,
+    reload,
+    startSession,
+    toggleVisibility,
+    updateSetField,
+    toggleSetComplete,
+    addDraftSet,
+    deleteLastSet,
+    closeSession,
+  }
+}

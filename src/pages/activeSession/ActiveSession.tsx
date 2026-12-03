@@ -1,0 +1,308 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { Button } from '@/components/atoms/button/Button'
+import { Card } from '@/components/atoms/card/Card'
+import { IconButton } from '@/components/atoms/IconButton/IconButton'
+import {
+  SegmentedControl,
+  type SegmentedOption,
+} from '@/components/molecules/segmentedControl/SegmentedControl'
+import { SessionHeader } from '@/components/molecules/sessionHeader/SessionHeader'
+import { ExerciseSetsCard } from '@/components/organisms/exerciseSetsCard/ExerciseSetsCard'
+import { AppLayout } from '@/components/templates/appLayout/AppLayout'
+import { useActiveSession } from '@/hooks/useActiveSession'
+import { PATHS } from '@/routes/paths'
+import type { ActiveSessionLocationState, SessionVisibility } from '@/types/activeSession'
+import { formatSessionDateEs } from '@/utils/activeSession'
+
+const VISIBILITY_OPTIONS: ReadonlyArray<SegmentedOption<SessionVisibility>> = [
+  { id: 'private', label: 'Privada' },
+  { id: 'public', label: 'Pública' },
+]
+
+function ActiveSessionSkeleton() {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-[14px]">
+      <span className="sr-only">Cargando sesión activa…</span>
+      <div className="h-12 animate-pulse rounded-3xl bg-surface" />
+      <div className="h-48 animate-pulse rounded-[20px] bg-surface" />
+      <div className="h-44 animate-pulse rounded-[20px] bg-surface" />
+    </div>
+  )
+}
+
+export function ActiveSession() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const locationState = location.state as ActiveSessionLocationState | null
+
+  const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false)
+  const closeDialogRef = useRef<HTMLDialogElement>(null)
+  const cardRefs = useRef<Record<number, HTMLElement | null>>({})
+
+  const handleConsumeLocationState = useCallback(() => {
+    navigate(location.pathname, { replace: true, state: null })
+  }, [location.pathname, navigate])
+
+  const {
+    session,
+    subtitleInfo,
+    groups,
+    isLoading,
+    error,
+    isNotFound,
+    scrollTargetExerciseId,
+    clearScrollTarget,
+    isStartingSession,
+    startSessionError,
+    visibilityError,
+    isUpdatingVisibility,
+    isClosingSession,
+    closeSessionError,
+    reload,
+    startSession,
+    toggleVisibility,
+    updateSetField,
+    toggleSetComplete,
+    addDraftSet,
+    deleteLastSet,
+    closeSession,
+  } = useActiveSession({
+    initialSessionId: locationState?.sessionId,
+    initialExerciseId: locationState?.exerciseId,
+    onConsumeLocationState: handleConsumeLocationState,
+  })
+
+  useEffect(() => {
+    if (scrollTargetExerciseId === null) {
+      return
+    }
+    const targetElement = cardRefs.current[scrollTargetExerciseId]
+    targetElement?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    clearScrollTarget()
+  }, [clearScrollTarget, groups.length, scrollTargetExerciseId])
+
+  useEffect(() => {
+    const dialog = closeDialogRef.current
+    if (!dialog) {
+      return
+    }
+    if (isCloseDialogOpen && !dialog.open) {
+      dialog.showModal()
+    }
+    if (!isCloseDialogOpen && dialog.open) {
+      dialog.close()
+    }
+  }, [isCloseDialogOpen])
+
+  async function handleConfirmCloseSession() {
+    const closed = await closeSession()
+    if (closed) {
+      setIsCloseDialogOpen(false)
+      navigate(PATHS.HOME, { replace: true })
+    }
+  }
+
+  const isClosed = session?.status === 'CERRADO'
+  const subtitle = session
+    ? subtitleInfo
+      ? `Sem ${subtitleInfo.weekOrder} · ${subtitleInfo.mesocycleName}`
+      : formatSessionDateEs(session.session_date)
+    : ''
+
+  const header = session ? (
+    <SessionHeader
+      title={session.title?.trim() || 'Sesión de entrenamiento'}
+      subtitle={subtitle}
+      onBack={() => navigate(-1)}
+      onCloseSession={() => setIsCloseDialogOpen(true)}
+      isClosing={isClosingSession}
+      isClosed={isClosed}
+    />
+  ) : (
+    <header className="flex items-center gap-3">
+      <IconButton variant="surface" size="md" ariaLabel="Volver" onClick={() => navigate(-1)}>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="h-5 w-5"
+        >
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </IconButton>
+      <h1 className="text-[19px] font-semibold text-white">Sesión activa</h1>
+    </header>
+  )
+
+  const footer =
+    session && !isClosed ? (
+      <Button type="button" size="cta" onClick={() => navigate(PATHS.CATALOG)}>
+        + Añadir ejercicio
+      </Button>
+    ) : undefined
+
+  return (
+    <AppLayout
+      header={header}
+      footer={footer}
+      mainClassName={`gap-[14px] pt-[14px] ${footer ? '' : 'pb-6'}`.trim()}
+    >
+      {isLoading && <ActiveSessionSkeleton />}
+
+      {!isLoading && isNotFound && (
+        <Card className="p-6 text-center">
+          <h2 className="text-xl font-bold text-white">Sesión no encontrada</h2>
+          <p className="mt-2 text-sm text-muted">
+            La sesión solicitada no existe o no tienes permiso para consultarla.
+          </p>
+          <Button type="button" onClick={() => navigate(-1)} className="mt-6">
+            Volver
+          </Button>
+        </Card>
+      )}
+
+      {!isLoading && !isNotFound && error && (
+        <Card className="border-danger/40 p-6 text-center">
+          <div role="alert">
+            <h2 className="text-xl font-bold text-white">Error al cargar la sesión</h2>
+            <p className="mt-2 text-sm text-danger">{error}</p>
+          </div>
+          <Button type="button" onClick={reload} className="mt-6">
+            Reintentar
+          </Button>
+        </Card>
+      )}
+
+      {!isLoading && !isNotFound && !error && !session && (
+        <Card className="p-6 text-center">
+          <h2 className="text-lg font-bold text-white">No tienes ninguna sesión abierta</h2>
+          <p className="mt-2 text-sm text-muted">
+            Inicia una nueva sesión para registrar tus ejercicios y series de hoy.
+          </p>
+          {startSessionError && (
+            <p role="alert" className="mt-3 text-sm text-danger">
+              {startSessionError}
+            </p>
+          )}
+          <Button
+            type="button"
+            disabled={isStartingSession}
+            onClick={() => void startSession()}
+            className="mt-6"
+          >
+            {isStartingSession ? 'Iniciando…' : 'Empezar sesión'}
+          </Button>
+        </Card>
+      )}
+
+      {!isLoading && !isNotFound && !error && session && (
+        <>
+          <SegmentedControl
+            options={VISIBILITY_OPTIONS}
+            activeId={session.public ? 'public' : 'private'}
+            onChange={(nextId) => void toggleVisibility(nextId === 'public')}
+            ariaLabel="Visibilidad de la sesión"
+            disabled={isClosed || isUpdatingVisibility}
+          />
+
+          {isClosed && (
+            <p className="rounded-xl border border-divider bg-surface px-4 py-2.5 text-center text-xs font-medium text-muted">
+              Sesión cerrada · Solo lectura
+            </p>
+          )}
+
+          {visibilityError && (
+            <p role="alert" className="text-xs text-danger">
+              {visibilityError}
+            </p>
+          )}
+
+          {closeSessionError && (
+            <p role="alert" className="text-xs text-danger">
+              {closeSessionError}
+            </p>
+          )}
+
+          {groups.length === 0 ? (
+            <Card className="p-6 text-center">
+              <h2 className="text-base font-semibold text-white">
+                Aún no has añadido ejercicios
+              </h2>
+              <p className="mt-2 text-sm text-muted">
+                Pulsa «+ Añadir ejercicio» para elegir ejercicios desde el catálogo.
+              </p>
+            </Card>
+          ) : (
+            <div className="flex flex-col gap-[14px]">
+              {groups.map((group) => (
+                <ExerciseSetsCard
+                  key={group.exerciseId}
+                  group={group}
+                  isSessionClosed={Boolean(isClosed)}
+                  onChangeField={updateSetField}
+                  onToggleComplete={(exerciseId, localKey) =>
+                    void toggleSetComplete(exerciseId, localKey)
+                  }
+                  onAddSet={addDraftSet}
+                  onDeleteLastSet={(exerciseId) => void deleteLastSet(exerciseId)}
+                  cardRef={(element) => {
+                    cardRefs.current[group.exerciseId] = element
+                  }}
+                />
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      <dialog
+        ref={closeDialogRef}
+        onClose={() => setIsCloseDialogOpen(false)}
+        onClick={(event) => {
+          if (event.target === closeDialogRef.current) {
+            setIsCloseDialogOpen(false)
+          }
+        }}
+        className="w-[min(92vw,400px)] rounded-2xl border border-line bg-surface p-6 text-white shadow-2xl"
+        aria-labelledby="close-session-dialog-title"
+      >
+        <h2 id="close-session-dialog-title" className="text-lg font-bold text-white">
+          ¿Cerrar la sesión?
+        </h2>
+        <p className="mt-2 text-sm text-muted">
+          Las filas sin completar no se guardarán y ya no podrás editar las series.
+        </p>
+        {closeSessionError && (
+          <p role="alert" className="mt-3 text-sm text-danger">
+            {closeSessionError}
+          </p>
+        )}
+        <div className="mt-6 flex justify-end gap-3">
+          <button
+            type="button"
+            disabled={isClosingSession}
+            onClick={() => setIsCloseDialogOpen(false)}
+            className="cursor-pointer rounded-full border border-line px-5 py-2.5 text-sm font-medium text-muted transition-colors hover:border-accent-light hover:text-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:opacity-50"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            disabled={isClosingSession}
+            onClick={() => void handleConfirmCloseSession()}
+            className="cursor-pointer rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-on-accent transition-colors hover:bg-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:opacity-60"
+          >
+            {isClosingSession ? 'Cerrando…' : 'Cerrar sesión'}
+          </button>
+        </div>
+      </dialog>
+    </AppLayout>
+  )
+}

@@ -1,13 +1,40 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement>
+export type ButtonVariant = 'primary' | 'outline'
+export type ButtonSize = 'md' | 'sm' | 'compact' | 'cta'
 
-export function Button({ className = '', ...props }: ButtonProps) {
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  fullWidth?: boolean
+}
+
+const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  primary: 'bg-accent text-on-accent hover:bg-accent-light',
+  outline: 'border border-accent bg-transparent text-accent hover:bg-accent-soft',
+}
+
+const SIZE_CLASSES: Record<ButtonSize, string> = {
+  md: 'h-[50px] rounded-[30px] text-xl font-medium tracking-[0.04em]',
+  sm: 'h-10 rounded-[30px] text-sm font-medium tracking-[0.02em]',
+  compact: 'h-11 rounded-[22px] px-[14px] text-[13px] font-semibold',
+  cta: 'h-12 rounded-3xl text-[15px] font-semibold',
+}
+
+export function Button({
+  variant = 'primary',
+  size = 'md',
+  fullWidth = true,
+  className = '',
+  ...props
+}: ButtonProps) {
+  const widthClass = fullWidth ? 'w-full' : 'w-auto'
+
   return (
     <button
-      className={`h-[50px] w-full rounded-[30px] bg-accent text-xl font-medium tracking-[0.04em] text-on-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-light disabled:opacity-60 ${className}`}
+      className={`cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-60 ${widthClass} ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${className}`.trim()}
       {...props}
     />
   )
-};
-export default Button; 
+}
+export default Button

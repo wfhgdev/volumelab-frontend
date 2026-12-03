@@ -68,3 +68,29 @@ export async function listOwnSessionIds(
 
   return ownSessionIds
 }
+
+export async function findLatestOpenSession(
+  userId: number,
+  options?: RequestOptions,
+): Promise<WorkoutSession | null> {
+  let skip = 0
+
+  while (true) {
+    const page = await workoutSessionCrud.list(
+      { user_id: userId, status: 'ABIERTO', skip, limit: SESSION_PAGE_SIZE },
+      options,
+    )
+    const match = page.find(
+      (session) => session.user_id === userId && session.status === 'ABIERTO',
+    )
+    if (match) {
+      return match
+    }
+    if (page.length < SESSION_PAGE_SIZE) {
+      break
+    }
+    skip += SESSION_PAGE_SIZE
+  }
+
+  return null
+}
