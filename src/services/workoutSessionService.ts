@@ -4,9 +4,18 @@ import type {
   WorkoutSessionCreate,
   WorkoutSessionListParams,
   WorkoutSessionUpdate,
+  WorkoutSet,
 } from '@/types/training'
+import {
+  getLatestBodyweightKg,
+  getLocalTodayIsoDate,
+  resolveNextSetPosition,
+} from '@/utils/activeSession'
 import api from './api'
+import { getCurrentUser } from './authService'
 import { createCrudService, runRequest, type RequestOptions } from './serviceHelper'
+import { listWeightHistory } from './weightHistoryService'
+import { createWorkoutSet, listWorkoutSets } from './workoutSetService'
 
 const workoutSessionCrud = createCrudService<
   WorkoutSession,
@@ -93,4 +102,64 @@ export async function findLatestOpenSession(
   }
 
   return null
+}
+
+const DEFAULT_SESSION_TITLE = 'Sesión de entrenamiento'
+const WEIGHT_HISTORY_LIMIT = 100
+const SESSION_SETS_LIMIT = 500
+
+export type AddExerciseToSessionResult = {
+  session: WorkoutSession
+  workoutSet: WorkoutSet
+  createdNewSession: boolean
+  isAdditionalSet: boolean
+}
+
+export async function addExerciseToActiveSession(
+  exerciseId: number,
+): Promise<AddExerciseToSessionResult> {
+  const user = await getCurrentUser()
+  let session = await findLatestOpenSession(user.id)
+  let createdNewSession = false
+
+  if (!session) {
+    const weights = await listWeightHistory({
+      user_id: user.id,
+      limit: WEIGHT_HISTORY_LIMIT,
+    })
+    const latestWeight = getLatestBodyweightKg(weights)
+    session = await createWorkoutSession({
+      title: DEFAULT_SESSION_TITLE,
+      session_date: getLocalTodayIsoDate(),
+      public: false,
+      status: 'ABIERTO',
+      week_id: null,
+      current_bodyweight_kg: latestWeight,
+    })
+    createdNewSession = true
+  }
+
+  const existingSets = createdNewSession
+    ? []
+    : await listWorkoutSets({ session_id: session.id, limit: SESSION_SETS_LIMIT })
+
+  const { exerciseOrder, setNumber, isAdditionalSet } = resolveNextSetPosition(
+    existingSets,
+    exerciseId,
+  )
+
+  const workoutSet = await createWorkoutSet({
+    session_id: session.id,
+    exercise_id: exerciseId,
+    exercise_order: exerciseOrder,
+    set_number: setNumber,
+    completed: false,
+  })
+
+  return {
+    session,
+    workoutSet,
+    createdNewSession,
+    isAdditionalSet,
+  }
 }
