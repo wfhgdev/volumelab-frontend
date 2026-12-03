@@ -235,7 +235,7 @@ export function Catalog({ onLogout }: CatalogProps) {
     isAddingExerciseRef.current = true
 
     try {
-      const result = await addExerciseToActiveSession(exercise.id)
+      const result = await addExerciseToActiveSession(exercise.id, exercise.type)
       if (result.createdNewSession) {
         showStatusNotice(`Sesión iniciada y "${exercise.name}" añadido (serie 1).`)
       } else if (result.isAdditionalSet) {

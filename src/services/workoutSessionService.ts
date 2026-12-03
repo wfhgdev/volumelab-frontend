@@ -1,3 +1,4 @@
+import type { ExerciseType } from '@/types/catalog'
 import type {
   ExportFormat,
   WorkoutSession,
@@ -117,6 +118,7 @@ export type AddExerciseToSessionResult = {
 
 export async function addExerciseToActiveSession(
   exerciseId: number,
+  exerciseType: ExerciseType,
 ): Promise<AddExerciseToSessionResult> {
   const user = await getCurrentUser()
   let session = await findLatestOpenSession(user.id)
@@ -153,6 +155,9 @@ export async function addExerciseToActiveSession(
     exercise_id: exerciseId,
     exercise_order: exerciseOrder,
     set_number: setNumber,
+    reps: exerciseType === 'DINAMICO' ? 1 : null,
+    duration_second: exerciseType === 'ISOMETRICO' ? 1 : null,
+    rir: 0,
     completed: false,
   })
 
