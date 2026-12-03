@@ -178,6 +178,50 @@ export function appendExerciseDraftGroup(
   ]
 }
 
+export type NextSetPosition = {
+  exerciseOrder: number
+  setNumber: number
+  isAdditionalSet: boolean
+}
+
+export function resolveNextSetPosition(
+  sets: ReadonlyArray<Pick<WorkoutSet, 'exercise_id' | 'exercise_order' | 'set_number'>>,
+  exerciseId: number,
+): NextSetPosition {
+  let maxOrder = 0
+  let existingOrder: number | null = null
+  let maxSetNumber = 0
+
+  for (const workoutSet of sets) {
+    if (workoutSet.exercise_order > maxOrder) {
+      maxOrder = workoutSet.exercise_order
+    }
+    if (workoutSet.exercise_id !== exerciseId) {
+      continue
+    }
+    if (existingOrder === null || workoutSet.exercise_order < existingOrder) {
+      existingOrder = workoutSet.exercise_order
+    }
+    if (workoutSet.set_number > maxSetNumber) {
+      maxSetNumber = workoutSet.set_number
+    }
+  }
+
+  if (existingOrder !== null) {
+    return {
+      exerciseOrder: existingOrder,
+      setNumber: maxSetNumber + 1,
+      isAdditionalSet: true,
+    }
+  }
+
+  return {
+    exerciseOrder: maxOrder + 1,
+    setNumber: 1,
+    isAdditionalSet: false,
+  }
+}
+
 export type ValidatedSetPayload = {
   added_weight_kg: number
   reps: number | null
