@@ -3,7 +3,7 @@ import { HomeHeader } from '@/components/organisms/HomeHeader/HomeHeader'
 import { HomeSearch } from '@/components/organisms/HomeSearch/HomeSearch'
 import { Carousel } from '@/components/organisms/Carousel/Carousel'
 import { SessionCard } from '@/components/molecules/SessionCard/SessionCard'
-import { HomeLayout } from '@/components/templates/HomeLayout/HomeLayout'
+import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { fetchHomeData, fetchSearchWorkouts } from '@/services/homeService'
 import { getCurrentWeeks, getLocalDate, getOwnSessions } from '@/utils/homeData'
 import type { HomeData, Workout } from '@/types/home'
@@ -55,7 +55,7 @@ export function Home({ onLogout }: { onLogout: () => void }) {
 
   function openSearch() { setSearchError(''); setIsSearchLoading(true); setIsSearchOpen(true) }
 
-  return <HomeLayout header={<HomeHeader name={data?.user.name} onSearch={openSearch} onLogout={onLogout} />}>
+  return <AppLayout header={<HomeHeader name={data?.user.name} onSearch={openSearch} onLogout={onLogout} />} mainClassName="home-content">
     {!data && !error && <p role="status">Cargando tu inicio…</p>}
     {error && <div role="alert"><p>{error}</p><button className="home-action" type="button" onClick={() => { setError(''); setAttempt(attempt + 1) }}>Reintentar</button></div>}
     {data && <>
@@ -67,5 +67,5 @@ export function Home({ onLogout }: { onLogout: () => void }) {
       <Carousel id="recent-sessions" title="Últimas sesiones" items={ownSessions.slice(0, 12).map((session) => <SessionCard key={session.id} session={session} />)} emptyMessage="Todavía no has registrado sesiones de entrenamiento." />
     </>}
     {isSearchOpen && <HomeSearch sessions={data?.sessions || []} userId={data?.user.id || 0} workouts={workouts} isLoading={isSearchLoading} error={searchError || error} onClose={() => setIsSearchOpen(false)} onRetry={() => { setSearchError(''); setIsSearchLoading(true); setSearchAttempt(searchAttempt + 1) }} />}
-  </HomeLayout>
+  </AppLayout>
 }
