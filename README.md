@@ -30,7 +30,13 @@ La Home y su búsqueda mantienen un ancho máximo de 448 px, centrado en pantall
 
 Las consultas recorren la paginación del backend antes de filtrar para evitar perder resultados a partir de la primera página. El catálogo se carga al abrir la búsqueda. El listado de sesiones comprueba el propietario en el frontend porque el backend actual devuelve tanto sesiones propias como públicas de la comunidad; la autorización real sigue correspondiendo al servidor. Para grandes historiales convendrá añadir búsqueda y filtrado por propietario efectivos en el servidor.
 
-Las tarjetas presentan información; esta entrega no incorpora edición ni pantallas de detalle. Los carruseles no avanzan automáticamente. Home reutiliza el mismo menú que Catálogo: Inicio, Mesociclos, Semanas, Sesiones, Progreso, Catálogo, Buscar y Cerrar sesión. La sección actual permanece dorada; las opciones también se resaltan en dorado al pasar el cursor o recibir foco. Cerrar sesión se muestra en rojo y separado por una línea horizontal.
+Las tarjetas de sesiones de los tres carruseles y de la búsqueda enlazan a `/sessions/:sessionId`. Esta ruta reutiliza la vista de sesión existente y conserva el identificador al recargar o abrir otra pestaña. Las sesiones propias abiertas permiten editar; las cerradas y las públicas de otros usuarios se muestran en solo lectura. Visitar una tarjeta no crea sesiones ni modifica series. Un identificador inválido o sin acceso muestra «Sesión no encontrada» en lugar de abrir otra sesión.
+
+Al consultar una sesión pública ajena no se solicita la planificación privada de su propietario. Si un ejercicio de esa sesión no es accesible, se conserva la visualización de sus series con una etiqueta genérica. La carga de series recorre todas las páginas del backend.
+
+Desde una sesión propia abierta, «Añadir ejercicio» conserva su identificador al navegar por Catálogo, creación y detalle de ejercicio mediante `sessionId` en la URL. Añadir desde ese flujo utiliza esa sesión concreta; un contexto inválido, una sesión ajena o una sesión cerrada no permiten crear series ni seleccionar otra sesión automáticamente.
+
+Los carruseles no avanzan automáticamente. Home reutiliza el mismo menú que Catálogo: Inicio, Mesociclos, Semanas, Sesiones, Progreso, Catálogo, Buscar y Cerrar sesión. La sección actual permanece dorada; las opciones también se resaltan en dorado al pasar el cursor o recibir foco. Cerrar sesión se muestra en rojo y separado por una línea horizontal.
 
 Mesociclos (`/planning`) y Semanas (`/training-weeks`) tienen pantallas provisionales protegidas con el título de la sección, el mensaje «Próximamente» y acceso de vuelta a Inicio. Crear y consultar ejercicios mantiene Catálogo como sección activa.
 
