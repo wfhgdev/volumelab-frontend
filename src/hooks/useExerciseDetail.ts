@@ -8,11 +8,15 @@ import {
   getWorkoutScore,
   upsertWorkoutRate,
 } from '@/services/workoutRateService'
-import { getWorkout } from '@/services/workoutService'
+import { deleteWorkout, getWorkout } from '@/services/workoutService'
 import { listOwnSessionIds } from '@/services/workoutSessionService'
 import { listWorkoutSets } from '@/services/workoutSetService'
 import type { ExerciseDetailData } from '@/types/exerciseDetail'
-import { calculatePersonalBest, mapMuscleBreakdown } from '@/utils/exerciseDetail'
+import {
+  calculatePersonalBest,
+  canDeleteExercise,
+  mapMuscleBreakdown,
+} from '@/utils/exerciseDetail'
 
 const LIST_LIMIT = 500
 
@@ -28,12 +32,19 @@ export function useExerciseDetail(exerciseId: number | null) {
   const [resolved, setResolved] = useState<ResolvedDetailState | null>(null)
   const [isRatingSubmitting, setIsRatingSubmitting] = useState(false)
   const [ratingError, setRatingError] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
 
   const requestKey = exerciseId === null ? null : `${exerciseId}:${reloadToken}`
 
   const reload = useCallback(() => {
     setRatingError(null)
+    setDeleteError(null)
     setReloadToken((prev) => prev + 1)
+  }, [])
+
+  const clearDeleteError = useCallback(() => {
+    setDeleteError(null)
   }, [])
 
   useEffect(() => {
@@ -54,6 +65,7 @@ export function useExerciseDetail(exerciseId: number | null) {
             listOwnSessionIds(user.id, { signal }),
           ])
           return {
+            user,
             userRate: userRateRecord?.rate ?? 0,
             ownSessionIds,
           }
@@ -90,6 +102,7 @@ export function useExerciseDetail(exerciseId: number | null) {
             userRate: userContext.userRate,
             personalBest,
             canRate: workout.public && workout.state,
+            canDelete: canDeleteExercise(workout, userContext.user),
             exerciseType: workout.type,
           },
           error: null,
@@ -182,6 +195,31 @@ export function useExerciseDetail(exerciseId: number | null) {
     [data, isRatingSubmitting, requestKey],
   )
 
+  const deactivateExercise = useCallback(async (): Promise<boolean> => {
+    if (!data || !data.canDelete || isDeleting) {
+      return false
+    }
+
+    setDeleteError(null)
+    setIsDeleting(true)
+
+    try {
+      await deleteWorkout(data.workout.id, { skipAuthRedirect: true })
+      return true
+    } catch (err) {
+      setDeleteError(
+        getErrorStatus(err) === 403
+          ? 'No tienes permiso para desactivar este ejercicio.'
+          : err instanceof Error
+            ? err.message
+            : 'No se pudo desactivar el ejercicio.',
+      )
+      return false
+    } finally {
+      setIsDeleting(false)
+    }
+  }, [data, isDeleting])
+
   return {
     data,
     isLoading,
@@ -189,7 +227,11 @@ export function useExerciseDetail(exerciseId: number | null) {
     isNotFound,
     isRatingSubmitting,
     ratingError,
+    isDeleting,
+    deleteError,
+    clearDeleteError,
     reload,
     rateExercise,
+    deactivateExercise,
   }
 }

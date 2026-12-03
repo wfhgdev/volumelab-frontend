@@ -1,4 +1,11 @@
-import type { ExerciseType, MuscleGroup, MuscleRole, MuscleWorkout } from '@/types/catalog'
+import type { AppUser } from '@/types/appUser'
+import type {
+  ExerciseType,
+  MuscleGroup,
+  MuscleRole,
+  MuscleWorkout,
+  Workout,
+} from '@/types/catalog'
 import type { MuscleBreakdownItem, PersonalBestRecord } from '@/types/exerciseDetail'
 import type { WorkoutSet } from '@/types/training'
 
@@ -99,4 +106,14 @@ export function formatWeightKg(rawWeight: string): string {
     return rawWeight
   }
   return String(numeric)
+}
+
+export function canDeleteExercise(
+  workout: Pick<Workout, 'state' | 'created_by'>,
+  user: Pick<AppUser, 'id' | 'role'>,
+): boolean {
+  if (!workout.state) {
+    return false
+  }
+  return user.role === 'ADMIN' || workout.created_by === user.id
 }

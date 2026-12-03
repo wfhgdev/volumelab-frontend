@@ -100,6 +100,7 @@ type CrudMessages = {
 
 export type RequestOptions = {
   signal?: AbortSignal
+  skipAuthRedirect?: boolean
 }
 
 export function createCrudService<TItem, TCreate, TUpdate, TListParams extends object>(
@@ -121,7 +122,14 @@ export function createCrudService<TItem, TCreate, TUpdate, TListParams extends o
       runRequest<TItem>(() => api.post<TItem>(`${basePath}/`, payload), messages.create),
     update: (id: number, payload: TUpdate) =>
       runRequest<TItem>(() => api.put<TItem>(`${basePath}/${id}`, payload), messages.update),
-    remove: (id: number) =>
-      runVoidRequest(() => api.delete(`${basePath}/${id}`), messages.remove),
+    remove: (id: number, options?: RequestOptions) =>
+      runVoidRequest(
+        () =>
+          api.delete(`${basePath}/${id}`, {
+            signal: options?.signal,
+            skipAuthRedirect: options?.skipAuthRedirect,
+          }),
+        messages.remove,
+      ),
   }
 }
