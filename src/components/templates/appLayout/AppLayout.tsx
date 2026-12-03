@@ -14,43 +14,51 @@ export type AppLayoutProps = {
 
 function DashboardLayout({
   children,
+  header,
   userEmail,
   onLogout,
 }: {
   children: ReactNode
+  header?: ReactNode
   userEmail?: string | null
   onLogout: () => void
 }) {
   return (
     <div className="flex min-h-dvh flex-col bg-bg text-white">
-      <header className="sticky top-0 z-20 border-b border-divider bg-bg/95 backdrop-blur-sm">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
-          <div className="flex items-center gap-3">
-            <Logo size={34} />
-            <span className="text-sm font-bold tracking-[0.22em] text-white">
-              VOLUMELAB
-            </span>
-          </div>
-
-          <nav aria-label="Navegación principal" className="order-3 w-full sm:order-none sm:w-auto">
-            <span
-              aria-current="page"
-              className="inline-block border-b-2 border-accent pb-1 text-sm font-medium text-accent-light"
-            >
-              Progreso
-            </span>
-          </nav>
-
-          <div className="flex items-center gap-4">
-            {userEmail && (
-              <span className="hidden max-w-48 truncate text-sm text-muted md:inline">
-                {userEmail}
-              </span>
-            )}
-            <LogoutButton onClick={onLogout} variant="pill" />
-          </div>
+      {header ? (
+        <div className="mx-auto w-full max-w-6xl px-4 pt-6 sm:px-6 lg:px-10">
+          {header}
         </div>
-      </header>
+      ) : (
+        <header className="sticky top-0 z-20 border-b border-divider bg-bg/95 backdrop-blur-sm">
+          <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-10">
+            <div className="flex items-center gap-3">
+              <Logo size={34} />
+              <span className="text-sm font-bold tracking-[0.22em] text-white">
+                VOLUMELAB
+              </span>
+            </div>
+
+            <nav aria-label="Navegación principal" className="order-3 w-full sm:order-none sm:w-auto">
+              <span
+                aria-current="page"
+                className="inline-block border-b-2 border-accent pb-1 text-sm font-medium text-accent-light"
+              >
+                Progreso
+              </span>
+            </nav>
+
+            <div className="flex items-center gap-4">
+              {userEmail && (
+                <span className="hidden max-w-48 truncate text-sm text-muted md:inline">
+                  {userEmail}
+                </span>
+              )}
+              <LogoutButton onClick={onLogout} variant="pill" />
+            </div>
+          </div>
+        </header>
+      )}
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-10 lg:px-10">
         {children}
@@ -70,7 +78,7 @@ export function AppLayout({
 }: AppLayoutProps) {
   if (onLogout) {
     return (
-      <DashboardLayout userEmail={userEmail} onLogout={onLogout}>
+      <DashboardLayout header={header} userEmail={userEmail} onLogout={onLogout}>
         {children}
       </DashboardLayout>
     )
