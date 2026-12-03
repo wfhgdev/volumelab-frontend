@@ -1,4 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { IconButton } from '@/components/atoms/IconButton/IconButton'
+import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
+import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import {
   getWeightHistory,
@@ -18,14 +22,15 @@ import { OneRmChartCard } from '@/components/organisms/oneRmChartCard/OneRmChart
 import { MuscleSetsCard } from '@/components/organisms/muscleSetsCard/MuscleSetsCard'
 import { BodyWeightCard } from '@/components/organisms/bodyWeightCard/BodyWeightCard'
 import { ProfileSection } from '@/components/molecules/profileSection/ProfileSection'
+import { PATHS } from '@/routes/paths'
 
 type ProgressProps = {
   onLogout: () => void
 }
 
-function LoadingState({ onLogout }: { onLogout: () => void }) {
+function LoadingState({ header, onLogout }: { header: ReactNode; onLogout: () => void }) {
   return (
-    <AppLayout onLogout={onLogout}>
+    <AppLayout header={header} onLogout={onLogout}>
       <div className="animate-pulse space-y-6">
         <div className="h-24 rounded-2xl bg-surface" />
         <div className="h-12 rounded-full bg-surface" />
@@ -39,6 +44,7 @@ function LoadingState({ onLogout }: { onLogout: () => void }) {
 }
 
 export function Progress({ onLogout }: ProgressProps) {
+  const navigate = useNavigate()
   const [weightHistory, setWeightHistory] = useState<WeightHistory[]>([])
   const [weeklyVolume, setWeeklyVolume] = useState<WeeklyVolumePoint[]>([])
   const [user, setUser] = useState<AppUser | null>(null)
@@ -112,27 +118,55 @@ export function Progress({ onLogout }: ProgressProps) {
     }
   }
 
-  if (loading) return <LoadingState onLogout={onLogout} />
+  function handleSearch() {
+    navigate(PATHS.CATALOG)
+  }
+
+  const headerContent = (
+    <PageHeader
+      title="Progreso"
+      leftAction={<NavigationMenu onSearch={handleSearch} onLogout={onLogout} />}
+      rightAction={
+        <IconButton
+          variant="surface"
+          size="md"
+          ariaLabel="Buscar"
+          onClick={handleSearch}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.65" y2="16.65" />
+          </svg>
+        </IconButton>
+      }
+    />
+  )
+
+  if (loading) return <LoadingState header={headerContent} onLogout={onLogout} />
 
   return (
-    <AppLayout userEmail={user?.email} onLogout={onLogout}>
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.2em] text-accent-light uppercase">
-            Tu evolución
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Progreso
-          </h1>
-        </div>
-        {lastUpdate && (
-          <span className="w-fit rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
+    <AppLayout header={headerContent} onLogout={onLogout}>
+      {lastUpdate && (
+        <div className="flex justify-end">
+          <span className="max-w-full rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
             Último registro: {lastUpdate}
           </span>
-        )}
-      </div>
+        </div>
+      )}
 
-      <TabSelector activeTab={activeTab} onTabChange={setActiveTab} />
+      <div className={lastUpdate ? 'mt-2' : 'mt-4'}>
+        <TabSelector activeTab={activeTab} onTabChange={setActiveTab} />
+      </div>
 
       {error && (
         <div
@@ -150,18 +184,20 @@ export function Progress({ onLogout }: ProgressProps) {
         </div>
       )}
 
-      <div className="mt-4 grid items-stretch gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <div className="mt-4 grid min-w-0 items-stretch gap-5 lg:grid-cols-3">
+        <div className="min-w-0 lg:col-span-2">
           {activeTab === 'Volumen' && <VolumeChartCard data={weeklyVolume} />}
           {activeTab === 'Intensidad %1RM' && <OneRmChartCard />}
           {activeTab === 'Series/Músculo' && <MuscleSetsCard />}
         </div>
 
-        <BodyWeightCard
-          latestWeight={latestWeight}
-          data={weightHistory}
-          onRegister={() => setIsRegisterOpen(true)}
-        />
+        <div className="min-w-0">
+          <BodyWeightCard
+            latestWeight={latestWeight}
+            data={weightHistory}
+            onRegister={() => setIsRegisterOpen(true)}
+          />
+        </div>
       </div>
 
       <div className="mt-4">
