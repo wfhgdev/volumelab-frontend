@@ -18,6 +18,13 @@ Este documento establece las normas obligatorias de desarrollo y organización d
 
 La arquitectura del proyecto sigue un enfoque modular basado en componentes, páginas y servicios.
 
+### Reutilización obligatoria del diseño atómico
+
+* Antes de crear un componente, revisar los átomos, moléculas, organismos y templates existentes y reutilizar el que ya cubra esa responsabilidad.
+* Si un componente existente necesita una variación razonable, ampliar sus propiedades manteniendo compatibles sus usos actuales, en lugar de duplicar su diseño o comportamiento.
+* Los menús, botones, formularios y layouts compartidos deben mantener una única implementación reutilizable. Las páginas proporcionan datos y acciones mediante propiedades.
+* La Home y su búsqueda mantienen el marco móvil de `AppLayout`, con un ancho máximo de 448 px incluso en pantallas mayores; no deben añadir distribuciones de escritorio.
+
 ```text
 
 src/
