@@ -160,6 +160,25 @@ export function getNextExerciseOrder(groups: ReadonlyArray<SessionExerciseGroup>
   return maxOrder + 1
 }
 
+export function appendExerciseDraftGroup(
+  groups: ReadonlyArray<SessionExerciseGroup>,
+  workout: Workout,
+): SessionExerciseGroup[] {
+  if (groups.some((group) => group.exerciseId === workout.id)) {
+    return [...groups]
+  }
+  const nextOrder = getNextExerciseOrder(groups)
+  return [
+    ...groups,
+    {
+      exerciseId: workout.id,
+      exerciseOrder: nextOrder,
+      workout,
+      sets: [createDraftSetRow(workout.id, nextOrder, 1)],
+    },
+  ]
+}
+
 export type ValidatedSetPayload = {
   added_weight_kg: number
   reps: number | null

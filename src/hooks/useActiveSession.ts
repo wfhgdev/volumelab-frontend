@@ -27,13 +27,20 @@ import type {
 import type { Workout } from '@/types/catalog'
 import type { WorkoutSession } from '@/types/training'
 import {
+  appendExerciseDraftGroup,
   createDraftSetRow,
   getLatestBodyweightKg,
   getLocalTodayIsoDate,
-  getNextExerciseOrder,
   groupSetsByExercise,
   validateSetRow,
 } from '@/utils/activeSession'
+import {
+  addPendingExerciseId,
+  clearPendingExerciseIds,
+  readPendingExerciseIds,
+  removePendingExerciseId,
+  writePendingExerciseIds,
+} from '@/utils/activeSessionStorage'
 
 const SETS_LIMIT = 500
 const WEIGHT_HISTORY_LIMIT = 100
@@ -90,14 +97,27 @@ async function createOpenSessionForUser(userId: number): Promise<WorkoutSession>
 
 async function loadWorkoutsMap(
   exerciseIds: ReadonlyArray<number>,
+  optionalIds: ReadonlyArray<number>,
   signal: AbortSignal,
 ): Promise<Map<number, Workout>> {
-  const uniqueIds = Array.from(new Set(exerciseIds))
-  if (uniqueIds.length === 0) {
-    return new Map()
+  const requiredSet = new Set(exerciseIds)
+  const requiredUnique = Array.from(requiredSet)
+  const optionalUnique = Array.from(new Set(optionalIds)).filter((id) => !requiredSet.has(id))
+
+  const [requiredWorkouts, optionalResults] = await Promise.all([
+    Promise.all(requiredUnique.map((id) => getWorkout(id, { signal }))),
+    Promise.allSettled(optionalUnique.map((id) => getWorkout(id, { signal }))),
+  ])
+
+  const map = new Map<number, Workout>(requiredWorkouts.map((workout) => [workout.id, workout]))
+  for (const result of optionalResults) {
+    if (result.status === 'fulfilled') {
+      map.set(result.value.id, result.value)
+    } else if (isRequestCanceled(result.reason)) {
+      throw result.reason
+    }
   }
-  const workouts = await Promise.all(uniqueIds.map((id) => getWorkout(id, { signal })))
-  return new Map(workouts.map((workout) => [workout.id, workout]))
+  return map
 }
 
 function updateGroupRow(
@@ -221,36 +241,49 @@ export function useActiveSession({
 
         const exerciseIds = sets.map((item) => item.exercise_id)
         const pendingExerciseId = pendingExerciseIdRef.current
+        const isOpenSession = targetSession.status === 'ABIERTO'
         if (
           pendingExerciseId !== null &&
-          targetSession.status === 'ABIERTO' &&
+          isOpenSession &&
           !exerciseIds.includes(pendingExerciseId)
         ) {
           exerciseIds.push(pendingExerciseId)
         }
 
-        const workoutsById = await loadWorkoutsMap(exerciseIds, signal)
+        const storedPendingIds = isOpenSession ? readPendingExerciseIds(targetSession.id) : []
+        const workoutsById = await loadWorkoutsMap(exerciseIds, storedPendingIds, signal)
         if (signal.aborted) {
           return
         }
 
-        const groups = groupSetsByExercise(sets, workoutsById)
+        let groups = groupSetsByExercise(sets, workoutsById)
+        const savedExerciseIds = new Set(groups.map((group) => group.exerciseId))
         let targetScrollId: number | null = null
 
-        if (pendingExerciseId !== null && targetSession.status === 'ABIERTO') {
+        if (isOpenSession && storedPendingIds.length > 0) {
+          const validRemainingPendingIds: number[] = []
+          for (const storedId of storedPendingIds) {
+            if (savedExerciseIds.has(storedId)) {
+              continue
+            }
+            const storedWorkout = workoutsById.get(storedId)
+            if (storedWorkout) {
+              groups = appendExerciseDraftGroup(groups, storedWorkout)
+              validRemainingPendingIds.push(storedId)
+            }
+          }
+          writePendingExerciseIds(targetSession.id, validRemainingPendingIds)
+        }
+
+        if (pendingExerciseId !== null && isOpenSession) {
           const alreadyInSession = groups.some((group) => group.exerciseId === pendingExerciseId)
           if (alreadyInSession) {
             targetScrollId = pendingExerciseId
           } else {
             const addedWorkout = workoutsById.get(pendingExerciseId)
             if (addedWorkout) {
-              const nextOrder = getNextExerciseOrder(groups)
-              groups.push({
-                exerciseId: pendingExerciseId,
-                exerciseOrder: nextOrder,
-                workout: addedWorkout,
-                sets: [createDraftSetRow(pendingExerciseId, nextOrder, 1)],
-              })
+              groups = appendExerciseDraftGroup(groups, addedWorkout)
+              addPendingExerciseId(targetSession.id, pendingExerciseId)
               targetScrollId = pendingExerciseId
             }
           }
@@ -589,6 +622,10 @@ export function useActiveSession({
                 completed: true,
               })
 
+        if (targetRow.id === null) {
+          removePendingExerciseId(currentSession.id, exerciseId)
+        }
+
         setResolved((current) =>
           current && current.key === loadKey && current.data
             ? {
@@ -729,6 +766,10 @@ export function useActiveSession({
         }
       }
 
+      if (targetGroup.sets.length <= 1) {
+        removePendingExerciseId(session.id, exerciseId)
+      }
+
       setResolved((current) => {
         if (!current || current.key !== loadKey || !current.data) {
           return current
@@ -769,6 +810,7 @@ export function useActiveSession({
         status: 'CERRADO',
         closed_at: new Date().toISOString(),
       })
+      clearPendingExerciseIds(session.id)
       return true
     } catch (err) {
       setCloseSessionError(
@@ -779,6 +821,51 @@ export function useActiveSession({
       setIsClosingSession(false)
     }
   }, [isClosingSession, session])
+
+  const addExercise = useCallback(
+    (workout: Workout): 'added' | 'duplicate' | 'closed' => {
+      if (!session || session.status === 'CERRADO') {
+        return 'closed'
+      }
+      if (groups.some((group) => group.exerciseId === workout.id)) {
+        setScrollTargetExerciseId(workout.id)
+        return 'duplicate'
+      }
+      addPendingExerciseId(session.id, workout.id)
+      setResolved((current) =>
+        current && current.key === loadKey && current.data
+          ? {
+              ...current,
+              data: {
+                ...current.data,
+                groups: appendExerciseDraftGroup(current.data.groups, workout),
+              },
+            }
+          : current,
+      )
+      setScrollTargetExerciseId(workout.id)
+      return 'added'
+    },
+    [groups, loadKey, session],
+  )
+
+  const applySessionMetadata = useCallback(
+    (updatedSession: WorkoutSession, nextSubtitleInfo: SessionSubtitleInfo | null) => {
+      setResolved((current) =>
+        current && current.key === loadKey && current.data
+          ? {
+              ...current,
+              data: {
+                ...current.data,
+                session: updatedSession,
+                subtitleInfo: nextSubtitleInfo,
+              },
+            }
+          : current,
+      )
+    },
+    [loadKey],
+  )
 
   return {
     session,
@@ -798,6 +885,8 @@ export function useActiveSession({
     reload,
     startSession,
     toggleVisibility,
+    addExercise,
+    applySessionMetadata,
     updateSetField,
     toggleSetComplete,
     addDraftSet,
