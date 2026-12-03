@@ -5,7 +5,6 @@ import type { WorkoutSet } from '@/types/training'
 
 const DECIMAL_INPUT_PATTERN = /^-?\d+(?:[.,]\d{1,2})?$/
 const INTEGER_INPUT_PATTERN = /^\d+$/
-const MAX_RIR = 10
 const MAX_WEIGHT_ABS = 9999.99
 
 let draftCounter = 0
@@ -90,7 +89,7 @@ export function createDraftSetRow(
     setNumber,
     weightInput: previousWeightInput,
     metricInput: '',
-    rirInput: '',
+    savedRir: null,
     completed: false,
     isSaving: false,
     error: null,
@@ -142,7 +141,7 @@ export function groupSetsByExercise(
             group.workout.type === 'ISOMETRICO'
               ? formatIntegerValue(workoutSet.duration_second)
               : formatIntegerValue(workoutSet.reps),
-          rirInput: formatIntegerValue(workoutSet.rir),
+          savedRir: workoutSet.rir,
           completed: workoutSet.completed,
           isSaving: false,
           error: null,
@@ -158,6 +157,25 @@ export function getNextExerciseOrder(groups: ReadonlyArray<SessionExerciseGroup>
     }
   }
   return maxOrder + 1
+}
+
+export function appendExerciseDraftGroup(
+  groups: ReadonlyArray<SessionExerciseGroup>,
+  workout: Workout,
+): SessionExerciseGroup[] {
+  if (groups.some((group) => group.exerciseId === workout.id)) {
+    return [...groups]
+  }
+  const nextOrder = getNextExerciseOrder(groups)
+  return [
+    ...groups,
+    {
+      exerciseId: workout.id,
+      exerciseOrder: nextOrder,
+      workout,
+      sets: [createDraftSetRow(workout.id, nextOrder, 1)],
+    },
+  ]
 }
 
 export type NextSetPosition = {
@@ -288,30 +306,7 @@ export function validateSetRow(row: EditableSetRow, workout: Workout): SetValida
     }
   }
 
-  const trimmedRir = row.rirInput.trim()
-  let parsedRir: number | null = null
-
-  if (workout.type === 'DINAMICO') {
-    const rir = parseNonNegativeInt(trimmedRir)
-    if (rir === null || rir < 0 || rir > MAX_RIR) {
-      return {
-        isValid: false,
-        error: 'Introduce un RIR entre 0 y 10.',
-        payload: null,
-      }
-    }
-    parsedRir = rir
-  } else if (trimmedRir !== '') {
-    const rir = parseNonNegativeInt(trimmedRir)
-    if (rir === null || rir < 0 || rir > MAX_RIR) {
-      return {
-        isValid: false,
-        error: 'El RIR debe estar entre 0 y 10.',
-        payload: null,
-      }
-    }
-    parsedRir = rir
-  }
+  const rir = workout.type === 'DINAMICO' ? (row.savedRir ?? 0) : row.savedRir
 
   return {
     isValid: true,
@@ -320,7 +315,7 @@ export function validateSetRow(row: EditableSetRow, workout: Workout): SetValida
       added_weight_kg: weight,
       reps: workout.type === 'DINAMICO' ? metric : null,
       duration_second: workout.type === 'ISOMETRICO' ? metric : null,
-      rir: parsedRir,
+      rir,
     },
   }
 }

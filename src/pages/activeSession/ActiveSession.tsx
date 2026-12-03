@@ -8,12 +8,17 @@ import {
   type SegmentedOption,
 } from '@/components/molecules/segmentedControl/SegmentedControl'
 import { SessionHeader } from '@/components/molecules/sessionHeader/SessionHeader'
+import { AddExerciseModal } from '@/components/organisms/AddExerciseModal/AddExerciseModal'
+import { EditSessionModal } from '@/components/organisms/EditSessionModal/EditSessionModal'
 import { ExerciseSetsCard } from '@/components/organisms/exerciseSetsCard/ExerciseSetsCard'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useActiveSession } from '@/hooks/useActiveSession'
 import { PATHS } from '@/routes/paths'
 import type { ActiveSessionLocationState, SessionVisibility } from '@/types/activeSession'
+import type { ExerciseCatalogItem } from '@/types/catalog'
 import { formatSessionDateEs } from '@/utils/activeSession'
+
+const STATUS_NOTICE_DURATION_MS = 3500
 
 const VISIBILITY_OPTIONS: ReadonlyArray<SegmentedOption<SessionVisibility>> = [
   { id: 'private', label: 'Privada' },
@@ -37,8 +42,12 @@ export function ActiveSession() {
   const locationState = location.state as ActiveSessionLocationState | null
 
   const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false)
+  const [isAddExerciseOpen, setIsAddExerciseOpen] = useState(false)
+  const [isEditSessionOpen, setIsEditSessionOpen] = useState(false)
+  const [statusNotice, setStatusNotice] = useState<string | null>(null)
   const closeDialogRef = useRef<HTMLDialogElement>(null)
   const cardRefs = useRef<Record<number, HTMLElement | null>>({})
+  const noticeTimerRef = useRef<number | null>(null)
 
   const handleConsumeLocationState = useCallback(() => {
     navigate(location.pathname, { replace: true, state: null })
@@ -62,6 +71,8 @@ export function ActiveSession() {
     reload,
     startSession,
     toggleVisibility,
+    addExercise,
+    applySessionMetadata,
     updateSetField,
     toggleSetComplete,
     addDraftSet,
@@ -95,6 +106,33 @@ export function ActiveSession() {
     }
   }, [isCloseDialogOpen])
 
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current)
+      }
+    }
+  }, [])
+
+  function showStatusNotice(message: string) {
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current)
+    }
+    setStatusNotice(message)
+    noticeTimerRef.current = window.setTimeout(() => {
+      setStatusNotice(null)
+      noticeTimerRef.current = null
+    }, STATUS_NOTICE_DURATION_MS)
+  }
+
+  function handleSelectExerciseFromModal(exercise: ExerciseCatalogItem) {
+    const result = addExercise(exercise)
+    setIsAddExerciseOpen(false)
+    if (result === 'duplicate') {
+      showStatusNotice('Ese ejercicio ya está en la sesión')
+    }
+  }
+
   async function handleConfirmCloseSession() {
     const closed = await closeSession()
     if (closed) {
@@ -115,6 +153,7 @@ export function ActiveSession() {
       title={session.title?.trim() || 'Sesión de entrenamiento'}
       subtitle={subtitle}
       onBack={() => navigate(-1)}
+      onEditSession={!isClosed ? () => setIsEditSessionOpen(true) : undefined}
       onCloseSession={() => setIsCloseDialogOpen(true)}
       isClosing={isClosingSession}
       isClosed={isClosed}
@@ -141,12 +180,17 @@ export function ActiveSession() {
     </header>
   )
 
-  const footer =
-    session && !isClosed ? (
-      <Button type="button" size="cta" onClick={() => navigate(PATHS.CATALOG)}>
-        + Añadir ejercicio
-      </Button>
-    ) : undefined
+  const showFooter = !isLoading && !isNotFound && !error && !isClosed
+  const footer = showFooter ? (
+    <Button
+      type="button"
+      size="cta"
+      disabled={!session}
+      onClick={() => setIsAddExerciseOpen(true)}
+    >
+      + Añadir ejercicio
+    </Button>
+  ) : undefined
 
   return (
     <AppLayout
@@ -230,13 +274,26 @@ export function ActiveSession() {
             </p>
           )}
 
+          <div role="status" aria-live="polite" className="sr-only">
+            {statusNotice ?? ''}
+          </div>
+
+          {statusNotice && (
+            <p
+              aria-hidden="true"
+              className="rounded-xl bg-surface-2 px-4 py-2.5 text-center text-xs font-medium text-accent-light"
+            >
+              {statusNotice}
+            </p>
+          )}
+
           {groups.length === 0 ? (
             <Card className="p-6 text-center">
               <h2 className="text-base font-semibold text-white">
                 Aún no has añadido ejercicios
               </h2>
               <p className="mt-2 text-sm text-muted">
-                Pulsa «+ Añadir ejercicio» para elegir ejercicios desde el catálogo.
+                Pulsa «+ Añadir ejercicio» para elegir ejercicios y empezar a registrar series.
               </p>
             </Card>
           ) : (
@@ -261,6 +318,19 @@ export function ActiveSession() {
           )}
         </>
       )}
+
+      <AddExerciseModal
+        open={isAddExerciseOpen}
+        onClose={() => setIsAddExerciseOpen(false)}
+        onSelectExercise={handleSelectExerciseFromModal}
+      />
+
+      <EditSessionModal
+        open={isEditSessionOpen}
+        session={session}
+        onClose={() => setIsEditSessionOpen(false)}
+        onSaved={applySessionMetadata}
+      />
 
       <dialog
         ref={closeDialogRef}

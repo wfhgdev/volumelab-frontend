@@ -49,7 +49,6 @@ export function ExerciseSetsCard({
         <span className="text-left">Serie</span>
         <span className="text-center">{weightColumnLabel}</span>
         <span className="text-center">{metricColumnLabel}</span>
-        <span className="text-center">RIR</span>
         <span aria-hidden="true" />
       </div>
 

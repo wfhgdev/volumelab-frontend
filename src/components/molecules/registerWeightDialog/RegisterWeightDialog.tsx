@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
+import { Modal } from '@/components/molecules/Modal/Modal'
 
 type RegisterWeightDialogProps = {
   open: boolean
@@ -7,21 +8,10 @@ type RegisterWeightDialogProps = {
 }
 
 export function RegisterWeightDialog({ open, onClose, onSubmit }: RegisterWeightDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const [weight, setWeight] = useState('')
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
-
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (open && !dialog.open) {
-      dialog.showModal()
-      inputRef.current?.focus()
-    }
-    if (!open && dialog.open) dialog.close()
-  }, [open])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -45,16 +35,15 @@ export function RegisterWeightDialog({ open, onClose, onSubmit }: RegisterWeight
   }
 
   return (
-    <dialog
-      ref={dialogRef}
+    <Modal
+      open={open}
       onClose={onClose}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) onClose()
-      }}
-      className="w-[min(92vw,420px)] rounded-2xl border border-line bg-surface p-6 text-white shadow-2xl"
-      aria-labelledby="register-weight-title"
+      titleId="register-weight-title"
+      initialFocusRef={inputRef}
+      placement="center"
+      disableClose={isSaving}
     >
-      <form onSubmit={handleSubmit} noValidate>
+      <form onSubmit={handleSubmit} noValidate className="overflow-y-auto p-6">
         <p className="text-[11px] font-semibold tracking-[0.18em] text-accent-light uppercase">
           Nuevo registro
         </p>
@@ -91,8 +80,9 @@ export function RegisterWeightDialog({ open, onClose, onSubmit }: RegisterWeight
         <div className="mt-6 flex justify-end gap-3">
           <button
             type="button"
+            disabled={isSaving}
             onClick={onClose}
-            className="rounded-full border border-line px-5 py-2.5 text-sm font-medium text-muted transition-colors hover:border-accent-light hover:text-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light"
+            className="rounded-full border border-line px-5 py-2.5 text-sm font-medium text-muted transition-colors hover:border-accent-light hover:text-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -105,6 +95,6 @@ export function RegisterWeightDialog({ open, onClose, onSubmit }: RegisterWeight
           </button>
         </div>
       </form>
-    </dialog>
+    </Modal>
   )
 }
