@@ -257,7 +257,12 @@ export function Catalog({ onLogout }: CatalogProps) {
   const headerContent = (
     <PageHeader
       title="Catálogo"
-      leftAction={<NavigationMenu onLogout={onLogout} />}
+      leftAction={
+        <NavigationMenu
+          onSearch={() => setIsSearchOpen(true)}
+          onLogout={onLogout}
+        />
+      }
       rightAction={
         <IconButton
           ref={searchTriggerRef}

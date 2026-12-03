@@ -11,16 +11,20 @@ type NavigationItem = {
 
 const NAVIGATION_ITEMS: ReadonlyArray<NavigationItem> = [
   { to: PATHS.HOME, label: 'Inicio' },
-  { to: PATHS.CATALOG, label: 'Catálogo' },
+  { to: PATHS.PLANNING, label: 'Mesociclos' },
+  { to: PATHS.PLANNING, label: 'Semanas' },
+  { to: PATHS.ACTIVE_SESSION, label: 'Sesiones' },
   { to: PATHS.PROGRESS, label: 'Progreso' },
+  { to: PATHS.CATALOG, label: 'Catálogo' },
 ]
 
 type NavigationMenuProps = {
+  onSearch: () => void
   onLogout: () => void
   className?: string
 }
 
-export function NavigationMenu({ onLogout, className = '' }: NavigationMenuProps) {
+export function NavigationMenu({ onSearch, onLogout, className = '' }: NavigationMenuProps) {
   const { pathname } = useLocation()
   const [isOpen, setIsOpen] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -90,7 +94,7 @@ export function NavigationMenu({ onLogout, className = '' }: NavigationMenuProps
 
             return (
               <Link
-                key={item.to}
+                key={item.label}
                 to={item.to}
                 aria-current={isCurrent ? 'page' : undefined}
                 onClick={() => setIsOpen(false)}
@@ -102,6 +106,17 @@ export function NavigationMenu({ onLogout, className = '' }: NavigationMenuProps
               </Link>
             )
           })}
+
+          <button
+            type="button"
+            onClick={() => {
+              setIsOpen(false)
+              onSearch()
+            }}
+            className="w-full cursor-pointer rounded-lg px-4 py-3 text-left text-sm font-medium text-white transition-colors hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-accent-light"
+          >
+            Buscar
+          </button>
 
           <div className="my-1 border-t border-divider" />
 
