@@ -6,25 +6,32 @@ export type SelectOption = {
   label: string
 }
 
+export type SelectOptionGroup = {
+  label: string
+  options: readonly SelectOption[]
+}
+
 type SelectFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   options: readonly SelectOption[]
+  groups?: readonly SelectOptionGroup[]
   placeholder?: string
 }
 
 export function SelectField({
   options,
+  groups = [],
   placeholder,
   value,
   className = '',
   ...props
 }: SelectFieldProps) {
-  const isEmpty = value === '' || value === undefined
+  const isPlaceholderActive = Boolean(placeholder) && (value === '' || value === undefined)
 
   return (
     <select
       value={value}
       className={`${UNDERLINE_FIELD_CLASSES} cursor-pointer appearance-none pr-6 ${
-        isEmpty ? 'text-placeholder' : 'text-white'
+        isPlaceholderActive ? 'text-placeholder' : 'text-white'
       } ${className}`}
       {...props}
     >
@@ -37,6 +44,19 @@ export function SelectField({
         <option key={option.value} value={option.value} className="bg-surface text-white">
           {option.label}
         </option>
+      ))}
+      {groups.map((group) => (
+        <optgroup
+          key={group.label}
+          label={group.label}
+          className="bg-surface text-muted"
+        >
+          {group.options.map((option) => (
+            <option key={option.value} value={option.value} className="bg-surface text-white">
+              {option.label}
+            </option>
+          ))}
+        </optgroup>
       ))}
     </select>
   )
