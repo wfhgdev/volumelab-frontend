@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { SessionCard } from '@/components/molecules/SessionCard/SessionCard'
 import { filterSearchSessions, filterSearchWorkouts } from '@/utils/homeData'
+import { getSessionPath } from '@/utils/sessionNavigation'
 import type { SearchCategory } from '@/utils/homeData'
 import type { Workout, WorkoutSession } from '@/types/home'
 import './HomeSearch.css'
@@ -15,7 +16,7 @@ export function HomeSearch({ sessions, userId, workouts, isLoading, error, onClo
   const [visibleCount, setVisibleCount] = useState(20)
   const matchingSessions = filterSearchSessions(sessions, userId, category, query)
   const matchingWorkouts = filterSearchWorkouts(workouts, category, query)
-  const results = [...matchingSessions.map((session) => ({ key: `session-${session.id}`, content: <SessionCard session={session} /> })), ...matchingWorkouts.map((workout) => ({ key: `workout-${workout.id}`, content: <article className="home-search__workout"><span>Ejercicio · {workout.type === 'DINAMICO' ? 'Dinámico' : 'Isométrico'}</span><h3>{workout.name}</h3>{workout.description && <p>{workout.description}</p>}</article> }))]
+  const results = [...matchingSessions.map((session) => ({ key: `session-${session.id}`, content: <SessionCard session={session} to={getSessionPath(session.id)} /> })), ...matchingWorkouts.map((workout) => ({ key: `workout-${workout.id}`, content: <article className="home-search__workout"><span>Ejercicio · {workout.type === 'DINAMICO' ? 'Dinámico' : 'Isométrico'}</span><h3>{workout.name}</h3>{workout.description && <p>{workout.description}</p>}</article> }))]
   const includesWorkouts = category === 'all' || category === 'workouts'
 
   useEffect(() => {

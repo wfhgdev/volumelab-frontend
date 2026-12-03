@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/atoms/button/Button'
 import { Card } from '@/components/atoms/card/Card'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
@@ -14,6 +14,7 @@ import { useActiveSession } from '@/hooks/useActiveSession'
 import { PATHS } from '@/routes/paths'
 import type { ActiveSessionLocationState, SessionVisibility } from '@/types/activeSession'
 import { formatSessionDateEs } from '@/utils/activeSession'
+import { getSessionPath, parseSessionId, withSessionContext } from '@/utils/sessionNavigation'
 
 const VISIBILITY_OPTIONS: ReadonlyArray<SegmentedOption<SessionVisibility>> = [
   { id: 'private', label: 'Privada' },
@@ -34,18 +35,30 @@ function ActiveSessionSkeleton() {
 export function ActiveSession() {
   const location = useLocation()
   const navigate = useNavigate()
+  const { sessionId } = useParams<{ sessionId: string }>()
   const locationState = location.state as ActiveSessionLocationState | null
+  const requestedSessionId = sessionId === undefined ? locationState?.sessionId : parseSessionId(sessionId) ?? 0
 
   const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false)
   const closeDialogRef = useRef<HTMLDialogElement>(null)
   const cardRefs = useRef<Record<number, HTMLElement | null>>({})
 
-  const handleConsumeLocationState = useCallback(() => {
-    navigate(location.pathname, { replace: true, state: null })
-  }, [location.pathname, navigate])
+  const handleConsumeLocationState = useCallback((resolvedSessionId: number) => {
+    const destination = requestedSessionId === undefined ? location.pathname : getSessionPath(resolvedSessionId)
+    navigate(destination, { replace: true, state: null })
+  }, [location.pathname, navigate, requestedSessionId])
+
+  function handleBack() {
+    if (window.history.state?.idx > 0) {
+      navigate(-1)
+      return
+    }
+    navigate(PATHS.HOME)
+  }
 
   const {
     session,
+    isReadOnly,
     subtitleInfo,
     groups,
     isLoading,
@@ -68,7 +81,7 @@ export function ActiveSession() {
     deleteLastSet,
     closeSession,
   } = useActiveSession({
-    initialSessionId: locationState?.sessionId,
+    initialSessionId: requestedSessionId,
     initialExerciseId: locationState?.exerciseId,
     onConsumeLocationState: handleConsumeLocationState,
   })
@@ -114,14 +127,15 @@ export function ActiveSession() {
     <SessionHeader
       title={session.title?.trim() || 'Sesión de entrenamiento'}
       subtitle={subtitle}
-      onBack={() => navigate(-1)}
+      onBack={handleBack}
       onCloseSession={() => setIsCloseDialogOpen(true)}
       isClosing={isClosingSession}
       isClosed={isClosed}
+      isReadOnly={isReadOnly}
     />
   ) : (
     <header className="flex items-center gap-3">
-      <IconButton variant="surface" size="md" ariaLabel="Volver" onClick={() => navigate(-1)}>
+      <IconButton variant="surface" size="md" ariaLabel="Volver" onClick={handleBack}>
         <svg
           width="20"
           height="20"
@@ -137,13 +151,13 @@ export function ActiveSession() {
           <polyline points="15 18 9 12 15 6" />
         </svg>
       </IconButton>
-      <h1 className="text-[19px] font-semibold text-white">Sesión activa</h1>
+      <h1 className="text-[19px] font-semibold text-white">{requestedSessionId === undefined ? 'Sesión activa' : 'Detalle de sesión'}</h1>
     </header>
   )
 
   const footer =
-    session && !isClosed ? (
-      <Button type="button" size="cta" onClick={() => navigate(PATHS.CATALOG)}>
+    session && !isReadOnly ? (
+      <Button type="button" size="cta" onClick={() => navigate(withSessionContext(PATHS.CATALOG, session.id))}>
         + Añadir ejercicio
       </Button>
     ) : undefined
@@ -162,7 +176,7 @@ export function ActiveSession() {
           <p className="mt-2 text-sm text-muted">
             La sesión solicitada no existe o no tienes permiso para consultarla.
           </p>
-          <Button type="button" onClick={() => navigate(-1)} className="mt-6">
+          <Button type="button" onClick={handleBack} className="mt-6">
             Volver
           </Button>
         </Card>
@@ -209,12 +223,12 @@ export function ActiveSession() {
             activeId={session.public ? 'public' : 'private'}
             onChange={(nextId) => void toggleVisibility(nextId === 'public')}
             ariaLabel="Visibilidad de la sesión"
-            disabled={isClosed || isUpdatingVisibility}
+            disabled={isReadOnly || isUpdatingVisibility}
           />
 
-          {isClosed && (
+          {isReadOnly && (
             <p className="rounded-xl border border-divider bg-surface px-4 py-2.5 text-center text-xs font-medium text-muted">
-              Sesión cerrada · Solo lectura
+              {isClosed ? 'Sesión cerrada · Solo lectura' : 'Sesión pública · Solo lectura'}
             </p>
           )}
 
@@ -233,10 +247,10 @@ export function ActiveSession() {
           {groups.length === 0 ? (
             <Card className="p-6 text-center">
               <h2 className="text-base font-semibold text-white">
-                Aún no has añadido ejercicios
+                {isReadOnly ? 'Esta sesión no contiene ejercicios' : 'Aún no has añadido ejercicios'}
               </h2>
               <p className="mt-2 text-sm text-muted">
-                Pulsa «+ Añadir ejercicio» para elegir ejercicios desde el catálogo.
+                {isReadOnly ? 'No hay series registradas en esta sesión.' : 'Pulsa «+ Añadir ejercicio» para elegir ejercicios desde el catálogo.'}
               </p>
             </Card>
           ) : (
@@ -245,7 +259,7 @@ export function ActiveSession() {
                 <ExerciseSetsCard
                   key={group.exerciseId}
                   group={group}
-                  isSessionClosed={Boolean(isClosed)}
+                  isSessionClosed={isReadOnly}
                   onChangeField={updateSetField}
                   onToggleComplete={(exerciseId, localKey) =>
                     void toggleSetComplete(exerciseId, localKey)

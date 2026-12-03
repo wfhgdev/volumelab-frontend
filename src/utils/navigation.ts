@@ -11,6 +11,7 @@ export const navigationItems = [
 ] as const
 
 export function getActiveNavigationPath(pathname: string): string | undefined {
+  if (matchPath({ path: PATHS.SESSION_DETAIL, end: false }, pathname)) return PATHS.ACTIVE_SESSION
   const catalogPaths = [PATHS.CATALOG, PATHS.CREATE_EXERCISE, PATHS.EXERCISE_DETAIL]
   if (catalogPaths.some((path) => matchPath({ path, end: false }, pathname))) {
     return PATHS.CATALOG

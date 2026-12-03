@@ -7,6 +7,7 @@ export const PATHS = {
   PLANNING: '/planning',
   TRAINING_WEEKS: '/training-weeks',
   ACTIVE_SESSION: '/active-session',
+  SESSION_DETAIL: '/sessions/:sessionId',
   CATALOG: '/catalog',
   CREATE_EXERCISE: '/create-exercise',
   EXERCISE_DETAIL: '/exercise-detail/:id',

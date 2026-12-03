@@ -1,4 +1,4 @@
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackButton } from '@/components/atoms/backButton/BackButton'
 import { Badge } from '@/components/atoms/badge/Badge'
 import { Button } from '@/components/atoms/button/Button'
@@ -9,6 +9,7 @@ import { PersonalHistoryCard } from '@/components/organisms/personalHistoryCard/
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useExerciseDetail } from '@/hooks/useExerciseDetail'
 import { PATHS } from '@/routes/paths'
+import { getSessionContext, getSessionPath } from '@/utils/sessionNavigation'
 import { getExerciseTypeLabel, parseExerciseId } from '@/utils/exerciseDetail'
 
 function ExerciseDetailSkeleton() {
@@ -29,6 +30,8 @@ type ExerciseDetailProps = {
 export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const { search } = useLocation()
+  const targetSessionId = getSessionContext(search)
   const exerciseId = parseExerciseId(id)
 
   const {
@@ -57,7 +60,7 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
   const footer = data ? (
     <Button
       type="button"
-      onClick={() => navigate(PATHS.ACTIVE_SESSION, { state: { exerciseId } })}
+      onClick={() => navigate(targetSessionId === undefined ? PATHS.ACTIVE_SESSION : getSessionPath(targetSessionId), { state: { exerciseId } })}
     >
       Añadir a la sesión
     </Button>

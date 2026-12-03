@@ -25,7 +25,8 @@ import type {
   SetEditableField,
 } from '@/types/activeSession'
 import type { Workout } from '@/types/catalog'
-import type { WorkoutSession } from '@/types/training'
+import type { WorkoutSession, WorkoutSet } from '@/types/training'
+import { canEditSession, canViewSession, createUnavailableSessionWorkout } from '@/utils/sessionNavigation'
 import {
   createDraftSetRow,
   getLatestBodyweightKg,
@@ -42,7 +43,7 @@ const DEFAULT_SESSION_TITLE = 'Sesión de entrenamiento'
 type UseActiveSessionParams = {
   initialSessionId?: number
   initialExerciseId?: number
-  onConsumeLocationState: () => void
+  onConsumeLocationState: (sessionId: number) => void
 }
 
 type ResolvedActiveSessionState = {
@@ -91,13 +92,32 @@ async function createOpenSessionForUser(userId: number): Promise<WorkoutSession>
 async function loadWorkoutsMap(
   exerciseIds: ReadonlyArray<number>,
   signal: AbortSignal,
+  readOnlySets?: ReadonlyArray<WorkoutSet>,
 ): Promise<Map<number, Workout>> {
   const uniqueIds = Array.from(new Set(exerciseIds))
   if (uniqueIds.length === 0) {
     return new Map()
   }
-  const workouts = await Promise.all(uniqueIds.map((id) => getWorkout(id, { signal })))
+  const workouts = await Promise.all(uniqueIds.map(async (id) => {
+    try {
+      return await getWorkout(id, { signal })
+    } catch (error) {
+      if (readOnlySets && getErrorStatus(error) === 404) {
+        return createUnavailableSessionWorkout(id, readOnlySets)
+      }
+      throw error
+    }
+  }))
   return new Map(workouts.map((workout) => [workout.id, workout]))
+}
+
+async function loadSessionSets(sessionId: number, signal: AbortSignal): Promise<WorkoutSet[]> {
+  const sets: WorkoutSet[] = []
+  for (let skip = 0; ; skip += SETS_LIMIT) {
+    const page = await listWorkoutSets({ session_id: sessionId, skip, limit: SETS_LIMIT }, { signal })
+    sets.push(...page)
+    if (page.length < SETS_LIMIT) return sets
+  }
 }
 
 function updateGroupRow(
@@ -167,6 +187,10 @@ export function useActiveSession({
 
     async function loadActiveSession() {
       try {
+        if (initialSessionId !== undefined && (!Number.isSafeInteger(initialSessionId) || initialSessionId < 1)) {
+          setResolved({ key: currentKey, data: null, error: null, isNotFound: true })
+          return
+        }
         const user = await getCurrentUser({ signal })
         currentUserIdRef.current = user.id
 
@@ -174,7 +198,7 @@ export function useActiveSession({
 
         if (initialSessionId !== undefined) {
           const fetchedSession = await getWorkoutSession(initialSessionId, { signal })
-          if (fetchedSession.user_id !== user.id) {
+          if (!canViewSession(fetchedSession, user.id)) {
             setResolved({
               key: currentKey,
               data: null,
@@ -214,22 +238,23 @@ export function useActiveSession({
           return
         }
 
+        const isEditable = canEditSession(targetSession, user.id)
         const [subtitleInfo, sets] = await Promise.all([
-          resolveSubtitleInfo(targetSession.week_id, signal),
-          listWorkoutSets({ session_id: targetSession.id, limit: SETS_LIMIT }, { signal }),
+          targetSession.user_id === user.id ? resolveSubtitleInfo(targetSession.week_id, signal) : Promise.resolve(null),
+          loadSessionSets(targetSession.id, signal),
         ])
 
         const exerciseIds = sets.map((item) => item.exercise_id)
         const pendingExerciseId = pendingExerciseIdRef.current
         if (
           pendingExerciseId !== null &&
-          targetSession.status === 'ABIERTO' &&
+          isEditable &&
           !exerciseIds.includes(pendingExerciseId)
         ) {
           exerciseIds.push(pendingExerciseId)
         }
 
-        const workoutsById = await loadWorkoutsMap(exerciseIds, signal)
+        const workoutsById = await loadWorkoutsMap(exerciseIds, signal, isEditable ? undefined : sets)
         if (signal.aborted) {
           return
         }
@@ -237,7 +262,7 @@ export function useActiveSession({
         const groups = groupSetsByExercise(sets, workoutsById)
         let targetScrollId: number | null = null
 
-        if (pendingExerciseId !== null && targetSession.status === 'ABIERTO') {
+        if (pendingExerciseId !== null && isEditable) {
           const alreadyInSession = groups.some((group) => group.exerciseId === pendingExerciseId)
           if (alreadyInSession) {
             targetScrollId = pendingExerciseId
@@ -256,12 +281,13 @@ export function useActiveSession({
           }
           pendingExerciseIdRef.current = null
           autoCreatePromiseRef.current = null
-          onConsumeRef.current()
+          onConsumeRef.current(targetSession.id)
         }
 
         setResolved({
           key: currentKey,
           data: {
+            viewerId: user.id,
             session: targetSession,
             subtitleInfo,
             groups,
@@ -309,6 +335,7 @@ export function useActiveSession({
   const error = activeResolved?.error ?? null
   const isNotFound = activeResolved?.isNotFound ?? false
   const session = activeResolved?.data?.session ?? null
+  const isReadOnly = session !== null && !canEditSession(session, activeResolved?.data?.viewerId ?? null)
   const subtitleInfo = activeResolved?.data?.subtitleInfo ?? null
   const groups = useMemo(
     () => activeResolved?.data?.groups ?? [],
@@ -316,7 +343,7 @@ export function useActiveSession({
   )
 
   const startSession = useCallback(async () => {
-    if (isStartingSession) {
+    if (isStartingSession || initialSessionId !== undefined) {
       return
     }
     setStartSessionError(null)
@@ -329,6 +356,7 @@ export function useActiveSession({
       setResolved({
         key: loadKey,
         data: {
+          viewerId: userId,
           session: created,
           subtitleInfo: null,
           groups: [],
@@ -343,11 +371,11 @@ export function useActiveSession({
     } finally {
       setIsStartingSession(false)
     }
-  }, [isStartingSession, loadKey])
+  }, [initialSessionId, isStartingSession, loadKey])
 
   const toggleVisibility = useCallback(
     async (nextPublic: boolean) => {
-      if (!session || session.status === 'CERRADO' || isUpdatingVisibility) {
+      if (!session || !canEditSession(session, currentUserIdRef.current) || isUpdatingVisibility) {
         return
       }
       if (session.public === nextPublic) {
@@ -409,7 +437,7 @@ export function useActiveSession({
   const updateSetField = useCallback(
     (exerciseId: number, localKey: string, field: SetEditableField, value: string) => {
       setResolved((current) => {
-        if (!current || current.key !== loadKey || !current.data) {
+        if (!current || current.key !== loadKey || !current.data || !canEditSession(current.data.session, currentUserIdRef.current)) {
           return current
         }
         return {
@@ -430,7 +458,7 @@ export function useActiveSession({
 
   const toggleSetComplete = useCallback(
     async (exerciseId: number, localKey: string) => {
-      if (!session || session.status === 'CERRADO') {
+      if (!session || !canEditSession(session, currentUserIdRef.current)) {
         return
       }
 
@@ -632,7 +660,7 @@ export function useActiveSession({
 
   const addDraftSet = useCallback(
     (exerciseId: number) => {
-      if (!session || session.status === 'CERRADO') {
+      if (!session || !canEditSession(session, currentUserIdRef.current)) {
         return
       }
       setResolved((current) => {
@@ -669,7 +697,7 @@ export function useActiveSession({
 
   const deleteLastSet = useCallback(
     async (exerciseId: number) => {
-      if (!session || session.status === 'CERRADO') {
+      if (!session || !canEditSession(session, currentUserIdRef.current)) {
         return
       }
       const targetGroup = groups.find((group) => group.exerciseId === exerciseId)
@@ -758,7 +786,7 @@ export function useActiveSession({
   )
 
   const closeSession = useCallback(async (): Promise<boolean> => {
-    if (!session || session.status === 'CERRADO' || isClosingSession) {
+    if (!session || !canEditSession(session, currentUserIdRef.current) || isClosingSession) {
       return false
     }
     setCloseSessionError(null)
@@ -782,6 +810,7 @@ export function useActiveSession({
 
   return {
     session,
+    isReadOnly,
     subtitleInfo,
     groups,
     isLoading,
