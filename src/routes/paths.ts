@@ -5,6 +5,7 @@ export const PATHS = {
   FORGOT_PASSWORD: '/forgot-password',
   HOME: '/home',
   PLANNING: '/planning',
+  TRAINING_WEEKS: '/training-weeks',
   ACTIVE_SESSION: '/active-session',
   CATALOG: '/catalog',
   CREATE_EXERCISE: '/create-exercise',
