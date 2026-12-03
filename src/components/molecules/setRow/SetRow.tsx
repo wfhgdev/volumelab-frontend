@@ -4,7 +4,7 @@ import type { EditableSetRow, SetEditableField } from '@/types/activeSession'
 import type { ExerciseType } from '@/types/catalog'
 
 export const SET_GRID_CLASSES =
-  'grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_44px] gap-x-2 items-center'
+  'grid grid-cols-[36px_minmax(0,1fr)_minmax(0,1fr)_44px] gap-x-2 items-center'
 
 type SetRowProps = {
   row: EditableSetRow
@@ -51,14 +51,6 @@ export function SetRow({
           value={row.metricInput}
           disabled={inputsDisabled}
           onChange={(event) => onChangeField('metricInput', event.target.value)}
-        />
-
-        <SetNumberInput
-          inputMode="numeric"
-          ariaLabel={`RIR serie ${row.setNumber} ${exerciseName}`}
-          value={row.rirInput}
-          disabled={inputsDisabled}
-          onChange={(event) => onChangeField('rirInput', event.target.value)}
         />
 
         <SetCheckButton

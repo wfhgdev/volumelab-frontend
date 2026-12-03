@@ -636,6 +636,7 @@ export function useActiveSession({
                   groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
                     ...row,
                     id: savedSet.id,
+                    savedRir: savedSet.rir,
                     completed: savedSet.completed,
                     isSaving: false,
                     error: null,
