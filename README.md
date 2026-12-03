@@ -16,7 +16,7 @@ Los comandos de esta guía utilizan Bash. Si el entorno Python ya está activado
 
 | Nivel | Responsabilidad |
 | --- | --- |
-| Átomos | `IconButton` recibe la acción y su etiqueta accesible; `BrandMark` representa V.L. |
+| Átomos | `IconButton` recibe la acción y su etiqueta accesible; `Logo` muestra la imagen local V.L. compartida por Home, login, registro y la cabecera de Progreso. |
 | Moléculas | `NavigationMenu` comparte navegación y cierre de sesión; `UserGreeting` compone marca y saludo; `SessionCard` presenta una sesión. |
 | Organismos | `HomeHeader`, `Carousel` y `HomeSearch` reciben datos y acciones por propiedades. |
 | Template | `AppLayout` organiza cabecera y contenido en el marco móvil compartido, de hasta 448 px. |
