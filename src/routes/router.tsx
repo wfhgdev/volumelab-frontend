@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Catalog } from '@/pages/catalog/Catalog'
+import { CreateExercise } from '@/pages/createExercise/CreateExercise'
 import { ExerciseDetail } from '@/pages/exerciseDetail/ExerciseDetail'
 import { Home } from '@/pages/home/Home'
 import { Login } from '@/pages/login/Login'
@@ -37,6 +38,7 @@ export function AppRouter({ isAuthenticated, onLoginSuccess, onLogout }: AppRout
       <Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
         <Route path={PATHS.HOME} element={<Home onLogout={onLogout} />} />
         <Route path={PATHS.CATALOG} element={<Catalog onLogout={onLogout} />} />
+        <Route path={PATHS.CREATE_EXERCISE} element={<CreateExercise />} />
         <Route path={PATHS.EXERCISE_DETAIL} element={<ExerciseDetail onLogout={onLogout} />} />
         <Route path={PATHS.PROGRESS} element={<Progress onLogout={onLogout} />} />
       </Route>
