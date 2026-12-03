@@ -14,7 +14,10 @@ import {
   type AppUser,
   type WeightHistory,
 } from '@/services/progressService'
+import { listWorkouts } from '@/services/workoutService'
+import type { Workout } from '@/types/catalog'
 import { buildWeeklyVolume, type WeeklyVolumePoint } from '@/utils/weeklyVolume'
+import { buildWeeklyOneRmByExercise, type WeeklyOneRmPoint } from '@/utils/weeklyOneRm'
 import { TabSelector } from '@/components/molecules/tabSelector/TabSelector'
 import { RegisterWeightDialog } from '@/components/molecules/registerWeightDialog/RegisterWeightDialog'
 import { VolumeChartCard } from '@/components/organisms/volumeChartCard/VolumeChartCard'
@@ -47,6 +50,10 @@ export function Progress({ onLogout }: ProgressProps) {
   const navigate = useNavigate()
   const [weightHistory, setWeightHistory] = useState<WeightHistory[]>([])
   const [weeklyVolume, setWeeklyVolume] = useState<WeeklyVolumePoint[]>([])
+  const [weeklyOneRmByExercise, setWeeklyOneRmByExercise] = useState<Map<number, WeeklyOneRmPoint[]>>(
+    new Map(),
+  )
+  const [workouts, setWorkouts] = useState<Workout[]>([])
   const [user, setUser] = useState<AppUser | null>(null)
   const [activeTab, setActiveTab] = useState('Volumen')
   const [isRegisterOpen, setIsRegisterOpen] = useState(false)
@@ -69,10 +76,11 @@ export function Progress({ onLogout }: ProgressProps) {
     async function load() {
       try {
         const currentUser = await getCurrentUser()
-        const [history, sessions, sets] = await Promise.all([
+        const [history, sessions, sets, workoutList] = await Promise.all([
           getWeightHistory(currentUser.id),
           getWorkoutSessions(currentUser.id),
           getWorkoutSets(),
+          listWorkouts({ limit: 500, state: true }),
         ])
         if (!isActive) return
 
@@ -83,6 +91,8 @@ export function Progress({ onLogout }: ProgressProps) {
           ),
         )
         setWeeklyVolume(buildWeeklyVolume(sessions, sets, currentUser.id))
+        setWeeklyOneRmByExercise(buildWeeklyOneRmByExercise(sessions, sets, currentUser.id))
+        setWorkouts(workoutList)
         setUser(currentUser)
       } catch {
         if (isActive) setError('No se pudo cargar tu progreso. Inténtalo de nuevo.')
@@ -187,7 +197,12 @@ export function Progress({ onLogout }: ProgressProps) {
       <div className="mt-4 grid min-w-0 items-stretch gap-5 lg:grid-cols-3">
         <div className="min-w-0 lg:col-span-2">
           {activeTab === 'Volumen' && <VolumeChartCard data={weeklyVolume} />}
-          {activeTab === 'Intensidad %1RM' && <OneRmChartCard />}
+          {activeTab === 'Intensidad %1RM' && (
+            <OneRmChartCard
+              exercises={workouts.map((workout) => ({ id: workout.id, name: workout.name }))}
+              dataByExercise={weeklyOneRmByExercise}
+            />
+          )}
           {activeTab === 'Series/Músculo' && <MuscleSetsCard />}
         </div>
 
