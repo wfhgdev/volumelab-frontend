@@ -1,5 +1,5 @@
 import { useLocation } from 'react-router-dom'
-import { Logo } from '@/components/atoms/logo/Logo'
+import { Logo } from '@/components/atoms/Logo/Logo'
 import { TextLink } from '@/components/atoms/textLink/TextLink'
 import { LoginForm } from '@/components/organisms/loginForm/LoginForm'
 import { AuthLayout } from '@/components/templates/authLayout/AuthLayout'

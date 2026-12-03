@@ -25,7 +25,8 @@ import type {
   SetEditableField,
 } from '@/types/activeSession'
 import type { Workout } from '@/types/catalog'
-import type { WorkoutSession } from '@/types/training'
+import type { WorkoutSession, WorkoutSet } from '@/types/training'
+import { canEditSession, canViewSession, createUnavailableSessionWorkout } from '@/utils/sessionNavigation'
 import {
   appendExerciseDraftGroup,
   createDraftSetRow,
@@ -49,7 +50,7 @@ const DEFAULT_SESSION_TITLE = 'Sesión de entrenamiento'
 type UseActiveSessionParams = {
   initialSessionId?: number
   initialExerciseId?: number
-  onConsumeLocationState: () => void
+  onConsumeLocationState: (sessionId: number) => void
 }
 
 type ResolvedActiveSessionState = {
@@ -99,13 +100,25 @@ async function loadWorkoutsMap(
   exerciseIds: ReadonlyArray<number>,
   optionalIds: ReadonlyArray<number>,
   signal: AbortSignal,
+  readOnlySets?: ReadonlyArray<WorkoutSet>,
 ): Promise<Map<number, Workout>> {
   const requiredSet = new Set(exerciseIds)
   const requiredUnique = Array.from(requiredSet)
   const optionalUnique = Array.from(new Set(optionalIds)).filter((id) => !requiredSet.has(id))
 
   const [requiredWorkouts, optionalResults] = await Promise.all([
-    Promise.all(requiredUnique.map((id) => getWorkout(id, { signal }))),
+    Promise.all(
+      requiredUnique.map(async (id) => {
+        try {
+          return await getWorkout(id, { signal })
+        } catch (error) {
+          if (readOnlySets && getErrorStatus(error) === 404) {
+            return createUnavailableSessionWorkout(id, readOnlySets)
+          }
+          throw error
+        }
+      }),
+    ),
     Promise.allSettled(optionalUnique.map((id) => getWorkout(id, { signal }))),
   ])
 
@@ -118,6 +131,15 @@ async function loadWorkoutsMap(
     }
   }
   return map
+}
+
+async function loadSessionSets(sessionId: number, signal: AbortSignal): Promise<WorkoutSet[]> {
+  const sets: WorkoutSet[] = []
+  for (let skip = 0; ; skip += SETS_LIMIT) {
+    const page = await listWorkoutSets({ session_id: sessionId, skip, limit: SETS_LIMIT }, { signal })
+    sets.push(...page)
+    if (page.length < SETS_LIMIT) return sets
+  }
 }
 
 function updateGroupRow(
@@ -187,6 +209,10 @@ export function useActiveSession({
 
     async function loadActiveSession() {
       try {
+        if (initialSessionId !== undefined && (!Number.isSafeInteger(initialSessionId) || initialSessionId < 1)) {
+          setResolved({ key: currentKey, data: null, error: null, isNotFound: true })
+          return
+        }
         const user = await getCurrentUser({ signal })
         currentUserIdRef.current = user.id
 
@@ -194,7 +220,7 @@ export function useActiveSession({
 
         if (initialSessionId !== undefined) {
           const fetchedSession = await getWorkoutSession(initialSessionId, { signal })
-          if (fetchedSession.user_id !== user.id) {
+          if (!canViewSession(fetchedSession, user.id)) {
             setResolved({
               key: currentKey,
               data: null,
@@ -234,9 +260,10 @@ export function useActiveSession({
           return
         }
 
+        const isEditable = canEditSession(targetSession, user.id)
         const [subtitleInfo, sets] = await Promise.all([
-          resolveSubtitleInfo(targetSession.week_id, signal),
-          listWorkoutSets({ session_id: targetSession.id, limit: SETS_LIMIT }, { signal }),
+          targetSession.user_id === user.id ? resolveSubtitleInfo(targetSession.week_id, signal) : Promise.resolve(null),
+          loadSessionSets(targetSession.id, signal),
         ])
 
         const exerciseIds = sets.map((item) => item.exercise_id)
@@ -245,13 +272,19 @@ export function useActiveSession({
         if (
           pendingExerciseId !== null &&
           isOpenSession &&
+          isEditable &&
           !exerciseIds.includes(pendingExerciseId)
         ) {
           exerciseIds.push(pendingExerciseId)
         }
 
-        const storedPendingIds = isOpenSession ? readPendingExerciseIds(targetSession.id) : []
-        const workoutsById = await loadWorkoutsMap(exerciseIds, storedPendingIds, signal)
+        const storedPendingIds = isOpenSession && isEditable ? readPendingExerciseIds(targetSession.id) : []
+        const workoutsById = await loadWorkoutsMap(
+          exerciseIds,
+          storedPendingIds,
+          signal,
+          isEditable ? undefined : sets,
+        )
         if (signal.aborted) {
           return
         }
@@ -260,7 +293,7 @@ export function useActiveSession({
         const savedExerciseIds = new Set(groups.map((group) => group.exerciseId))
         let targetScrollId: number | null = null
 
-        if (isOpenSession && storedPendingIds.length > 0) {
+        if (isOpenSession && isEditable && storedPendingIds.length > 0) {
           const validRemainingPendingIds: number[] = []
           for (const storedId of storedPendingIds) {
             if (savedExerciseIds.has(storedId)) {
@@ -275,7 +308,7 @@ export function useActiveSession({
           writePendingExerciseIds(targetSession.id, validRemainingPendingIds)
         }
 
-        if (pendingExerciseId !== null && isOpenSession) {
+        if (pendingExerciseId !== null && isEditable) {
           const alreadyInSession = groups.some((group) => group.exerciseId === pendingExerciseId)
           if (alreadyInSession) {
             targetScrollId = pendingExerciseId
@@ -289,12 +322,13 @@ export function useActiveSession({
           }
           pendingExerciseIdRef.current = null
           autoCreatePromiseRef.current = null
-          onConsumeRef.current()
+          onConsumeRef.current(targetSession.id)
         }
 
         setResolved({
           key: currentKey,
           data: {
+            viewerId: user.id,
             session: targetSession,
             subtitleInfo,
             groups,
@@ -342,6 +376,7 @@ export function useActiveSession({
   const error = activeResolved?.error ?? null
   const isNotFound = activeResolved?.isNotFound ?? false
   const session = activeResolved?.data?.session ?? null
+  const isReadOnly = session !== null && !canEditSession(session, activeResolved?.data?.viewerId ?? null)
   const subtitleInfo = activeResolved?.data?.subtitleInfo ?? null
   const groups = useMemo(
     () => activeResolved?.data?.groups ?? [],
@@ -349,7 +384,7 @@ export function useActiveSession({
   )
 
   const startSession = useCallback(async () => {
-    if (isStartingSession) {
+    if (isStartingSession || initialSessionId !== undefined) {
       return
     }
     setStartSessionError(null)
@@ -362,6 +397,7 @@ export function useActiveSession({
       setResolved({
         key: loadKey,
         data: {
+          viewerId: userId,
           session: created,
           subtitleInfo: null,
           groups: [],
@@ -376,11 +412,11 @@ export function useActiveSession({
     } finally {
       setIsStartingSession(false)
     }
-  }, [isStartingSession, loadKey])
+  }, [initialSessionId, isStartingSession, loadKey])
 
   const toggleVisibility = useCallback(
     async (nextPublic: boolean) => {
-      if (!session || session.status === 'CERRADO' || isUpdatingVisibility) {
+      if (!session || !canEditSession(session, currentUserIdRef.current) || isUpdatingVisibility) {
         return
       }
       if (session.public === nextPublic) {
@@ -393,12 +429,12 @@ export function useActiveSession({
       setResolved((current) =>
         current && current.key === loadKey && current.data
           ? {
-              ...current,
-              data: {
-                ...current.data,
-                session: { ...current.data.session, public: nextPublic },
-              },
-            }
+            ...current,
+            data: {
+              ...current.data,
+              session: { ...current.data.session, public: nextPublic },
+            },
+          }
           : current,
       )
 
@@ -407,24 +443,24 @@ export function useActiveSession({
         setResolved((current) =>
           current && current.key === loadKey && current.data
             ? {
-                ...current,
-                data: {
-                  ...current.data,
-                  session: updated,
-                },
-              }
+              ...current,
+              data: {
+                ...current.data,
+                session: updated,
+              },
+            }
             : current,
         )
       } catch (err) {
         setResolved((current) =>
           current && current.key === loadKey && current.data
             ? {
-                ...current,
-                data: {
-                  ...current.data,
-                  session: { ...current.data.session, public: previousPublic },
-                },
-              }
+              ...current,
+              data: {
+                ...current.data,
+                session: { ...current.data.session, public: previousPublic },
+              },
+            }
             : current,
         )
         setVisibilityError(
@@ -442,7 +478,7 @@ export function useActiveSession({
   const updateSetField = useCallback(
     (exerciseId: number, localKey: string, field: SetEditableField, value: string) => {
       setResolved((current) => {
-        if (!current || current.key !== loadKey || !current.data) {
+        if (!current || current.key !== loadKey || !current.data || !canEditSession(current.data.session, currentUserIdRef.current)) {
           return current
         }
         return {
@@ -463,7 +499,7 @@ export function useActiveSession({
 
   const toggleSetComplete = useCallback(
     async (exerciseId: number, localKey: string) => {
-      if (!session || session.status === 'CERRADO') {
+      if (!session || !canEditSession(session, currentUserIdRef.current)) {
         return
       }
 
@@ -480,16 +516,16 @@ export function useActiveSession({
         setResolved((current) =>
           current && current.key === loadKey && current.data
             ? {
-                ...current,
-                data: {
-                  ...current.data,
-                  groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
-                    ...row,
-                    isSaving: true,
-                    error: null,
-                  })),
-                },
-              }
+              ...current,
+              data: {
+                ...current.data,
+                groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                  ...row,
+                  isSaving: true,
+                  error: null,
+                })),
+              },
+            }
             : current,
         )
 
@@ -498,17 +534,17 @@ export function useActiveSession({
           setResolved((current) =>
             current && current.key === loadKey && current.data
               ? {
-                  ...current,
-                  data: {
-                    ...current.data,
-                    groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
-                      ...row,
-                      completed: updated.completed,
-                      isSaving: false,
-                      error: null,
-                    })),
-                  },
-                }
+                ...current,
+                data: {
+                  ...current.data,
+                  groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                    ...row,
+                    completed: updated.completed,
+                    isSaving: false,
+                    error: null,
+                  })),
+                },
+              }
               : current,
           )
         } catch (err) {
@@ -517,16 +553,16 @@ export function useActiveSession({
           setResolved((current) =>
             current && current.key === loadKey && current.data
               ? {
-                  ...current,
-                  data: {
-                    ...current.data,
-                    groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
-                      ...row,
-                      isSaving: false,
-                      error: message,
-                    })),
-                  },
-                }
+                ...current,
+                data: {
+                  ...current.data,
+                  groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                    ...row,
+                    isSaving: false,
+                    error: message,
+                  })),
+                },
+              }
               : current,
           )
         }
@@ -538,15 +574,15 @@ export function useActiveSession({
         setResolved((current) =>
           current && current.key === loadKey && current.data
             ? {
-                ...current,
-                data: {
-                  ...current.data,
-                  groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
-                    ...row,
-                    error: validation.error,
-                  })),
-                },
-              }
+              ...current,
+              data: {
+                ...current.data,
+                groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                  ...row,
+                  error: validation.error,
+                })),
+              },
+            }
             : current,
         )
         return
@@ -555,16 +591,16 @@ export function useActiveSession({
       setResolved((current) =>
         current && current.key === loadKey && current.data
           ? {
-              ...current,
-              data: {
-                ...current.data,
-                groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
-                  ...row,
-                  isSaving: true,
-                  error: null,
-                })),
-              },
-            }
+            ...current,
+            data: {
+              ...current.data,
+              groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                ...row,
+                isSaving: true,
+                error: null,
+              })),
+            },
+          }
           : current,
       )
 
@@ -581,17 +617,17 @@ export function useActiveSession({
             setResolved((current) =>
               current && current.key === loadKey && current.data
                 ? {
-                    ...current,
-                    data: {
-                      ...current.data,
-                      groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
-                        ...row,
-                        isSaving: false,
-                        error:
-                          'Registra tu peso corporal antes de guardar series de ejercicios con peso corporal.',
-                      })),
-                    },
-                  }
+                  ...current,
+                  data: {
+                    ...current.data,
+                    groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                      ...row,
+                      isSaving: false,
+                      error:
+                        'Registra tu peso corporal antes de guardar series de ejercicios con peso corporal.',
+                    })),
+                  },
+                }
                 : current,
             )
             return
@@ -604,23 +640,23 @@ export function useActiveSession({
         const savedSet =
           targetRow.id === null
             ? await createWorkoutSet({
-                session_id: currentSession.id,
-                exercise_id: exerciseId,
-                exercise_order: targetRow.exerciseOrder,
-                set_number: targetRow.setNumber,
-                added_weight_kg: validation.payload.added_weight_kg,
-                reps: validation.payload.reps,
-                duration_second: validation.payload.duration_second,
-                rir: validation.payload.rir,
-                completed: true,
-              })
+              session_id: currentSession.id,
+              exercise_id: exerciseId,
+              exercise_order: targetRow.exerciseOrder,
+              set_number: targetRow.setNumber,
+              added_weight_kg: validation.payload.added_weight_kg,
+              reps: validation.payload.reps,
+              duration_second: validation.payload.duration_second,
+              rir: validation.payload.rir,
+              completed: true,
+            })
             : await updateWorkoutSet(targetRow.id, {
-                added_weight_kg: validation.payload.added_weight_kg,
-                reps: validation.payload.reps,
-                duration_second: validation.payload.duration_second,
-                rir: validation.payload.rir,
-                completed: true,
-              })
+              added_weight_kg: validation.payload.added_weight_kg,
+              reps: validation.payload.reps,
+              duration_second: validation.payload.duration_second,
+              rir: validation.payload.rir,
+              completed: true,
+            })
 
         if (targetRow.id === null) {
           removePendingExerciseId(currentSession.id, exerciseId)
@@ -629,20 +665,20 @@ export function useActiveSession({
         setResolved((current) =>
           current && current.key === loadKey && current.data
             ? {
-                ...current,
-                data: {
-                  ...current.data,
-                  session: currentSession,
-                  groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
-                    ...row,
-                    id: savedSet.id,
-                    savedRir: savedSet.rir,
-                    completed: savedSet.completed,
-                    isSaving: false,
-                    error: null,
-                  })),
-                },
-              }
+              ...current,
+              data: {
+                ...current.data,
+                session: currentSession,
+                groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                  ...row,
+                  id: savedSet.id,
+                  savedRir: savedSet.rir,
+                  completed: savedSet.completed,
+                  isSaving: false,
+                  error: null,
+                })),
+              },
+            }
             : current,
         )
       } catch (err) {
@@ -651,16 +687,16 @@ export function useActiveSession({
         setResolved((current) =>
           current && current.key === loadKey && current.data
             ? {
-                ...current,
-                data: {
-                  ...current.data,
-                  groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
-                    ...row,
-                    isSaving: false,
-                    error: message,
-                  })),
-                },
-              }
+              ...current,
+              data: {
+                ...current.data,
+                groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                  ...row,
+                  isSaving: false,
+                  error: message,
+                })),
+              },
+            }
             : current,
         )
       }
@@ -670,7 +706,7 @@ export function useActiveSession({
 
   const addDraftSet = useCallback(
     (exerciseId: number) => {
-      if (!session || session.status === 'CERRADO') {
+      if (!session || !canEditSession(session, currentUserIdRef.current)) {
         return
       }
       setResolved((current) => {
@@ -707,7 +743,7 @@ export function useActiveSession({
 
   const deleteLastSet = useCallback(
     async (exerciseId: number) => {
-      if (!session || session.status === 'CERRADO') {
+      if (!session || !canEditSession(session, currentUserIdRef.current)) {
         return
       }
       const targetGroup = groups.find((group) => group.exerciseId === exerciseId)
@@ -720,21 +756,21 @@ export function useActiveSession({
         setResolved((current) =>
           current && current.key === loadKey && current.data
             ? {
-                ...current,
-                data: {
-                  ...current.data,
-                  groups: updateGroupRow(
-                    current.data.groups,
-                    exerciseId,
-                    lastRow.localKey,
-                    (row) => ({
-                      ...row,
-                      isSaving: true,
-                      error: null,
-                    }),
-                  ),
-                },
-              }
+              ...current,
+              data: {
+                ...current.data,
+                groups: updateGroupRow(
+                  current.data.groups,
+                  exerciseId,
+                  lastRow.localKey,
+                  (row) => ({
+                    ...row,
+                    isSaving: true,
+                    error: null,
+                  }),
+                ),
+              },
+            }
             : current,
         )
 
@@ -746,21 +782,21 @@ export function useActiveSession({
           setResolved((current) =>
             current && current.key === loadKey && current.data
               ? {
-                  ...current,
-                  data: {
-                    ...current.data,
-                    groups: updateGroupRow(
-                      current.data.groups,
-                      exerciseId,
-                      lastRow.localKey,
-                      (row) => ({
-                        ...row,
-                        isSaving: false,
-                        error: message,
-                      }),
-                    ),
-                  },
-                }
+                ...current,
+                data: {
+                  ...current.data,
+                  groups: updateGroupRow(
+                    current.data.groups,
+                    exerciseId,
+                    lastRow.localKey,
+                    (row) => ({
+                      ...row,
+                      isSaving: false,
+                      error: message,
+                    }),
+                  ),
+                },
+              }
               : current,
           )
           return
@@ -800,7 +836,7 @@ export function useActiveSession({
   )
 
   const closeSession = useCallback(async (): Promise<boolean> => {
-    if (!session || session.status === 'CERRADO' || isClosingSession) {
+    if (!session || !canEditSession(session, currentUserIdRef.current) || isClosingSession) {
       return false
     }
     setCloseSessionError(null)
@@ -825,7 +861,7 @@ export function useActiveSession({
 
   const addExercise = useCallback(
     (workout: Workout): 'added' | 'duplicate' | 'closed' => {
-      if (!session || session.status === 'CERRADO') {
+      if (!canEditSession(session, currentUserIdRef.current)) {
         return 'closed'
       }
       if (groups.some((group) => group.exerciseId === workout.id)) {
@@ -836,12 +872,12 @@ export function useActiveSession({
       setResolved((current) =>
         current && current.key === loadKey && current.data
           ? {
-              ...current,
-              data: {
-                ...current.data,
-                groups: appendExerciseDraftGroup(current.data.groups, workout),
-              },
-            }
+            ...current,
+            data: {
+              ...current.data,
+              groups: appendExerciseDraftGroup(current.data.groups, workout),
+            },
+          }
           : current,
       )
       setScrollTargetExerciseId(workout.id)
@@ -855,13 +891,13 @@ export function useActiveSession({
       setResolved((current) =>
         current && current.key === loadKey && current.data
           ? {
-              ...current,
-              data: {
-                ...current.data,
-                session: updatedSession,
-                subtitleInfo: nextSubtitleInfo,
-              },
-            }
+            ...current,
+            data: {
+              ...current.data,
+              session: updatedSession,
+              subtitleInfo: nextSubtitleInfo,
+            },
+          }
           : current,
       )
     },
@@ -870,6 +906,7 @@ export function useActiveSession({
 
   return {
     session,
+    isReadOnly,
     subtitleInfo,
     groups,
     isLoading,

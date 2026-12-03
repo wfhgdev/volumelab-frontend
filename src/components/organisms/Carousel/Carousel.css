@@ -5,10 +5,10 @@
 .carousel__controls button { min-height: 2.75rem; padding: .25rem .5rem; border: 0; background: transparent; color: var(--color-accent-light); font: inherit; font-size: .875rem; cursor: pointer; }
 .carousel__controls button:disabled { opacity: .4; cursor: default; }
 .carousel__track { position: relative; display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; border-radius: 1.25rem; }
-.carousel__slide { flex: 0 0 clamp(12rem, 27vw, 18rem); scroll-snap-align: start; }
+.carousel__slide { flex: 0 0 68%; min-width: 0; scroll-snap-align: start; }
 .carousel--featured .carousel__slide { flex-basis: 100%; }
-.carousel--featured .session-card { min-height: clamp(16rem, 55vw, 23rem); padding: 1.75rem; }
-.carousel--featured .session-card h3 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+.carousel--featured .session-card { min-height: 16rem; aspect-ratio: 1; padding: 1.5rem; }
+.carousel--featured .session-card h3 { font-size: 1.5rem; }
 .carousel__pagination { display: flex; justify-content: center; flex-wrap: wrap; }
 .carousel__pagination button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 0; background: transparent; cursor: pointer; }
 .carousel__pagination span { width: 1.25rem; height: .2rem; border-radius: 1rem; background: var(--color-line); }

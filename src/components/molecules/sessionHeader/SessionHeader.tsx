@@ -9,6 +9,7 @@ type SessionHeaderProps = {
   onCloseSession?: () => void
   isClosing?: boolean
   isClosed?: boolean
+  isReadOnly?: boolean
 }
 
 export function SessionHeader({
@@ -19,6 +20,7 @@ export function SessionHeader({
   onCloseSession,
   isClosing = false,
   isClosed = false,
+  isReadOnly = isClosed,
 }: SessionHeaderProps) {
   const isEditable = !isClosed && Boolean(onEditSession)
 
@@ -85,7 +87,7 @@ export function SessionHeader({
         </div>
       )}
 
-      {!isClosed && onCloseSession && (
+      {!isReadOnly && onCloseSession && (
         <Button
           type="button"
           variant="outline"

@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { BackButton } from '@/components/atoms/backButton/BackButton'
 import { Button } from '@/components/atoms/button/Button'
 import { CreateExerciseForm } from '@/components/organisms/CreateExerciseForm/CreateExerciseForm'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useCreateExercise } from '@/hooks/useCreateExercise'
 import { PATHS } from '@/routes/paths'
+import { getSessionContext, withSessionContext } from '@/utils/sessionNavigation'
 import type { CreateExerciseSubmission } from '@/types/createExercise'
 
 const CREATE_EXERCISE_FORM_ID = 'create-exercise-form'
@@ -23,6 +24,8 @@ function CreateExerciseSkeleton() {
 
 export function CreateExercise() {
   const navigate = useNavigate()
+  const { search } = useLocation()
+  const targetSessionId = getSessionContext(search)
   const {
     muscleGroups,
     publicExercisesCount,
@@ -42,7 +45,7 @@ export function CreateExercise() {
       navigate(-1)
       return
     }
-    navigate(PATHS.CATALOG)
+    navigate(withSessionContext(PATHS.CATALOG, targetSessionId))
   }
 
   async function handleSubmit(submission: CreateExerciseSubmission) {
@@ -50,7 +53,7 @@ export function CreateExercise() {
     setIsSubmitting(true)
     try {
       const createdWorkout = await createExercise(submission)
-      navigate(PATHS.EXERCISE_DETAIL.replace(':id', String(createdWorkout.id)), { replace: true })
+      navigate(withSessionContext(PATHS.EXERCISE_DETAIL.replace(':id', String(createdWorkout.id)), targetSessionId), { replace: true })
     } catch (error) {
       setSubmitError(
         error instanceof Error ? error.message : 'No se pudo crear el ejercicio.',
@@ -105,7 +108,7 @@ export function CreateExercise() {
           </p>
           <Button
             type="button"
-            onClick={() => navigate(PATHS.CATALOG)}
+            onClick={() => navigate(withSessionContext(PATHS.CATALOG, targetSessionId))}
             className="mt-6 cursor-pointer text-base"
           >
             Volver al catálogo

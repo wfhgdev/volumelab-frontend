@@ -3,9 +3,10 @@ import { HomeHeader } from '@/components/organisms/HomeHeader/HomeHeader'
 import { HomeSearch } from '@/components/organisms/HomeSearch/HomeSearch'
 import { Carousel } from '@/components/organisms/Carousel/Carousel'
 import { SessionCard } from '@/components/molecules/SessionCard/SessionCard'
-import { HomeLayout } from '@/components/templates/HomeLayout/HomeLayout'
+import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { fetchHomeData, fetchSearchWorkouts } from '@/services/homeService'
 import { getCurrentWeeks, getLocalDate, getOwnSessions } from '@/utils/homeData'
+import { getSessionPath } from '@/utils/sessionNavigation'
 import type { HomeData, Workout } from '@/types/home'
 import './Home.css'
 
@@ -55,17 +56,17 @@ export function Home({ onLogout }: { onLogout: () => void }) {
 
   function openSearch() { setSearchError(''); setIsSearchLoading(true); setIsSearchOpen(true) }
 
-  return <HomeLayout header={<HomeHeader name={data?.user.name} onSearch={openSearch} onLogout={onLogout} />}>
+  return <AppLayout header={<HomeHeader name={data?.user.name} onSearch={openSearch} onLogout={onLogout} />} mainClassName="home-content">
     {!data && !error && <p role="status">Cargando tu inicio…</p>}
     {error && <div role="alert"><p>{error}</p><button className="home-action" type="button" onClick={() => { setError(''); setAttempt(attempt + 1) }}>Reintentar</button></div>}
     {data && <>
-      <Carousel title="Descubre sesiones" featured items={publicSessions.map((session) => <SessionCard key={session.id} session={session} />)} emptyMessage="Todavía no hay sesiones públicas para descubrir." />
+      <Carousel title="Descubre sesiones" featured items={publicSessions.map((session) => <SessionCard key={session.id} session={session} to={getSessionPath(session.id)} />)} emptyMessage="Todavía no hay sesiones públicas para descubrir." />
       <div>
         {weeks.length > 1 && <div className="home-week-picker"><label htmlFor="current-week-picker">Mesociclo y semana</label><select id="current-week-picker" value={currentWeek.id} onChange={(event) => setSelectedWeekId(Number(event.target.value))}>{weeks.map((week) => <option value={week.id} key={week.id}>{week.mesocycleName} · Semana {week.week_order}</option>)}</select></div>}
-        <Carousel id="current-week" title={currentWeek ? `Semana actual · Sem ${currentWeek.week_order}` : 'Semana actual'} items={weekSessions.map((session) => <SessionCard key={session.id} session={session} />)} emptyMessage={currentWeek ? 'Aún no tienes sesiones en esta semana.' : 'No tienes una semana de entrenamiento activa para hoy.'} />
+        <Carousel id="current-week" title={currentWeek ? `Semana actual · Sem ${currentWeek.week_order}` : 'Semana actual'} items={weekSessions.map((session) => <SessionCard key={session.id} session={session} to={getSessionPath(session.id)} />)} emptyMessage={currentWeek ? 'Aún no tienes sesiones en esta semana.' : 'No tienes una semana de entrenamiento activa para hoy.'} />
       </div>
-      <Carousel id="recent-sessions" title="Últimas sesiones" items={ownSessions.slice(0, 12).map((session) => <SessionCard key={session.id} session={session} />)} emptyMessage="Todavía no has registrado sesiones de entrenamiento." />
+      <Carousel id="recent-sessions" title="Últimas sesiones" items={ownSessions.slice(0, 12).map((session) => <SessionCard key={session.id} session={session} to={getSessionPath(session.id)} />)} emptyMessage="Todavía no has registrado sesiones de entrenamiento." />
     </>}
     {isSearchOpen && <HomeSearch sessions={data?.sessions || []} userId={data?.user.id || 0} workouts={workouts} isLoading={isSearchLoading} error={searchError || error} onClose={() => setIsSearchOpen(false)} onRetry={() => { setSearchError(''); setIsSearchLoading(true); setSearchAttempt(searchAttempt + 1) }} />}
-  </HomeLayout>
+  </AppLayout>
 }
