@@ -1,4 +1,4 @@
-import { ExerciseTypeIcon } from '@/components/atoms/ExerciseTypeIcon/ExerciseTypeIcon'
+import { ExerciseThumbnail } from '@/components/atoms/ExerciseThumbnail/ExerciseThumbnail'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { Rating } from '@/components/atoms/Rating/Rating'
 import type { ExerciseCatalogItem } from '@/types/catalog'
@@ -22,9 +22,11 @@ export function ExerciseCard({
 
   const content = (
     <>
-      <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-surface-2">
-        <ExerciseTypeIcon type={exercise.type} />
-      </span>
+      <ExerciseThumbnail
+        imageUrl={exercise.image_start_url}
+        exerciseName={exercise.name}
+        exerciseType={exercise.type}
+      />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-base font-semibold text-white">
           {exercise.name}
