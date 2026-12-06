@@ -92,6 +92,7 @@ export function createDraftSetRow(
     savedRir: null,
     completed: false,
     isSaving: false,
+    isDirty: false,
     error: null,
   }
 }
@@ -144,6 +145,7 @@ export function groupSetsByExercise(
           savedRir: workoutSet.rir,
           completed: workoutSet.completed,
           isSaving: false,
+          isDirty: false,
           error: null,
         })),
     }))

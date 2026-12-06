@@ -26,6 +26,7 @@ export type EditableSetRow = {
   savedRir: number | null
   completed: boolean
   isSaving: boolean
+  isDirty: boolean
   error: string | null
 }
 
