@@ -1,8 +1,13 @@
-import type { ExerciseType, MuscleRole, WorkoutCreate } from '@/types/catalog'
+import type { ExerciseType, MuscleRole, Workout, WorkoutCreate } from '@/types/catalog'
 
 export type MuscleAssignmentInput = {
   muscle_group_id: number
   muscle_role: MuscleRole
+}
+
+export type WorkoutImageSelection = {
+  imageStart: File | null
+  imageEnd: File | null
 }
 
 export type CreateExerciseFormValues = {
@@ -23,4 +28,10 @@ export type CreateExerciseFieldErrors = Partial<Record<CreateExerciseFieldName, 
 export type CreateExerciseSubmission = {
   workout: WorkoutCreate
   muscles: MuscleAssignmentInput[]
+  images?: WorkoutImageSelection
+}
+
+export type CreateExerciseResult = {
+  workout: Workout
+  imageUploadWarning: string | null
 }

@@ -1,7 +1,19 @@
-import type { Workout, WorkoutCreate, WorkoutListParams, WorkoutUpdate } from '@/types/catalog'
-import type { CreateExerciseSubmission } from '@/types/createExercise'
+import type {
+  Workout,
+  WorkoutCreate,
+  WorkoutImageSlot,
+  WorkoutListParams,
+  WorkoutUpdate,
+} from '@/types/catalog'
+import type { CreateExerciseResult, CreateExerciseSubmission } from '@/types/createExercise'
+import { buildWorkoutImageFormData } from '@/utils/workoutImages'
+import api from './api'
 import { createMuscleWorkout } from './muscleWorkoutService'
-import { createCrudService, ServiceError } from './serviceHelper'
+import { createCrudService, runRequest, ServiceError } from './serviceHelper'
+
+const IMAGE_UPLOAD_TIMEOUT_MS = 30000
+const IMAGE_UPLOAD_WARNING_MESSAGE =
+  'El ejercicio se creó, pero no se pudieron subir las imágenes. Puedes intentarlo de nuevo ahora o en otro momento desde esta ficha.'
 
 const workoutCrud = createCrudService<Workout, WorkoutCreate, WorkoutUpdate, WorkoutListParams>(
   '/workouts',
@@ -20,9 +32,33 @@ export const createWorkout = workoutCrud.create
 export const updateWorkout = workoutCrud.update
 export const deleteWorkout = workoutCrud.remove
 
+export function uploadWorkoutImages(
+  workoutId: number,
+  files: { imageStart?: File | null; imageEnd?: File | null },
+): Promise<Workout> {
+  const formData = buildWorkoutImageFormData(files)
+  return runRequest<Workout>(
+    () =>
+      api.post<Workout>(`/workouts/${workoutId}/images`, formData, {
+        timeout: IMAGE_UPLOAD_TIMEOUT_MS,
+      }),
+    'No se pudieron subir las imágenes del ejercicio.',
+  )
+}
+
+export function deleteWorkoutImage(
+  workoutId: number,
+  slot: WorkoutImageSlot,
+): Promise<Workout> {
+  return runRequest<Workout>(
+    () => api.delete<Workout>(`/workouts/${workoutId}/images/${slot}`),
+    'No se pudo eliminar la imagen del ejercicio.',
+  )
+}
+
 export async function createWorkoutWithMuscles(
   submission: CreateExerciseSubmission,
-): Promise<Workout> {
+): Promise<CreateExerciseResult> {
   const createdWorkout = await createWorkout(submission.workout)
 
   try {
@@ -35,7 +71,6 @@ export async function createWorkoutWithMuscles(
         }),
       ),
     )
-    return createdWorkout
   } catch (muscleError) {
     try {
       await deleteWorkout(createdWorkout.id)
@@ -57,5 +92,26 @@ export async function createWorkoutWithMuscles(
       undefined,
       muscleError,
     )
+  }
+
+  const hasImagesToUpload = Boolean(submission.images?.imageStart || submission.images?.imageEnd)
+  if (!hasImagesToUpload || !submission.images) {
+    return {
+      workout: createdWorkout,
+      imageUploadWarning: null,
+    }
+  }
+
+  try {
+    const updatedWorkout = await uploadWorkoutImages(createdWorkout.id, submission.images)
+    return {
+      workout: updatedWorkout,
+      imageUploadWarning: null,
+    }
+  } catch {
+    return {
+      workout: createdWorkout,
+      imageUploadWarning: IMAGE_UPLOAD_WARNING_MESSAGE,
+    }
   }
 }
