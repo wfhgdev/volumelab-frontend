@@ -1,11 +1,12 @@
-import { useState, type SubmitEvent } from 'react'
+import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { QuotaCounter } from '@/components/atoms/QuotaCounter/QuotaCounter'
 import { ToggleSwitch } from '@/components/atoms/ToggleSwitch/ToggleSwitch'
 import { ExerciseTypeSelector } from '@/components/molecules/ExerciseTypeSelector/ExerciseTypeSelector'
 import { FormField } from '@/components/molecules/formField/FormField'
 import { MuscleAssignmentList } from '@/components/molecules/MuscleAssignmentList/MuscleAssignmentList'
 import { TextAreaField } from '@/components/molecules/TextAreaField/TextAreaField'
-import type { ExerciseType, MuscleGroup } from '@/types/catalog'
+import { WorkoutImagePicker } from '@/components/molecules/WorkoutImagePicker/WorkoutImagePicker'
+import type { ExerciseType, MuscleGroup, WorkoutImageSlot } from '@/types/catalog'
 import type {
   CreateExerciseFieldErrors,
   CreateExerciseFieldName,
@@ -19,6 +20,16 @@ import {
   validateCreateExerciseField,
   validateCreateExerciseForm,
 } from '@/utils/createExerciseValidation'
+
+type SelectedPreviewImage = {
+  file: File
+  previewUrl: string
+}
+
+type SelectedImagesState = {
+  start: SelectedPreviewImage | null
+  end: SelectedPreviewImage | null
+}
 
 type CreateExerciseFormProps = {
   formId: string
@@ -44,8 +55,28 @@ export function CreateExerciseForm({
   onSubmit,
 }: CreateExerciseFormProps) {
   const [values, setValues] = useState<CreateExerciseFormValues>(INITIAL_CREATE_EXERCISE_VALUES)
+  const [selectedImages, setSelectedImages] = useState<SelectedImagesState>({
+    start: null,
+    end: null,
+  })
   const [touched, setTouched] = useState<Partial<Record<CreateExerciseFieldName, boolean>>>({})
   const [fieldErrors, setFieldErrors] = useState<CreateExerciseFieldErrors>({})
+  const selectedImagesRef = useRef<SelectedImagesState>(selectedImages)
+
+  useEffect(() => {
+    selectedImagesRef.current = selectedImages
+  }, [selectedImages])
+
+  useEffect(() => {
+    return () => {
+      if (selectedImagesRef.current.start) {
+        URL.revokeObjectURL(selectedImagesRef.current.start.previewUrl)
+      }
+      if (selectedImagesRef.current.end) {
+        URL.revokeObjectURL(selectedImagesRef.current.end.previewUrl)
+      }
+    }
+  }, [])
 
   function syncFieldError(field: CreateExerciseFieldName, nextValues: CreateExerciseFormValues) {
     if (!touched[field]) {
@@ -116,6 +147,35 @@ export function CreateExerciseForm({
     syncFieldError('muscles', nextValues)
   }
 
+  function handleSelectImage(slot: WorkoutImageSlot, file: File) {
+    const previewUrl = URL.createObjectURL(file)
+    setSelectedImages((previous) => {
+      const existing = previous[slot]
+      if (existing) {
+        URL.revokeObjectURL(existing.previewUrl)
+      }
+      return {
+        ...previous,
+        [slot]: { file, previewUrl },
+      }
+    })
+    onClearSubmitError()
+  }
+
+  function handleRemoveImage(slot: WorkoutImageSlot) {
+    setSelectedImages((previous) => {
+      const existing = previous[slot]
+      if (existing) {
+        URL.revokeObjectURL(existing.previewUrl)
+      }
+      return {
+        ...previous,
+        [slot]: null,
+      }
+    })
+    onClearSubmitError()
+  }
+
   function handleBlur(field: CreateExerciseFieldName) {
     setTouched((previous) => ({ ...previous, [field]: true }))
     setFieldErrors((previous) => ({
@@ -136,7 +196,12 @@ export function CreateExerciseForm({
     }
 
     setFieldErrors({})
-    await onSubmit(toCreateExerciseSubmission(values, isPublicLimitReached))
+    await onSubmit(
+      toCreateExerciseSubmission(values, isPublicLimitReached, {
+        imageStart: selectedImages.start?.file ?? null,
+        imageEnd: selectedImages.end?.file ?? null,
+      }),
+    )
   }
 
   const publicToggleChecked = isPublicLimitReached ? false : values.public
@@ -247,6 +312,25 @@ export function CreateExerciseForm({
             assignments={values.muscles}
             onChange={handleMusclesChange}
             error={fieldErrors.muscles}
+            disabled={isSubmitting}
+          />
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-divider bg-surface p-5">
+        <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+          Imágenes del ejercicio
+        </h2>
+        <p className="mt-1.5 text-xs text-muted">
+          Añade la posición inicial y final para ilustrar la ejecución.
+        </p>
+
+        <div className="mt-4">
+          <WorkoutImagePicker
+            startPreviewUrl={selectedImages.start?.previewUrl ?? null}
+            endPreviewUrl={selectedImages.end?.previewUrl ?? null}
+            onSelectFile={handleSelectImage}
+            onRemoveFile={handleRemoveImage}
             disabled={isSubmitting}
           />
         </div>
