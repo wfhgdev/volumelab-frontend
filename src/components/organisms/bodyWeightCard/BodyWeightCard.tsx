@@ -58,7 +58,8 @@ function bucketLabel(key: string, range: Range): string {
   if (range === 'year') return key
   if (range === 'month') {
     const [year, month] = key.split('-').map(Number)
-    return monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)))
+    const label = monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)))
+    return label.charAt(0).toUpperCase() + label.slice(1)
   }
   return dayFormatter.format(new Date(`${key}T00:00:00Z`))
 }
@@ -73,6 +74,12 @@ function nextBucketKey(key: string, range: Range): string {
   const date = new Date(`${key}T00:00:00Z`)
   date.setUTCDate(date.getUTCDate() + 7)
   return date.toISOString().slice(0, 10)
+}
+
+function addMonths(key: string, delta: number): string {
+  const [year, month] = key.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1 + delta, 1))
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
 function groupWeights(
@@ -96,6 +103,41 @@ function groupWeights(
     buckets.set(key, bucket)
   }
 
+  // MONTH: show last 4 months, carry forward last known weight when no data
+  if (range === 'month') {
+    const now = new Date()
+    const currentKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`
+    const startKey = addMonths(currentKey, -3)
+    const windowKeys = [0, 1, 2, 3].map((i) => addMonths(startKey, i))
+
+    // baseline: last weight recorded before the window
+    let baseline: number | null = null
+    for (const entry of sorted) {
+      const value = toNumber(entry.weight_kg)
+      if (value === null) continue
+      const key = entry.created_at.slice(0, 7)
+      if (key < startKey) baseline = value
+    }
+
+    let carry = baseline
+    return windowKeys.map((key) => {
+      const bucket = buckets.get(key)
+      if (bucket) {
+        carry = Number((bucket.sum / bucket.count).toFixed(2))
+      }
+      // no bucket => keep carry (same weight)
+      if (carry === null) {
+        return { value: null, label: bucketLabel(key, range) }
+      }
+      return {
+        value: carry,
+        label: bucketLabel(key, range),
+        valueLabel: `${carry.toFixed(1)} kg`,
+      }
+    })
+  }
+
+  // WEEK / YEAR: keep previous behavior
   const keys = [...buckets.keys()].sort((first, second) => first.localeCompare(second))
   if (keys.length === 0) return []
 

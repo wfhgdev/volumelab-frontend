@@ -5,7 +5,12 @@ import { PillToggleGroup } from '@/components/molecules/PillToggleGroup/PillTogg
 import { SectionHeader } from '@/components/molecules/sectionHeader/SectionHeader'
 import type { WeeklyVolumePoint } from '@/utils/weeklyVolume'
 
-const MAX_POINTS = 10
+const MAX_POINTS = 4
+
+function formatWeekLabel(weekStart: string): string {
+  // YYYY-MM-DD -> DD/MM
+  return `${weekStart.slice(8, 10)}/${weekStart.slice(5, 7)}`
+}
 
 type VolumeMode = 'total' | 'dynamic' | 'isometric'
 
@@ -36,11 +41,11 @@ export function VolumeChartCard({ data }: VolumeChartCardProps) {
   const entries = data.slice(-MAX_POINTS)
   const lastWeek = entries[entries.length - 1]
 
-  const chartData: ChartPoint[] = entries.map((entry, index) => {
+  const chartData: ChartPoint[] = entries.map((entry) => {
     const value = entry[mode]
     return {
       value,
-      label: `Semana ${index + 1}`,
+      label: formatWeekLabel(entry.weekStart),
       valueLabel:
         mode === 'total'
           ? `${formatNumber(entry.total)} · dinámico ${formatNumber(entry.dynamic)} · isométrico ${formatNumber(entry.isometric)}`

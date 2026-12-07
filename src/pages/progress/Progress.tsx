@@ -8,16 +8,19 @@ import {
   getWeightHistory,
   getCurrentUser,
   getWorkoutSessions,
-  getWorkoutSets,
+  getWorkoutSetsBySession,
+  getAllMuscleGroups,
+  getAllMuscleWorkouts,
   createWeightEntry,
   deleteUser,
   type AppUser,
   type WeightHistory,
 } from '@/services/progressService'
 import { listWorkouts } from '@/services/workoutService'
-import type { Workout } from '@/types/catalog'
+import type { MuscleGroup, MuscleWorkout, Workout } from '@/types/catalog'
 import { buildWeeklyVolume, type WeeklyVolumePoint } from '@/utils/weeklyVolume'
-import { buildWeeklyOneRmByExercise, type WeeklyOneRmPoint } from '@/utils/weeklyOneRm'
+import { buildWeeklyOneRmByExercise, buildDailyOneRmByExercise } from '@/utils/weeklyOneRm'
+import { buildSetsByExercise, buildRepsByExercise, buildDurationByExercise, buildMuscleGroupSets, getMusclePeriodRange } from '@/utils/weeklySets'
 import { TabSelector } from '@/components/molecules/tabSelector/TabSelector'
 import { RegisterWeightDialog } from '@/components/molecules/registerWeightDialog/RegisterWeightDialog'
 import { VolumeChartCard } from '@/components/organisms/volumeChartCard/VolumeChartCard'
@@ -31,14 +34,14 @@ type ProgressProps = {
   onLogout: () => void
 }
 
-function LoadingState({ header, onLogout }: { header: ReactNode; onLogout: () => void }) {
+function LoadingState({ header }: { header: ReactNode }) {
   return (
-    <AppLayout header={header} onLogout={onLogout}>
+    <AppLayout header={header}>
       <div className="animate-pulse space-y-6">
         <div className="h-24 rounded-2xl bg-surface" />
         <div className="h-12 rounded-full bg-surface" />
-        <div className="grid gap-5 lg:grid-cols-3">
-          <div className="h-80 rounded-2xl bg-surface lg:col-span-2" />
+        <div className="grid gap-5">
+          <div className="h-80 rounded-2xl bg-surface" />
           <div className="h-80 rounded-2xl bg-surface" />
         </div>
       </div>
@@ -50,10 +53,17 @@ export function Progress({ onLogout }: ProgressProps) {
   const navigate = useNavigate()
   const [weightHistory, setWeightHistory] = useState<WeightHistory[]>([])
   const [weeklyVolume, setWeeklyVolume] = useState<WeeklyVolumePoint[]>([])
-  const [weeklyOneRmByExercise, setWeeklyOneRmByExercise] = useState<Map<number, WeeklyOneRmPoint[]>>(
+  const [weeklyOneRmByExercise, setWeeklyOneRmByExercise] = useState<Map<number, { key: string; label: string; value: number | null }[]>>(
+    new Map(),
+  )
+  const [dailyOneRmByExercise, setDailyOneRmByExercise] = useState<Map<number, { key: string; label: string; value: number | null }[]>>(
     new Map(),
   )
   const [workouts, setWorkouts] = useState<Workout[]>([])
+  const [muscleGroups, setMuscleGroups] = useState<MuscleGroup[]>([])
+  const [muscleWorkouts, setMuscleWorkouts] = useState<MuscleWorkout[]>([])
+  const [workoutSets, setWorkoutSets] = useState<import('@/services/progressService').WorkoutSet[]>([])
+  const [sessions, setSessions] = useState<import('@/services/progressService').WorkoutSession[]>([])
   const [user, setUser] = useState<AppUser | null>(null)
   const [activeTab, setActiveTab] = useState('Volumen')
   const [isRegisterOpen, setIsRegisterOpen] = useState(false)
@@ -76,12 +86,16 @@ export function Progress({ onLogout }: ProgressProps) {
     async function load() {
       try {
         const currentUser = await getCurrentUser()
-        const [history, sessions, sets, workoutList] = await Promise.all([
+        const [history, sessionsData, workoutList, groups, mw] = await Promise.all([
           getWeightHistory(currentUser.id),
           getWorkoutSessions(currentUser.id),
-          getWorkoutSets(),
           listWorkouts({ limit: 500, state: true }),
+          getAllMuscleGroups(),
+          getAllMuscleWorkouts(),
         ])
+        const mySessionIds = sessionsData.filter((s) => s.user_id === currentUser.id).map((s) => s.id)
+        const setsBySession = await Promise.all(mySessionIds.map((id) => getWorkoutSetsBySession(id)))
+        const sets = setsBySession.flat()
         if (!isActive) return
 
         setWeightHistory(
@@ -90,11 +104,17 @@ export function Progress({ onLogout }: ProgressProps) {
               new Date(first.created_at).getTime() - new Date(second.created_at).getTime(),
           ),
         )
-        setWeeklyVolume(buildWeeklyVolume(sessions, sets, currentUser.id))
-        setWeeklyOneRmByExercise(buildWeeklyOneRmByExercise(sessions, sets, currentUser.id))
+        setWeeklyVolume(buildWeeklyVolume(sessionsData, sets, currentUser.id))
+        setWeeklyOneRmByExercise(buildWeeklyOneRmByExercise(sessionsData, sets, currentUser.id))
+        setDailyOneRmByExercise(buildDailyOneRmByExercise(sessionsData, sets, currentUser.id))
         setWorkouts(workoutList)
+        setMuscleGroups(groups)
+        setMuscleWorkouts(mw)
+        setWorkoutSets(sets)
+        setSessions(sessionsData)
         setUser(currentUser)
-      } catch {
+      } catch (err) {
+        console.error('Error cargando progreso:', err)
         if (isActive) setError('No se pudo cargar tu progreso. Inténtalo de nuevo.')
       } finally {
         if (isActive) setLoading(false)
@@ -162,10 +182,10 @@ export function Progress({ onLogout }: ProgressProps) {
     />
   )
 
-  if (loading) return <LoadingState header={headerContent} onLogout={onLogout} />
+  if (loading) return <LoadingState header={headerContent} />
 
   return (
-    <AppLayout header={headerContent} onLogout={onLogout}>
+    <AppLayout header={headerContent}>
       {lastUpdate && (
         <div className="flex justify-end">
           <span className="max-w-full rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
@@ -194,16 +214,31 @@ export function Progress({ onLogout }: ProgressProps) {
         </div>
       )}
 
-      <div className="mt-4 grid min-w-0 items-stretch gap-5 lg:grid-cols-3">
-        <div className="min-w-0 lg:col-span-2">
+      <div className="mt-4 grid min-w-0 items-stretch gap-5">
+        <div className="min-w-0">
           {activeTab === 'Volumen' && <VolumeChartCard data={weeklyVolume} />}
           {activeTab === 'Intensidad %1RM' && (
             <OneRmChartCard
               exercises={workouts.map((workout) => ({ id: workout.id, name: workout.name }))}
-              dataByExercise={weeklyOneRmByExercise}
+              weeklyDataByExercise={weeklyOneRmByExercise}
+              dailyDataByExercise={dailyOneRmByExercise}
             />
           )}
-          {activeTab === 'Series/Músculo' && <MuscleSetsCard />}
+          {activeTab === 'Series/Músculo' && (
+            <MuscleSetsCard
+              exercises={workouts.map((workout) => ({ id: workout.id, name: workout.name, type: workout.type }))}
+              weeklySetsByExercise={buildSetsByExercise(sessions, workoutSets, user?.id ?? 0, 'week')}
+              dailySetsByExercise={buildSetsByExercise(sessions, workoutSets, user?.id ?? 0, 'day')}
+              weeklyRepsByExercise={buildRepsByExercise(sessions, workoutSets, user?.id ?? 0, 'week')}
+              dailyRepsByExercise={buildRepsByExercise(sessions, workoutSets, user?.id ?? 0, 'day')}
+              weeklyDurationByExercise={buildDurationByExercise(sessions, workoutSets, user?.id ?? 0, 'week')}
+              dailyDurationByExercise={buildDurationByExercise(sessions, workoutSets, user?.id ?? 0, 'day')}
+              weeklyMuscleGroupSets={buildMuscleGroupSets(sessions, workoutSets, user?.id ?? 0, muscleWorkouts, muscleGroups, 'week')}
+              dailyMuscleGroupSets={buildMuscleGroupSets(sessions, workoutSets, user?.id ?? 0, muscleWorkouts, muscleGroups, 'day')}
+              muscleWeekRangeLabel={getMusclePeriodRange('week').label}
+              muscleDayRangeLabel={getMusclePeriodRange('day').label}
+            />
+          )}
         </div>
 
         <div className="min-w-0">

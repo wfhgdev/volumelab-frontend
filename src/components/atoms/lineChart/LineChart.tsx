@@ -56,17 +56,12 @@ export function LineChart({
   className = '',
   startAtZero = false,
 }: LineChartProps) {
-  const validData = data.filter(
-    (point): point is ChartPoint & { value: number } =>
-      typeof point.value === 'number' && Number.isFinite(point.value),
-  )
-
   return (
     <div className={`h-full w-full ${className}`} role="img" aria-label={ariaLabel}>
       <ResponsiveContainer width="100%" height={height} minWidth={0} minHeight={0}>
         <RechartsLineChart
-          data={validData}
-          margin={{ top: 12, right: 12, bottom: 8, left: 0 }}
+          data={data}
+          margin={{ top: 12, right: 12, bottom: 8, left: 8 }}
         >
           <CartesianGrid stroke="var(--color-line)" strokeOpacity={0.45} vertical={false} />
           <XAxis
@@ -91,8 +86,22 @@ export function LineChart({
                     angle: -90,
                     position: 'insideLeft',
                     fill: 'var(--color-muted)',
-                    fontSize: 11,
-                    offset: 8,
+                    fontSize:
+                      yAxisTitle === 'kg' ||
+                      yAxisTitle === 'Volumen' ||
+                      yAxisTitle === 'Series' ||
+                      yAxisTitle === 'Reps' ||
+                      yAxisTitle === 'Tiempo (s)'
+                        ? 12
+                        : 11,
+                    offset: 0,
+                    dx:
+                      yAxisTitle === 'kg' ||
+                      yAxisTitle === 'Series' ||
+                      yAxisTitle === 'Reps' ||
+                      yAxisTitle === 'Tiempo (s)'
+                        ? -1
+                        : -6,
                   }
                 : undefined
             }
