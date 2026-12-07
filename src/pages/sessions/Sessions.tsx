@@ -9,41 +9,43 @@ import { TabBar, type TabBarOption } from '@/components/molecules/TabBar/TabBar'
 import { SearchBar } from '@/components/molecules/SearchBar/SearchBar'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { getCurrentUser } from '@/services/authService'
-import { listWorkoutSessions, createWorkoutSession } from '@/services/workoutSessionService'
+import { isRequestCanceled } from '@/services/serviceHelper'
+import { createWorkoutSession, listOwnWorkoutSessions } from '@/services/workoutSessionService'
 import { listWeightHistory } from '@/services/weightHistoryService'
 import type { WorkoutSession } from '@/types/training'
 import { formatSessionDateEs, getLocalTodayIsoDate, getLatestBodyweightKg } from '@/utils/activeSession'
-import { normalizeSearchText } from '@/utils/catalogSearch'
+import {
+  DEFAULT_SESSION_TITLE,
+  filterSessions,
+  getSessionTitle,
+  sortSessionsByDateDesc,
+  type SessionVisibility,
+} from '@/utils/sessionList'
 import { getSessionPath } from '@/utils/sessionNavigation'
 
 type SessionsProps = {
   onLogout: () => void
 }
 
-type VisibilityFilter = 'private' | 'public'
+type VisibilityFilter = SessionVisibility
 
 const VISIBILITY_TABS: ReadonlyArray<TabBarOption<VisibilityFilter>> = [
   { id: 'private', label: 'Privadas', controlsId: 'sessions-panel-private' },
   { id: 'public', label: 'Públicas', controlsId: 'sessions-panel-public' },
 ]
 
-const DEFAULT_SESSION_TITLE = 'Sesión de entrenamiento'
-
 function getSessionDetailPath(sessionId: number): string {
   return getSessionPath(sessionId)
-}
-
-function getSessionTitle(session: WorkoutSession): string {
-  const title = session.title?.trim()
-  return title && title.length > 0 ? title : DEFAULT_SESSION_TITLE
 }
 
 export function Sessions({ onLogout }: SessionsProps) {
   const navigate = useNavigate()
   const searchTriggerRef = useRef<HTMLButtonElement>(null)
   const [sessions, setSessions] = useState<WorkoutSession[]>([])
+  const [userId, setUserId] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [visibility, setVisibility] = useState<VisibilityFilter>('private')
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -51,48 +53,47 @@ export function Sessions({ onLogout }: SessionsProps) {
   const [createError, setCreateError] = useState<string | null>(null)
 
   useEffect(() => {
-    let active = true
+    const controller = new AbortController()
 
     async function load() {
+      setIsLoading(true)
+      setError(null)
       try {
-        const user = await getCurrentUser()
-        const list = await listWorkoutSessions({ user_id: user.id, limit: 500 })
-        if (!active) return
-        setSessions(
-          [...list]
-            .filter((session) => session.user_id === user.id)
-            .sort(
-              (first, second) =>
-                second.session_date.localeCompare(first.session_date) || second.id - first.id,
-            ),
-        )
+        const user = await getCurrentUser(controller.signal)
+        if (controller.signal.aborted) return
+        setUserId(user.id)
+
+        const list = await listOwnWorkoutSessions(user.id, { signal: controller.signal })
+        if (controller.signal.aborted) return
+        setSessions(sortSessionsByDateDesc(list))
       } catch (err) {
-        if (active) {
-          setError(err instanceof Error ? err.message : 'No se pudieron cargar las sesiones.')
+        if (controller.signal.aborted || isRequestCanceled(err)) {
+          return
         }
+        setError(err instanceof Error ? err.message : 'No se pudieron cargar las sesiones.')
       } finally {
-        if (active) setIsLoading(false)
+        if (!controller.signal.aborted) {
+          setIsLoading(false)
+        }
       }
     }
 
     void load()
     return () => {
-      active = false
+      controller.abort()
     }
-  }, [])
+  }, [reloadKey])
 
-  const visibleSessions = useMemo(() => {
-    const byVisibility = sessions.filter((session) =>
-      visibility === 'public' ? session.public : !session.public,
-    )
-    const normalizedQuery = normalizeSearchText(searchQuery)
-    if (!normalizedQuery) {
-      return byVisibility
-    }
-    return byVisibility.filter((session) =>
-      normalizeSearchText(getSessionTitle(session)).includes(normalizedQuery),
-    )
-  }, [sessions, visibility, searchQuery])
+  const visibleSessions = useMemo(
+    () => filterSessions(sessions, visibility, searchQuery),
+    [sessions, visibility, searchQuery],
+  )
+
+  function handleRetry() {
+    setIsLoading(true)
+    setError(null)
+    setReloadKey((previous) => previous + 1)
+  }
 
   function handleToggleSearch() {
     if (isSearchOpen) {
@@ -110,12 +111,11 @@ export function Sessions({ onLogout }: SessionsProps) {
   }
 
   async function handleCreateSession() {
-    if (isCreating) return
+    if (isCreating || userId === null) return
     setIsCreating(true)
     setCreateError(null)
     try {
-      const user = await getCurrentUser()
-      const weights = await listWeightHistory({ user_id: user.id, limit: 100 })
+      const weights = await listWeightHistory({ user_id: userId, limit: 100 })
       const latestWeight = getLatestBodyweightKg(weights)
       const created = await createWorkoutSession({
         title: DEFAULT_SESSION_TITLE,
@@ -178,7 +178,12 @@ export function Sessions({ onLogout }: SessionsProps) {
           {createError}
         </p>
       )}
-      <Button type="button" size="cta" onClick={() => void handleCreateSession()} disabled={isCreating}>
+      <Button
+        type="button"
+        size="cta"
+        onClick={() => void handleCreateSession()}
+        disabled={isCreating || userId === null}
+      >
         {isCreating ? 'Creando sesión…' : '+ Nueva sesión'}
       </Button>
     </div>
@@ -207,7 +212,6 @@ export function Sessions({ onLogout }: SessionsProps) {
       <div
         id={visibility === 'private' ? 'sessions-panel-private' : 'sessions-panel-public'}
         role="tabpanel"
-        className="mt-4"
       >
       {isLoading && (
         <div className="space-y-3" aria-busy="true">
@@ -219,10 +223,17 @@ export function Sessions({ onLogout }: SessionsProps) {
       )}
 
       {!isLoading && error && (
-        <Card className="border-danger/40 p-6 text-center">
+        <Card className="flex flex-col items-center gap-4 border-danger/40 p-6 text-center">
           <p role="alert" className="text-sm text-danger">
             {error}
           </p>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="cursor-pointer rounded-full bg-surface-2 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light"
+          >
+            Reintentar
+          </button>
         </Card>
       )}
 
