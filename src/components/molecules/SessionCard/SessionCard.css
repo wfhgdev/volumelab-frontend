@@ -7,3 +7,10 @@
 .session-card--link { color: inherit; text-decoration: none; }
 .session-card--link:hover { border-color: var(--color-accent); }
 .session-card--link:focus-visible { outline: 2px solid var(--color-accent-light); outline-offset: -3px; }
+.session-card--list { display: grid; grid-template-columns: 3.75rem minmax(0, 1fr); gap: .3rem .85rem; min-height: 0; padding: 1rem; background: var(--color-bg); }
+.session-card__date-tile { grid-column: 1; grid-row: 1 / span 4; display: grid; place-items: center; min-height: 4.5rem; border-radius: .6rem; background: var(--color-accent); color: var(--color-on-accent); font-size: 1.5rem; font-weight: 700; }
+.session-card--list .session-card__heading, .session-card--list > p, .session-card--list .session-card__visibility { grid-column: 2; }
+.session-card--list .session-card__visibility { justify-self: start; font-size: .75rem; margin-bottom: 0; padding: .1rem .4rem; }
+.session-card--list h3 { margin-bottom: .2rem; font-size: 1rem; }
+.session-card--list > p { font-size: .875rem; color: var(--color-accent-light); }
+.session-card__exercise-count { font-size: .875rem; color: var(--color-placeholder); }

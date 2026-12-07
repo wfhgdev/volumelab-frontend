@@ -5,6 +5,7 @@ import { CreateExercise } from '@/pages/createExercise/CreateExercise'
 import { ExerciseDetail } from '@/pages/exerciseDetail/ExerciseDetail'
 import { Home } from '@/pages/home/Home'
 import { Login } from '@/pages/login/Login'
+import { Mesocycles } from '@/pages/mesocycles/Mesocycles'
 import { Progress } from '@/pages/progress/Progress'
 import { Register } from '@/pages/register/Register'
 import { Upcoming } from '@/pages/upcoming/Upcoming'
@@ -39,7 +40,7 @@ export function AppRouter({ isAuthenticated, onLoginSuccess, onLogout }: AppRout
       />
       <Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
         <Route path={PATHS.HOME} element={<Home onLogout={onLogout} />} />
-        <Route path={PATHS.PLANNING} element={<Upcoming title="Mesociclos" />} />
+        <Route path={PATHS.PLANNING} element={<Mesocycles onLogout={onLogout} />} />
         <Route path={PATHS.TRAINING_WEEKS} element={<Upcoming title="Semanas" />} />
         <Route path={PATHS.CATALOG} element={<Catalog onLogout={onLogout} />} />
         <Route path={PATHS.CREATE_EXERCISE} element={<CreateExercise />} />
