@@ -80,6 +80,32 @@ export async function listOwnSessionIds(
   return ownSessionIds
 }
 
+export async function listOwnWorkoutSessions(
+  userId: number,
+  options?: RequestOptions,
+): Promise<WorkoutSession[]> {
+  const sessionsById = new Map<number, WorkoutSession>()
+  let skip = 0
+
+  while (true) {
+    const page = await workoutSessionCrud.list(
+      { user_id: userId, skip, limit: SESSION_PAGE_SIZE },
+      options,
+    )
+    for (const session of page) {
+      if (session.user_id === userId) {
+        sessionsById.set(session.id, session)
+      }
+    }
+    if (page.length < SESSION_PAGE_SIZE) {
+      break
+    }
+    skip += page.length
+  }
+
+  return [...sessionsById.values()]
+}
+
 export async function findLatestOpenSession(
   userId: number,
   options?: RequestOptions,
