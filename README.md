@@ -38,7 +38,11 @@ Desde una sesión propia abierta, «Añadir ejercicio» conserva su identificado
 
 Los carruseles no avanzan automáticamente. Home reutiliza el mismo menú que Catálogo: Inicio, Mesociclos, Semanas, Sesiones, Progreso, Catálogo, Buscar y Cerrar sesión. La sección actual permanece dorada; las opciones también se resaltan en dorado al pasar el cursor o recibir foco. Cerrar sesión se muestra en rojo y separado por una línea horizontal.
 
-Mesociclos (`/planning`) y Semanas (`/training-weeks`) tienen pantallas provisionales protegidas con el título de la sección, el mensaje «Próximamente» y acceso de vuelta a Inicio. Crear y consultar ejercicios mantiene Catálogo como sección activa.
+Mesociclos (`/planning`) permite buscar por nombre o fecha, crear bloques con nombre, fechas y estado, y consultar su detalle en un modal. Reutiliza el marco móvil de `AppLayout` (448 px), el menú compartido, los campos de formulario, `Modal` y `SessionCard`, ampliado con una variante de lista sin alterar los carruseles de Home. Las semanas se seleccionan con los chips existentes; inicialmente se muestra la que incluye hoy o la primera por número. Cada sesión enlaza a su vista `/sessions/:sessionId`. El progreso representa series completadas respecto de todas las series registradas en las sesiones propias de esa semana, sin inventar un objetivo semanal.
+
+Las consultas de mesociclos, semanas, sesiones y series recorren todas las páginas y cancelan peticiones al cerrar el detalle o cambiar de semana. Solo se muestra planificación del usuario autenticado, también con cuentas administradoras. Crear un mesociclo no genera semanas ni sesiones automáticamente; pueden asignarse semanas existentes desde el editor de sesiones. Semanas (`/training-weeks`) mantiene su pantalla provisional hasta integrar su implementación independiente.
+
+Eliminar un mesociclo requiere confirmación: también se eliminan sus semanas, mientras las sesiones y sus series permanecen sin semana asignada. El backend debe delegar este borrado en las claves foráneas `CASCADE` / `SET NULL`; la corrección está en la rama backend `fix/mesocycle-cascade-delete`. No necesita migraciones ni cambios en los contratos HTTP. Crear y consultar ejercicios mantiene Catálogo como sección activa.
 
 ## Datos y comprobaciones
 
