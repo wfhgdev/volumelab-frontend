@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
@@ -15,6 +15,8 @@ import {
   deleteUser,
   type AppUser,
   type WeightHistory,
+  type WorkoutSession,
+  type WorkoutSet,
 } from '@/services/progressService'
 import { listWorkouts } from '@/services/workoutService'
 import type { MuscleGroup, MuscleWorkout, Workout } from '@/types/catalog'
@@ -62,8 +64,8 @@ export function Progress({ onLogout }: ProgressProps) {
   const [workouts, setWorkouts] = useState<Workout[]>([])
   const [muscleGroups, setMuscleGroups] = useState<MuscleGroup[]>([])
   const [muscleWorkouts, setMuscleWorkouts] = useState<MuscleWorkout[]>([])
-  const [workoutSets, setWorkoutSets] = useState<import('@/services/progressService').WorkoutSet[]>([])
-  const [sessions, setSessions] = useState<import('@/services/progressService').WorkoutSession[]>([])
+  const [workoutSets, setWorkoutSets] = useState<WorkoutSet[]>([])
+  const [sessions, setSessions] = useState<WorkoutSession[]>([])
   const [user, setUser] = useState<AppUser | null>(null)
   const [activeTab, setActiveTab] = useState('Volumen')
   const [isRegisterOpen, setIsRegisterOpen] = useState(false)
@@ -79,6 +81,48 @@ export function Progress({ onLogout }: ProgressProps) {
           new Date(weightHistory[weightHistory.length - 1].created_at),
         )
       : null
+
+  const userId = user?.id ?? 0
+
+  const oneRmExercises = useMemo(
+    () => workouts.map((workout) => ({ id: workout.id, name: workout.name })),
+    [workouts],
+  )
+
+  const muscleExercises = useMemo(
+    () => workouts.map((workout) => ({ id: workout.id, name: workout.name, type: workout.type })),
+    [workouts],
+  )
+
+  const muscleSetsView = useMemo(
+    () => ({
+      weeklySetsByExercise: buildSetsByExercise(sessions, workoutSets, userId, 'week'),
+      dailySetsByExercise: buildSetsByExercise(sessions, workoutSets, userId, 'day'),
+      weeklyRepsByExercise: buildRepsByExercise(sessions, workoutSets, userId, 'week'),
+      dailyRepsByExercise: buildRepsByExercise(sessions, workoutSets, userId, 'day'),
+      weeklyDurationByExercise: buildDurationByExercise(sessions, workoutSets, userId, 'week'),
+      dailyDurationByExercise: buildDurationByExercise(sessions, workoutSets, userId, 'day'),
+      weeklyMuscleGroupSets: buildMuscleGroupSets(
+        sessions,
+        workoutSets,
+        userId,
+        muscleWorkouts,
+        muscleGroups,
+        'week',
+      ),
+      dailyMuscleGroupSets: buildMuscleGroupSets(
+        sessions,
+        workoutSets,
+        userId,
+        muscleWorkouts,
+        muscleGroups,
+        'day',
+      ),
+      muscleWeekRangeLabel: getMusclePeriodRange('week').label,
+      muscleDayRangeLabel: getMusclePeriodRange('day').label,
+    }),
+    [sessions, workoutSets, userId, muscleWorkouts, muscleGroups],
+  )
 
   useEffect(() => {
     let isActive = true
@@ -219,25 +263,13 @@ export function Progress({ onLogout }: ProgressProps) {
           {activeTab === 'Volumen' && <VolumeChartCard data={weeklyVolume} />}
           {activeTab === 'Intensidad %1RM' && (
             <OneRmChartCard
-              exercises={workouts.map((workout) => ({ id: workout.id, name: workout.name }))}
+              exercises={oneRmExercises}
               weeklyDataByExercise={weeklyOneRmByExercise}
               dailyDataByExercise={dailyOneRmByExercise}
             />
           )}
           {activeTab === 'Series/Músculo' && (
-            <MuscleSetsCard
-              exercises={workouts.map((workout) => ({ id: workout.id, name: workout.name, type: workout.type }))}
-              weeklySetsByExercise={buildSetsByExercise(sessions, workoutSets, user?.id ?? 0, 'week')}
-              dailySetsByExercise={buildSetsByExercise(sessions, workoutSets, user?.id ?? 0, 'day')}
-              weeklyRepsByExercise={buildRepsByExercise(sessions, workoutSets, user?.id ?? 0, 'week')}
-              dailyRepsByExercise={buildRepsByExercise(sessions, workoutSets, user?.id ?? 0, 'day')}
-              weeklyDurationByExercise={buildDurationByExercise(sessions, workoutSets, user?.id ?? 0, 'week')}
-              dailyDurationByExercise={buildDurationByExercise(sessions, workoutSets, user?.id ?? 0, 'day')}
-              weeklyMuscleGroupSets={buildMuscleGroupSets(sessions, workoutSets, user?.id ?? 0, muscleWorkouts, muscleGroups, 'week')}
-              dailyMuscleGroupSets={buildMuscleGroupSets(sessions, workoutSets, user?.id ?? 0, muscleWorkouts, muscleGroups, 'day')}
-              muscleWeekRangeLabel={getMusclePeriodRange('week').label}
-              muscleDayRangeLabel={getMusclePeriodRange('day').label}
-            />
+            <MuscleSetsCard exercises={muscleExercises} {...muscleSetsView} />
           )}
         </div>
 

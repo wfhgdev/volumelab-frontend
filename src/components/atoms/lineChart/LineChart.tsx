@@ -19,6 +19,8 @@ type LineChartProps = {
   data?: ChartPoint[]
   height?: number
   yAxisTitle?: string
+  yAxisLabelFontSize?: number
+  yAxisLabelOffset?: number
   ariaLabel?: string
   className?: string
   startAtZero?: boolean
@@ -52,6 +54,8 @@ export function LineChart({
   data = [],
   height = 220,
   yAxisTitle,
+  yAxisLabelFontSize = 12,
+  yAxisLabelOffset = -1,
   ariaLabel = 'Gráfica de evolución',
   className = '',
   startAtZero = false,
@@ -86,22 +90,9 @@ export function LineChart({
                     angle: -90,
                     position: 'insideLeft',
                     fill: 'var(--color-muted)',
-                    fontSize:
-                      yAxisTitle === 'kg' ||
-                      yAxisTitle === 'Volumen' ||
-                      yAxisTitle === 'Series' ||
-                      yAxisTitle === 'Reps' ||
-                      yAxisTitle === 'Tiempo (s)'
-                        ? 12
-                        : 11,
+                    fontSize: yAxisLabelFontSize,
                     offset: 0,
-                    dx:
-                      yAxisTitle === 'kg' ||
-                      yAxisTitle === 'Series' ||
-                      yAxisTitle === 'Reps' ||
-                      yAxisTitle === 'Tiempo (s)'
-                        ? -1
-                        : -6,
+                    dx: yAxisLabelOffset,
                   }
                 : undefined
             }

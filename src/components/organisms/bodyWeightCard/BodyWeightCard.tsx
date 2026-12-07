@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Card } from '@/components/atoms/card/Card'
 import { LineChart, type ChartPoint } from '@/components/atoms/lineChart/LineChart'
 import { RegisterWeightButton } from '@/components/atoms/registerWeightButton/RegisterWeightButton'
@@ -163,12 +163,25 @@ function groupWeights(
 
 export function BodyWeightCard({ latestWeight, data, onRegister }: BodyWeightCardProps) {
   const [range, setRange] = useState<Range>('week')
-  const chartData = groupWeights(data, range)
-  const numericValues = chartData
-    .map((point) => point.value)
-    .filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
-  const latest = toNumber(latestWeight) ?? numericValues[numericValues.length - 1] ?? null
-  const previous = numericValues.length > 1 ? numericValues[numericValues.length - 2] : null
+  const chartData = useMemo(() => groupWeights(data, range), [data, range])
+
+  // La tendencia se calcula con los registros reales, no con la gráfica: en
+  // modo «Mes» los meses sin datos heredan el peso anterior (carry) y
+  // comparar esos valores repetidos daría una tendencia falsa de 0.0 kg.
+  const recordedValues = useMemo(
+    () =>
+      [...data]
+        .sort(
+          (first, second) =>
+            new Date(first.created_at).getTime() - new Date(second.created_at).getTime(),
+        )
+        .map((entry) => toNumber(entry.weight_kg))
+        .filter((value): value is number => value !== null),
+    [data],
+  )
+
+  const latest = toNumber(latestWeight) ?? recordedValues[recordedValues.length - 1] ?? null
+  const previous = recordedValues.length > 1 ? recordedValues[recordedValues.length - 2] : null
   const trend = latest !== null && previous !== null ? latest - previous : null
 
   return (

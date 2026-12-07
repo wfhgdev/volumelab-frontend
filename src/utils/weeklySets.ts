@@ -1,6 +1,17 @@
 import type { MuscleGroup, MuscleWorkout } from '@/types/catalog'
+import {
+  addDays,
+  formatDayLabel,
+  getDayKey,
+  getPeriodWindowKeys,
+  localTodayKey,
+  MAX_DAY_POINTS,
+  MAX_WEEK_POINTS,
+  startOfWeekKey,
+  type Period,
+} from './periods.ts'
 
-export type Period = 'day' | 'week'
+export type { Period }
 
 type SessionLike = { id: number; user_id: number; session_date: string }
 type SetLike = {
@@ -15,44 +26,6 @@ export type WeeklyPoint = { label: string; value: number }
 
 type SessionInfo = { userId: number; dateKey: string; dayKey: string }
 
-const MAX_DAY_POINTS = 7
-const MAX_WEEK_POINTS = 4
-
-function toUtcWeekStartFromString(dateString: string): string {
-  const [year, month, day] = dateString.slice(0, 10).split('-').map(Number)
-  const d = new Date(Date.UTC(year, month - 1, day))
-  const weekday = d.getUTCDay()
-  const diff = weekday === 0 ? -6 : 1 - weekday
-  d.setUTCDate(d.getUTCDate() + diff)
-  return d.toISOString().slice(0, 10)
-}
-
-function dayKeyFromString(dateString: string): string {
-  return dateString.slice(0, 10)
-}
-
-function localTodayKey(): string {
-  const now = new Date()
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
-
-function localCurrentWeekStartKey(): string {
-  const now = new Date()
-  const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
-  const day = d.getUTCDay()
-  const diff = day === 0 ? -6 : 1 - day
-  d.setUTCDate(d.getUTCDate() + diff)
-  return d.toISOString().slice(0, 10)
-}
-
-function formatDayLabel(dateKey: string): string {
-  // YYYY-MM-DD -> DD/MM
-  return `${dateKey.slice(8, 10)}/${dateKey.slice(5, 7)}`
-}
-
 function buildSessionMap(
   sessions: ReadonlyArray<SessionLike>,
   userId: number,
@@ -61,41 +34,15 @@ function buildSessionMap(
   const map = new Map<number, SessionInfo>()
   for (const s of sessions) {
     if (s.user_id !== userId) continue
-    const dateStr = dayKeyFromString(s.session_date)
+    const dateStr = getDayKey(s.session_date)
     if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue
     map.set(s.id, {
       userId: s.user_id,
-      dateKey: period === 'day' ? dateStr : toUtcWeekStartFromString(dateStr),
+      dateKey: period === 'day' ? dateStr : startOfWeekKey(dateStr),
       dayKey: dateStr,
     })
   }
   return map
-}
-
-function addDays(dateKey: string, days: number): string {
-  const d = new Date(`${dateKey}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
-}
-
-function enumerateDayKeys(start: string, end: string): string[] {
-  const keys: string[] = []
-  let current = start
-  for (let i = 0; i < 370 && current <= end; i += 1) {
-    keys.push(current)
-    current = addDays(current, 1)
-  }
-  return keys
-}
-
-function enumerateWeekKeys(start: string, end: string): string[] {
-  const keys: string[] = []
-  let current = start
-  for (let i = 0; i < 120 && current <= end; i += 1) {
-    keys.push(current)
-    current = addDays(current, 7)
-  }
-  return keys
 }
 
 function buildExerciseMap(
@@ -126,14 +73,8 @@ function buildExerciseMap(
   for (const [exerciseId, byDate] of buckets) {
     const sortedKeys = [...byDate.keys()].sort((a, b) => a.localeCompare(b))
     if (sortedKeys.length === 0) continue
-    const end = period === 'day' ? localTodayKey() : localCurrentWeekStartKey()
     const maxPoints = period === 'day' ? MAX_DAY_POINTS : MAX_WEEK_POINTS
-    const start =
-      period === 'day'
-        ? addDays(end, -(maxPoints - 1))
-        : addDays(end, -7 * (maxPoints - 1))
-    const allKeys = period === 'day' ? enumerateDayKeys(start, end) : enumerateWeekKeys(start, end)
-    const windowKeys = allKeys.slice(-maxPoints)
+    const windowKeys = getPeriodWindowKeys(period, maxPoints)
     result.set(
       exerciseId,
       windowKeys.map((key) => ({

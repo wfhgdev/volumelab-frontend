@@ -81,6 +81,7 @@ export function VolumeChartCard({ data }: VolumeChartCardProps) {
             data={chartData}
             height={220}
             yAxisTitle="Volumen"
+            yAxisLabelOffset={-6}
             ariaLabel={`Volumen ${MODE_NAME[mode]} por semana`}
             startAtZero
           />

@@ -13,6 +13,8 @@ import { ChartTooltip } from '@/components/atoms/chartTooltip/ChartTooltip'
 import { LineChart, type ChartPoint } from '@/components/atoms/lineChart/LineChart'
 import { PillToggleGroup } from '@/components/molecules/PillToggleGroup/PillToggleGroup'
 import { SectionHeader } from '@/components/molecules/sectionHeader/SectionHeader'
+import { normalizeSearchText } from '@/utils/catalogSearch'
+import { buildEmptyChartPoints } from '@/utils/periods'
 
 type ViewMode = 'muscle' | 'exercise' | 'reps'
 type Period = 'day' | 'week'
@@ -52,8 +54,53 @@ const numberFormatter = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 
 function formatNumber(value: number): string {
   return numberFormatter.format(value)
 }
-function normalizeText(value: string): string {
-  return value.trim().toLocaleLowerCase('es')
+
+const AXIS_LABEL_MAX_LINE = 11
+
+type MuscleAxisTickProps = {
+  x?: number
+  y?: number
+  payload?: { value?: string | number }
+}
+
+function splitAxisLabel(label: string): string[] {
+  const lines: string[] = []
+  let current = ''
+
+  for (const word of label.split(' ')) {
+    if (!current) {
+      current = word
+    } else if (`${current} ${word}`.length <= AXIS_LABEL_MAX_LINE) {
+      current = `${current} ${word}`
+    } else {
+      lines.push(current)
+      current = word
+    }
+  }
+  if (current) lines.push(current)
+
+  return lines.flatMap((line) => {
+    if (line.length <= AXIS_LABEL_MAX_LINE) return [line]
+    const chunks: string[] = []
+    for (let index = 0; index < line.length; index += AXIS_LABEL_MAX_LINE) {
+      chunks.push(line.slice(index, index + AXIS_LABEL_MAX_LINE))
+    }
+    return chunks
+  })
+}
+
+function MuscleAxisTick({ x = 0, y = 0, payload }: MuscleAxisTickProps) {
+  const lines = splitAxisLabel(String(payload?.value ?? ''))
+
+  return (
+    <text x={x} y={y} dy={12} textAnchor="middle" fill="var(--color-muted)" fontSize={10}>
+      {lines.map((line, index) => (
+        <tspan key={`${line}-${index}`} x={x} dy={index === 0 ? 0 : 12}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+  )
 }
 
 function MuscleTooltip({
@@ -101,13 +148,13 @@ export function MuscleSetsCard({
   )
 
   const filteredExercises = useMemo(() => {
-    const normalizedQuery = normalizeText(query)
+    const normalizedQuery = normalizeSearchText(query)
     if (!normalizedQuery) return exercises
     return exercises
-      .filter((exercise) => normalizeText(exercise.name).includes(normalizedQuery))
+      .filter((exercise) => normalizeSearchText(exercise.name).includes(normalizedQuery))
       .sort((first, second) => {
-        const firstName = normalizeText(first.name)
-        const secondName = normalizeText(second.name)
+        const firstName = normalizeSearchText(first.name)
+        const secondName = normalizeSearchText(second.name)
         const firstStarts = firstName.startsWith(normalizedQuery) ? 0 : 1
         const secondStarts = secondName.startsWith(normalizedQuery) ? 0 : 1
         if (firstStarts !== secondStarts) return firstStarts - secondStarts
@@ -142,36 +189,25 @@ export function MuscleSetsCard({
           label: entry.label,
           valueLabel: `${formatNumber(entry.value)} ${entry.value === 1 ? unitSingular : unitLabel}`,
         }))
-      : (() => {
-          if (period === 'week') {
-            const today = new Date()
-            const day = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()))
-            const weekday = day.getUTCDay()
-            const diff = weekday === 0 ? -6 : 1 - weekday
-            day.setUTCDate(day.getUTCDate() + diff)
-            return Array.from({ length: 4 }, (_, index) => {
-              const d = new Date(day)
-              d.setUTCDate(day.getUTCDate() - 7 * (3 - index))
-              const dd = String(d.getUTCDate()).padStart(2, '0')
-              const mm = String(d.getUTCMonth() + 1).padStart(2, '0')
-              return { value: 0, label: `${dd}/${mm}`, valueLabel: `0 ${unitLabel}` }
-            })
-          }
-          const today = new Date()
-          return Array.from({ length: 7 }, (_, index) => {
-            const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (6 - index))
-            const dd = String(d.getDate()).padStart(2, '0')
-            const mm = String(d.getMonth() + 1).padStart(2, '0')
-            return { value: 0, label: `${dd}/${mm}`, valueLabel: `0 ${unitLabel}` }
-          })
-        })()
+      : buildEmptyChartPoints(period, `0 ${unitLabel}`)
 
   function handleQueryChange(value: string) {
     setQuery(value)
     setIsOpen(true)
-    const normalizedQuery = normalizeText(value)
-    const exactMatch = exercises.find((exercise) => normalizeText(exercise.name) === normalizedQuery)
+    const normalizedQuery = normalizeSearchText(value)
+    const exactMatch = exercises.find(
+      (exercise) => normalizeSearchText(exercise.name) === normalizedQuery,
+    )
     if (exactMatch) setSelectedExerciseId(exactMatch.id)
+  }
+
+  function handleFocus() {
+    // Al reabrir con el nombre del ejercicio ya seleccionado, limpiamos el
+    // texto para que el desplegable vuelva a mostrar todos los ejercicios.
+    if (selectedExercise && normalizeSearchText(query) === normalizeSearchText(selectedExercise.name)) {
+      setQuery('')
+    }
+    setIsOpen(true)
   }
 
   function handleSelectExercise(exercise: ExerciseOption) {
@@ -223,9 +259,18 @@ export function MuscleSetsCard({
           <div className="mt-4 h-64 w-full sm:h-72">
             {muscleGroupSets.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                <BarChart data={muscleGroupSets} margin={{ top: 8, right: 8, bottom: 8, left: 0 }}>
+                <BarChart data={muscleGroupSets} margin={{ top: 8, right: 8, bottom: 8, left: 8 }}>
                   <CartesianGrid stroke="var(--color-line)" strokeOpacity={0.45} vertical={false} />
-                  <XAxis dataKey="muscle" tick={{ fill: 'var(--color-muted)', fontSize: 11 }} tickLine={false} axisLine={{ stroke: 'var(--color-line)' }} interval={0} angle={-20} textAnchor="end" height={50} />
+                  <XAxis
+                    dataKey="muscle"
+                    tick={<MuscleAxisTick />}
+                    tickLine={false}
+                    axisLine={{ stroke: 'var(--color-line)' }}
+                    interval={0}
+                    height={56}
+                    tickMargin={6}
+                    padding={{ left: 24, right: 24 }}
+                  />
                   <YAxis tick={{ fill: 'var(--color-muted)', fontSize: 11 }} tickLine={false} axisLine={{ stroke: 'var(--color-line)' }} width={32} allowDecimals={false} />
                   <Tooltip content={<MuscleTooltip />} cursor={{ fill: 'rgba(255,255,255,0.04)' }} />
                   <Bar dataKey="sets" fill="var(--color-accent)" radius={[6, 6, 0, 0]} />
@@ -266,7 +311,7 @@ export function MuscleSetsCard({
               type="text"
               value={query}
               onChange={(event) => handleQueryChange(event.target.value)}
-              onFocus={() => setIsOpen(true)}
+              onFocus={handleFocus}
               onBlur={() => setIsOpen(false)}
               onKeyDown={(event) => {
                 if (event.key === 'Escape') setIsOpen(false)
