@@ -12,8 +12,21 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 ---
 
+## Estado de los tests
+
+> Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben.
+
+<!-- TEST-RESULTS:START -->
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+
+_Pendiente de la primera ejecución del workflow._
+<!-- TEST-RESULTS:END -->
+
+---
+
 ## Tabla de contenidos
 
+0. [Estado de los tests](#estado-de-los-tests)
 1. [Funcionalidades](#funcionalidades)
 2. [Stack tecnológico](#stack-tecnológico)
 3. [Inicio rápido](#inicio-rápido)
@@ -24,7 +37,7 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 8. [Guía funcional por pantalla](#guía-funcional-por-pantalla)
 9. [Arquitectura](#arquitectura)
 10. [Comunicación con el backend](#comunicación-con-el-backend)
-11. [Pruebas y verificación](#pruebas-y-verificación)
+11. [Pruebas e integración continua](#pruebas-e-integración-continua)
 12. [Despliegue](#despliegue)
 13. [Estándares de desarrollo](#estándares-de-desarrollo)
 14. [Limitaciones conocidas y hoja de ruta](#limitaciones-conocidas-y-hoja-de-ruta)
@@ -117,6 +130,7 @@ Las variables `VITE_*` se incrustan en el bundle al compilar: no guardes secreto
 | `npm run typecheck` | Solo la comprobación de TypeScript. |
 | `npm run lint` | ESLint: convenciones y límites entre capas del diseño atómico. |
 | `npm test` | Pruebas unitarias de utilidades (`tests/*.test.ts`) con Node.js 22.18+. |
+| `npm run test:ci` | Igual que `npm test`, y además genera el informe JUnit `test-results.xml` (agrupado por archivo de test). Es lo que ejecuta GitHub Actions. |
 | `npm run preview` | Sirve localmente el contenido de `dist/`. |
 
 > `package.json` define además `npm run seed:demo`, que apunta a `scripts/demoApi.mjs`. Ese archivo no existe en el repositorio, por lo que el comando falla (ver [Limitaciones](#limitaciones-conocidas-y-hoja-de-ruta)).
@@ -212,6 +226,11 @@ Centralizadas en `src/routes/paths.ts`, en `kebab-case`. Todas, salvo login y re
 
 ```text
 .
+├── .github/
+│   ├── scripts/
+│   │   ├── junitByFileReporter.mjs   # Reporter de node:test que emite JUnit XML agrupado por archivo
+│   │   └── update_readme_tests.py    # Reescribe la sección «Estado de los tests» del README
+│   └── workflows/tests.yml           # CI: pruebas, informe y actualización del README
 ├── docs/
 │   └── codingStandards.md      # Guía de estándares del equipo
 ├── public/                     # favicon.svg e icons.svg
@@ -302,15 +321,50 @@ Los servicios de auditoría (`/audits`) y de gestión completa de usuarios exist
 
 ---
 
-## Pruebas y verificación
+## Pruebas e integración continua
+
+### Ejecución local
 
 ```bash
 npm test          # 84 pruebas en 19 archivos
+npm run test:ci   # igual, y genera test-results.xml
 npm run lint
 npm run build
 ```
 
-Las pruebas cubren la lógica pura de `src/utils/` y de composición de peticiones: filtros y privacidad de sesiones, ordenación, fechas y semanas, mesociclos, búsqueda del catálogo, navegación, validación de formularios, series e imágenes. **No hay aún pruebas de componentes ni de extremo a extremo, ni un workflow de CI en este repositorio.**
+Las pruebas cubren la lógica pura de `src/utils/` y de composición de peticiones: filtros y privacidad de sesiones, ordenación, fechas y semanas, mesociclos, búsqueda del catálogo, navegación, validación de formularios, series e imágenes. **Todavía no hay pruebas de componentes ni de extremo a extremo.** `test-results.xml` está en `.gitignore`.
+
+### Integración continua (GitHub Actions)
+
+El workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) se ejecuta en cada *push* a `main`, `master`, `feature/**` y `fix/**`, y en cada *pull request* hacia `main` / `master`:
+
+1. Instala Node.js 22 y las dependencias (`npm ci`).
+2. Ejecuta `npm run test:ci`.
+3. Sube `test-results.xml` como *artifact*, aunque haya fallos.
+4. Solo en *push*, regenera la sección [Estado de los tests](#estado-de-los-tests) con [`.github/scripts/update_readme_tests.py`](.github/scripts/update_readme_tests.py) y hace un commit automático `docs: update test results summary [skip ci]` en la misma rama (el `[skip ci]` evita bucles).
+
+El informe lo genera [`.github/scripts/junitByFileReporter.mjs`](.github/scripts/junitByFileReporter.mjs). El reporter JUnit incluido en Node marca todos los casos con `classname="test"`, sin el archivo, y no permitiría el desglose por módulo; este los agrupa por nombre de archivo (`mesocycles.test.ts` → `mesocycles`).
+
+La sección del README contiene, entre `<!-- TEST-RESULTS:START -->` y `<!-- TEST-RESULTS:END -->`:
+
+- la insignia de GitHub Actions de la rama (`?branch=<rama>`);
+- la tabla de totales con el resultado (✅ Correcto / ❌ Con fallos), *passed*, *failed*, errores, *skipped* y duración;
+- rama, commit, enlace a la ejecución y fecha de actualización;
+- un desplegable con el desglose por módulo de test.
+
+Si faltan los marcadores, el script termina con código 1 y el paso falla. Para regenerar la sección en local:
+
+```bash
+npm run test:ci
+python3 .github/scripts/update_readme_tests.py test-results.xml README.md
+```
+
+**Notas de uso**
+
+- Al fusionar una rama de trabajo puede aparecer un conflicto en el bloque entre marcadores: quédate con cualquiera de las dos versiones, porque el siguiente *push* a `main` lo regenera.
+- Si `main` tiene protección de rama que impide el *push* del bot, hay que permitir a `github-actions[bot]` saltarse esa regla o cambiar a un flujo con Pull Request.
+- Las pruebas actuales no necesitan variables de entorno, ni siquiera `VITE_API_URL`. Si en el futuro hay pruebas o pasos de compilación que la necesiten, defínela en *Settings → Secrets and variables → Actions*.
+- La insignia apunta a `wfhgdev/volumelab-frontend` mientras no exista `GITHUB_REPOSITORY`; en Actions se toma del propio repositorio.
 
 ### Comprobaciones manuales recomendadas
 
@@ -374,7 +428,7 @@ Resumen de [`docs/codingStandards.md`](docs/codingStandards.md) (cumplimiento es
 
 - **Tamaño del bundle:** `vite build` genera un único chunk de ~1,06 MB (≈318 kB gzip) y avisa del límite de 500 kB. Conviene dividir por ruta con `React.lazy`.
 - **Grandes historiales:** la búsqueda y varios listados recorren toda la paginación y filtran en cliente. Convendría añadir búsqueda y filtrado por propietario en el servidor.
-- **CI y pruebas:** añadir un workflow de GitHub Actions (`lint`, `typecheck`, `test`, `build`) y pruebas de componentes.
+- **CI y pruebas:** el workflow actual solo ejecuta las pruebas; falta añadir `lint`, `typecheck` y `build`, y pruebas de componentes.
 
 ---
 
