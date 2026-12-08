@@ -4,6 +4,7 @@ export type ExerciseType = 'DINAMICO' | 'ISOMETRICO'
 export type MuscleRole = 'PRIMARIO' | 'SECUNDARIO' | 'TERCIARIO'
 export type SessionStatus = 'ABIERTO' | 'CERRADO'
 export type CatalogTab = 'exercises' | 'public-sessions'
+export type WorkoutImageSlot = 'start' | 'end'
 export const PUBLIC_EXERCISES_LIMIT = 20
 export type MuscleGroup = {
   id: number
@@ -38,6 +39,8 @@ export type Workout = {
   allow_negative_ballast: boolean
   public: boolean
   state: boolean
+  image_start_url: string | null
+  image_end_url: string | null
   created_by: number | null
 }
 
@@ -50,6 +53,8 @@ export type WorkoutCreate = {
   allow_negative_ballast?: boolean
   public?: boolean
   state?: boolean
+  image_start_url?: string | null
+  image_end_url?: string | null
   created_by?: number | null
 }
 
@@ -62,6 +67,8 @@ export type WorkoutUpdate = {
   allow_negative_ballast?: boolean | null
   public?: boolean | null
   state?: boolean | null
+  image_start_url?: string | null
+  image_end_url?: string | null
   created_by?: number | null
 }
 

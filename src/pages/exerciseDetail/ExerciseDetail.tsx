@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackButton } from '@/components/atoms/backButton/BackButton'
 import { Badge } from '@/components/atoms/badge/Badge'
 import { Button } from '@/components/atoms/button/Button'
 import { LogoutButton } from '@/components/atoms/LogoutButton/LogoutButton'
+import { Modal } from '@/components/molecules/Modal/Modal'
 import { AddExerciseToSessionModal } from '@/components/organisms/AddExerciseToSessionModal/AddExerciseToSessionModal'
 import { ExerciseHeaderCard } from '@/components/organisms/exerciseHeaderCard/ExerciseHeaderCard'
+import { ExerciseImagesCard } from '@/components/organisms/ExerciseImagesCard/ExerciseImagesCard'
 import { MuscleBreakdownCard } from '@/components/organisms/muscleBreakdownCard/MuscleBreakdownCard'
 import { PersonalHistoryCard } from '@/components/organisms/personalHistoryCard/PersonalHistoryCard'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
@@ -16,9 +18,17 @@ import {
   addExerciseToActiveSession,
   listOwnWorkoutSessions,
 } from '@/services/workoutSessionService'
+import type { WorkoutImageSlot } from '@/types/catalog'
+import type { WorkoutImageSelection } from '@/types/createExercise'
+import type { ExerciseDetailLocationState } from '@/types/exerciseDetail'
 import type { WorkoutSession } from '@/types/training'
 import { getExerciseTypeLabel, parseExerciseId } from '@/utils/exerciseDetail'
 import { sortSessionsByDateDesc } from '@/utils/sessionList'
+import {
+  getWorkoutImageSlotLabel,
+  hasPendingWorkoutImages,
+  removePendingWorkoutImageSlot,
+} from '@/utils/workoutImages'
 
 function ExerciseDetailSkeleton() {
   return (
@@ -38,7 +48,16 @@ type ExerciseDetailProps = {
 export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const location = useLocation()
   const exerciseId = parseExerciseId(id)
+  const locationState = location.state as ExerciseDetailLocationState | null
+  const [imageUploadWarning, setImageUploadWarning] = useState<string | null>(
+    () => locationState?.imageUploadWarning ?? null,
+  )
+  const [pendingImages, setPendingImages] = useState<WorkoutImageSelection | null>(
+    () => locationState?.pendingImages ?? null,
+  )
+  const [pendingDeleteSlot, setPendingDeleteSlot] = useState<WorkoutImageSlot | null>(null)
   const [isSessionPickerOpen, setIsSessionPickerOpen] = useState(false)
   const [openSessions, setOpenSessions] = useState<WorkoutSession[]>([])
   const [isLoadingSessions, setIsLoadingSessions] = useState(false)
@@ -48,6 +67,19 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
   const [addToSessionError, setAddToSessionError] = useState<string | null>(null)
   const [addToSessionNotice, setAddToSessionNotice] = useState<string | null>(null)
 
+  useEffect(() => {
+    if (!locationState?.imageUploadWarning && !locationState?.pendingImages) {
+      return
+    }
+    navigate(`${location.pathname}${location.search}`, { replace: true, state: null })
+  }, [
+    location.pathname,
+    location.search,
+    locationState?.imageUploadWarning,
+    locationState?.pendingImages,
+    navigate,
+  ])
+
   const {
     data,
     isLoading,
@@ -55,8 +87,16 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     isNotFound,
     isRatingSubmitting,
     ratingError,
+    uploadingSlot,
+    deletingSlot,
+    isRetryingImages,
+    imageError,
+    clearImageError,
     reload,
     rateExercise,
+    uploadImage,
+    retryPendingImages,
+    removeImage,
   } = useExerciseDetail(exerciseId)
 
   useEffect(() => {
@@ -116,6 +156,60 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     return <Navigate to={PATHS.CATALOG} replace />
   }
 
+  async function handleUploadImage(slot: WorkoutImageSlot, file: File) {
+    const uploaded = await uploadImage(slot, file)
+    if (!uploaded) {
+      return
+    }
+    const remainingPending = removePendingWorkoutImageSlot(pendingImages, slot)
+    setPendingImages(remainingPending)
+    if (!remainingPending) {
+      setImageUploadWarning(null)
+    }
+  }
+
+  async function handleRetryPendingImages() {
+    if (!pendingImages) {
+      return
+    }
+    const uploaded = await retryPendingImages(pendingImages)
+    if (uploaded) {
+      setPendingImages(null)
+      setImageUploadWarning(null)
+    }
+  }
+
+  function handleDismissImageWarning() {
+    if (isRetryingImages) {
+      return
+    }
+    setImageUploadWarning(null)
+    setPendingImages(null)
+  }
+
+  function handleRequestDeleteImage(slot: WorkoutImageSlot) {
+    clearImageError()
+    setPendingDeleteSlot(slot)
+  }
+
+  function handleCloseDeleteModal() {
+    if (deletingSlot !== null) {
+      return
+    }
+    clearImageError()
+    setPendingDeleteSlot(null)
+  }
+
+  async function handleConfirmDeleteImage() {
+    if (pendingDeleteSlot === null) {
+      return
+    }
+    const deleted = await removeImage(pendingDeleteSlot)
+    if (deleted) {
+      setPendingDeleteSlot(null)
+    }
+  }
+
   function handleOpenSessionPicker() {
     setAddToSessionError(null)
     setAddToSessionNotice(null)
@@ -141,6 +235,12 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
       setAddingSessionId(null)
     }
   }
+
+  const canRetryPendingUpload = Boolean(
+    data?.canManageImages && hasPendingWorkoutImages(pendingImages),
+  )
+  const pendingDeleteLabel =
+    pendingDeleteSlot !== null ? getWorkoutImageSlotLabel(pendingDeleteSlot).toLowerCase() : ''
 
   const header = (
     <header className="mb-6 flex items-center gap-3">
@@ -198,6 +298,36 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
 
       {!isLoading && !isNotFound && !error && data && (
         <>
+          {imageUploadWarning && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="flex flex-col gap-3 rounded-2xl border border-accent/40 bg-surface p-4 text-sm text-accent-light"
+            >
+              <p className="leading-relaxed">{imageUploadWarning}</p>
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {canRetryPendingUpload && (
+                  <button
+                    type="button"
+                    disabled={isRetryingImages || uploadingSlot !== null || deletingSlot !== null}
+                    onClick={() => void handleRetryPendingImages()}
+                    className="cursor-pointer rounded-full bg-accent px-4 py-2 text-xs font-semibold text-on-accent transition-colors hover:bg-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {isRetryingImages ? 'Reintentando…' : 'Reintentar subir'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={isRetryingImages}
+                  onClick={handleDismissImageWarning}
+                  className="cursor-pointer rounded-full border border-line px-3.5 py-2 text-xs font-medium text-white transition-colors hover:border-accent-light hover:text-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Cerrar
+                </button>
+              </div>
+            </div>
+          )}
+
           <ExerciseHeaderCard
             name={data.workout.name}
             averageRate={data.averageRate}
@@ -207,6 +337,18 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
             ratingError={ratingError}
             onRate={rateExercise}
           />
+          <ExerciseImagesCard
+            exerciseName={data.workout.name}
+            imageStartUrl={data.workout.image_start_url}
+            imageEndUrl={data.workout.image_end_url}
+            canManage={data.canManageImages}
+            uploadingSlot={uploadingSlot}
+            deletingSlot={deletingSlot}
+            isRetrying={isRetryingImages}
+            error={pendingDeleteSlot === null ? imageError : null}
+            onUploadImage={handleUploadImage}
+            onRequestDeleteImage={handleRequestDeleteImage}
+          />
           <MuscleBreakdownCard muscles={data.muscles} />
           <PersonalHistoryCard
             personalBest={data.personalBest}
@@ -215,6 +357,45 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
         </>
       )}
 
+      <Modal
+        open={pendingDeleteSlot !== null}
+        onClose={handleCloseDeleteModal}
+        titleId="delete-workout-image-title"
+        placement="center"
+        disableClose={deletingSlot !== null}
+      >
+        <div className="overflow-y-auto p-6">
+          <h2 id="delete-workout-image-title" className="text-lg font-bold text-white">
+            ¿Seguro que quieres eliminar esta imagen?
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            Se eliminará la imagen de {pendingDeleteLabel} de este ejercicio. Podrás subir una nueva más adelante si lo necesitas.
+          </p>
+          {imageError && (
+            <p role="alert" className="mt-3 text-sm text-danger">
+              {imageError}
+            </p>
+          )}
+          <div className="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              disabled={deletingSlot !== null}
+              onClick={handleCloseDeleteModal}
+              className="cursor-pointer rounded-full border border-line px-5 py-2.5 text-sm font-medium text-muted transition-colors hover:border-accent-light hover:text-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={deletingSlot !== null}
+              onClick={() => void handleConfirmDeleteImage()}
+              className="cursor-pointer rounded-full bg-danger px-5 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {deletingSlot !== null ? 'Eliminando…' : 'Eliminar'}
+            </button>
+          </div>
+        </div>
+      </Modal>
       <AddExerciseToSessionModal
         open={isSessionPickerOpen}
         sessions={openSessions}

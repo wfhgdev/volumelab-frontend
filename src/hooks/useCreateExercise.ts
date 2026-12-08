@@ -3,8 +3,8 @@ import { getCurrentUser } from '@/services/authService'
 import { listMuscleGroups } from '@/services/muscleGroupService'
 import { isRequestCanceled } from '@/services/serviceHelper'
 import { createWorkoutWithMuscles, listWorkouts } from '@/services/workoutService'
-import { PUBLIC_EXERCISES_LIMIT, type MuscleGroup, type Workout } from '@/types/catalog'
-import type { CreateExerciseSubmission } from '@/types/createExercise'
+import { PUBLIC_EXERCISES_LIMIT, type MuscleGroup } from '@/types/catalog'
+import type { CreateExerciseResult, CreateExerciseSubmission } from '@/types/createExercise'
 
 const MUSCLE_GROUPS_LIMIT = 100
 
@@ -97,7 +97,7 @@ export function useCreateExercise() {
   const isPublicLimitReached = publicExercisesCount >= PUBLIC_EXERCISES_LIMIT
 
   const createExercise = useCallback(
-    async (submission: CreateExerciseSubmission): Promise<Workout> => {
+    async (submission: CreateExerciseSubmission): Promise<CreateExerciseResult> => {
       return createWorkoutWithMuscles(submission)
     },
     [],
