@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { BackButton } from '@/components/atoms/backButton/BackButton'
 import { Badge } from '@/components/atoms/badge/Badge'
 import { Button } from '@/components/atoms/button/Button'
-import { LogoutButton } from '@/components/atoms/LogoutButton/LogoutButton'
+import { DeleteExerciseButton } from '@/components/atoms/DeleteExerciseButton/DeleteExerciseButton'
 import { Modal } from '@/components/molecules/Modal/Modal'
 import { AddExerciseToSessionModal } from '@/components/organisms/AddExerciseToSessionModal/AddExerciseToSessionModal'
 import { ExerciseHeaderCard } from '@/components/organisms/exerciseHeaderCard/ExerciseHeaderCard'
@@ -41,15 +41,12 @@ function ExerciseDetailSkeleton() {
   )
 }
 
-type ExerciseDetailProps = {
-  onLogout: () => void
-}
-
-export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
+export function ExerciseDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
   const exerciseId = parseExerciseId(id)
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
   const locationState = location.state as ExerciseDetailLocationState | null
   const [imageUploadWarning, setImageUploadWarning] = useState<string | null>(
     () => locationState?.imageUploadWarning ?? null,
@@ -87,6 +84,9 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     isNotFound,
     isRatingSubmitting,
     ratingError,
+    isDeleting,
+    deleteError,
+    clearDeleteError,
     uploadingSlot,
     deletingSlot,
     isRetryingImages,
@@ -94,6 +94,7 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     clearImageError,
     reload,
     rateExercise,
+    deactivateExercise,
     uploadImage,
     retryPendingImages,
     removeImage,
@@ -156,6 +157,27 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     return <Navigate to={PATHS.CATALOG} replace />
   }
 
+  function handleOpenDeleteModal() {
+    clearDeleteError()
+    setIsDeleteModalOpen(true)
+  }
+
+  function handleCloseDeleteModal() {
+    if (isDeleting) {
+      return
+    }
+    clearDeleteError()
+    setIsDeleteModalOpen(false)
+  }
+
+  async function handleConfirmDeactivate() {
+    const deactivated = await deactivateExercise()
+    if (deactivated) {
+      setIsDeleteModalOpen(false)
+      navigate(PATHS.CATALOG, { replace: true })
+    }
+  }
+
   async function handleUploadImage(slot: WorkoutImageSlot, file: File) {
     const uploaded = await uploadImage(slot, file)
     if (!uploaded) {
@@ -192,7 +214,7 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     setPendingDeleteSlot(slot)
   }
 
-  function handleCloseDeleteModal() {
+  function handleCloseDeleteImageModal() {
     if (deletingSlot !== null) {
       return
     }
@@ -211,13 +233,16 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
   }
 
   function handleOpenSessionPicker() {
+    if (!data?.workout.state) {
+      return
+    }
     setAddToSessionError(null)
     setAddToSessionNotice(null)
     setIsSessionPickerOpen(true)
   }
 
   async function handleSelectSession(sessionId: number) {
-    if (!data || addingSessionId !== null) {
+    if (!data?.workout.state || addingSessionId !== null) {
       return
     }
 
@@ -246,7 +271,9 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     <header className="mb-6 flex items-center gap-3">
       <BackButton onClick={() => navigate(-1)} />
       {data && <Badge>{getExerciseTypeLabel(data.exerciseType)}</Badge>}
-      <LogoutButton onClick={onLogout} className="ml-auto" />
+      {data?.canDelete && (
+        <DeleteExerciseButton onClick={handleOpenDeleteModal} className="ml-auto" />
+      )}
     </header>
   )
 
@@ -257,7 +284,11 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
           {addToSessionNotice}
         </p>
       )}
-      <Button type="button" onClick={handleOpenSessionPicker}>
+      <Button
+        type="button"
+        disabled={!data.workout.state}
+        onClick={handleOpenSessionPicker}
+      >
         Añadir a la sesión
       </Button>
     </div>
@@ -298,6 +329,11 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
 
       {!isLoading && !isNotFound && !error && data && (
         <>
+          {!data.workout.state && (
+            <p className="rounded-xl border border-divider bg-surface px-4 py-2.5 text-center text-xs font-medium text-muted">
+              Este ejercicio está desactivado
+            </p>
+          )}
           {imageUploadWarning && (
             <div
               role="status"
@@ -358,8 +394,48 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
       )}
 
       <Modal
-        open={pendingDeleteSlot !== null}
+        open={isDeleteModalOpen}
         onClose={handleCloseDeleteModal}
+        titleId="deactivate-exercise-title"
+        placement="center"
+        disableClose={isDeleting}
+      >
+        <div className="overflow-y-auto p-6">
+          <h2 id="deactivate-exercise-title" className="text-lg font-bold text-white">
+            Desactivar ejercicio
+          </h2>
+          <p className="mt-2 text-sm text-muted">
+            El ejercicio dejará de aparecer en el catálogo y no podrás añadirlo a nuevas sesiones. Tu historial y las series ya registradas se conservan.
+          </p>
+          {deleteError && (
+            <p role="alert" className="mt-3 text-sm text-danger">
+              {deleteError}
+            </p>
+          )}
+          <div className="mt-6 flex justify-end gap-3">
+            <button
+              type="button"
+              disabled={isDeleting}
+              onClick={handleCloseDeleteModal}
+              className="cursor-pointer rounded-full border border-line px-5 py-2.5 text-sm font-medium text-muted transition-colors hover:border-accent-light hover:text-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              disabled={isDeleting}
+              onClick={() => void handleConfirmDeactivate()}
+              className="cursor-pointer rounded-full bg-danger px-5 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isDeleting ? 'Desactivando…' : 'Desactivar'}
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      <Modal
+        open={pendingDeleteSlot !== null}
+        onClose={handleCloseDeleteImageModal}
         titleId="delete-workout-image-title"
         placement="center"
         disableClose={deletingSlot !== null}
@@ -380,7 +456,7 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
             <button
               type="button"
               disabled={deletingSlot !== null}
-              onClick={handleCloseDeleteModal}
+              onClick={handleCloseDeleteImageModal}
               className="cursor-pointer rounded-full border border-line px-5 py-2.5 text-sm font-medium text-muted transition-colors hover:border-accent-light hover:text-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancelar

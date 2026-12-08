@@ -28,6 +28,7 @@ export type ExerciseDetailData = {
   userRate: number
   personalBest: PersonalBestRecord | null
   canRate: boolean
+  canDelete: boolean
   canManageImages: boolean
   exerciseType: ExerciseType
 }

@@ -9,6 +9,7 @@ import {
   upsertWorkoutRate,
 } from '@/services/workoutRateService'
 import {
+  deleteWorkout,
   deleteWorkoutImage,
   getWorkout,
   uploadWorkoutImages,
@@ -18,7 +19,11 @@ import { listWorkoutSets } from '@/services/workoutSetService'
 import type { WorkoutImageSlot } from '@/types/catalog'
 import type { WorkoutImageSelection } from '@/types/createExercise'
 import type { ExerciseDetailData } from '@/types/exerciseDetail'
-import { calculatePersonalBest, mapMuscleBreakdown } from '@/utils/exerciseDetail'
+import {
+  calculatePersonalBest,
+  canDeleteExercise,
+  mapMuscleBreakdown,
+} from '@/utils/exerciseDetail'
 import {
   canManageWorkoutImages,
   hasPendingWorkoutImages,
@@ -39,6 +44,8 @@ export function useExerciseDetail(exerciseId: number | null) {
   const [resolved, setResolved] = useState<ResolvedDetailState | null>(null)
   const [isRatingSubmitting, setIsRatingSubmitting] = useState(false)
   const [ratingError, setRatingError] = useState<string | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [uploadingSlot, setUploadingSlot] = useState<WorkoutImageSlot | null>(null)
   const [deletingSlot, setDeletingSlot] = useState<WorkoutImageSlot | null>(null)
   const [isRetryingImages, setIsRetryingImages] = useState(false)
@@ -52,8 +59,13 @@ export function useExerciseDetail(exerciseId: number | null) {
 
   const reload = useCallback(() => {
     setRatingError(null)
+    setDeleteError(null)
     setImageError(null)
     setReloadToken((prev) => prev + 1)
+  }, [])
+
+  const clearDeleteError = useCallback(() => {
+    setDeleteError(null)
   }, [])
 
   useEffect(() => {
@@ -111,6 +123,7 @@ export function useExerciseDetail(exerciseId: number | null) {
             userRate: userContext.userRate,
             personalBest,
             canRate: workout.public && workout.state,
+            canDelete: canDeleteExercise(workout, userContext.user),
             canManageImages: canManageWorkoutImages(workout, userContext.user),
             exerciseType: workout.type,
           },
@@ -203,6 +216,31 @@ export function useExerciseDetail(exerciseId: number | null) {
     },
     [data, isRatingSubmitting, requestKey],
   )
+
+  const deactivateExercise = useCallback(async (): Promise<boolean> => {
+    if (!data || !data.canDelete || isDeleting) {
+      return false
+    }
+
+    setDeleteError(null)
+    setIsDeleting(true)
+
+    try {
+      await deleteWorkout(data.workout.id, { skipAuthRedirect: true })
+      return true
+    } catch (err) {
+      setDeleteError(
+        getErrorStatus(err) === 403
+          ? 'No tienes permiso para desactivar este ejercicio.'
+          : err instanceof Error
+            ? err.message
+            : 'No se pudo desactivar el ejercicio.',
+      )
+      return false
+    } finally {
+      setIsDeleting(false)
+    }
+  }, [data, isDeleting])
 
   const uploadImage = useCallback(
     async (slot: WorkoutImageSlot, file: File): Promise<boolean> => {
@@ -364,6 +402,9 @@ export function useExerciseDetail(exerciseId: number | null) {
     isNotFound,
     isRatingSubmitting,
     ratingError,
+    isDeleting,
+    deleteError,
+    clearDeleteError,
     uploadingSlot,
     deletingSlot,
     isRetryingImages,
@@ -371,6 +412,7 @@ export function useExerciseDetail(exerciseId: number | null) {
     clearImageError,
     reload,
     rateExercise,
+    deactivateExercise,
     uploadImage,
     retryPendingImages,
     removeImage,
