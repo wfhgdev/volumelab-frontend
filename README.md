@@ -17,9 +17,41 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 > Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben.
 
 <!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=feature%2Ftest-indicator)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
 
-_Pendiente de la primera ejecución del workflow._
+| Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **✅ Correcto** | 84 | 84 | 0 | 0 | 0 | 1.0 s |
+
+- **Rama:** `feature/test-indicator` · **Commit:** [`80ffe9f`](https://github.com/wfhgdev/volumelab-frontend/commit/80ffe9fef05fcf095605f4fc638018cf99176017) · **Ejecución:** [#48160275894](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48160275894)
+- **Última actualización:** 08/12/2026 21:00 UTC
+
+<details>
+<summary><strong>Resultados por módulo de test (19)</strong></summary>
+
+| Módulo | Passed | Failed | Errores | Skipped | Duración |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
+| `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
+| `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
+| `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
+| `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
+| `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.1 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
+| `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
+| `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
+| `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
+| `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
+| `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
+| `sessionNavigation` | 5 | 0 | 0 | 0 | 0.0 s |
+| `trainingWeeks` | 6 | 0 | 0 | 0 | 0.0 s |
+| `weeklyOneRm` | 3 | 0 | 0 | 0 | 0.0 s |
+| `weeklySets` | 4 | 0 | 0 | 0 | 0.0 s |
+| `workoutImages` | 7 | 0 | 0 | 0 | 0.0 s |
+
+</details>
 <!-- TEST-RESULTS:END -->
 
 ---
@@ -345,7 +377,43 @@ El workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) se ejec
 
 El informe lo genera [`.github/scripts/junitByFileReporter.mjs`](.github/scripts/junitByFileReporter.mjs). El reporter JUnit incluido en Node marca todos los casos con `classname="test"`, sin el archivo, y no permitiría el desglose por módulo; este los agrupa por nombre de archivo (`mesocycles.test.ts` → `mesocycles`).
 
-La sección del README contiene, entre `<!-- TEST-RESULTS:START -->` y `<!-- TEST-RESULTS:END -->`:
+La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=feature%2Ftest-indicator)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+
+| Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **✅ Correcto** | 84 | 84 | 0 | 0 | 0 | 1.0 s |
+
+- **Rama:** `feature/test-indicator` · **Commit:** [`80ffe9f`](https://github.com/wfhgdev/volumelab-frontend/commit/80ffe9fef05fcf095605f4fc638018cf99176017) · **Ejecución:** [#48160275894](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48160275894)
+- **Última actualización:** 08/12/2026 21:00 UTC
+
+<details>
+<summary><strong>Resultados por módulo de test (19)</strong></summary>
+
+| Módulo | Passed | Failed | Errores | Skipped | Duración |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
+| `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
+| `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
+| `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
+| `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
+| `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.1 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
+| `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
+| `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
+| `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
+| `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
+| `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
+| `sessionNavigation` | 5 | 0 | 0 | 0 | 0.0 s |
+| `trainingWeeks` | 6 | 0 | 0 | 0 | 0.0 s |
+| `weeklyOneRm` | 3 | 0 | 0 | 0 | 0.0 s |
+| `weeklySets` | 4 | 0 | 0 | 0 | 0.0 s |
+| `workoutImages` | 7 | 0 | 0 | 0 | 0.0 s |
+
+</details>
+<!-- TEST-RESULTS:END -->`:
 
 - la insignia de GitHub Actions de la rama (`?branch=<rama>`);
 - la tabla de totales con el resultado (✅ Correcto / ❌ Con fallos), *passed*, *failed*, errores, *skipped* y duración;
