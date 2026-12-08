@@ -4,7 +4,9 @@ import {
   buildWorkoutImageFormData,
   canManageWorkoutImages,
   getWorkoutImageSlotLabel,
+  hasPendingWorkoutImages,
   MAX_WORKOUT_IMAGE_SIZE_BYTES,
+  removePendingWorkoutImageSlot,
   validateWorkoutImageFile,
 } from '../src/utils/workoutImages.ts'
 import {
@@ -87,4 +89,22 @@ test('toCreateExerciseSubmission attaches images only when at least one file is 
   })
   assert.equal(withImage.images?.imageStart, startFile)
   assert.equal(withImage.images?.imageEnd, null)
+})
+
+test('hasPendingWorkoutImages and removePendingWorkoutImageSlot track remaining retry files', () => {
+  const startFile = new File(['start'], 'start.webp', { type: 'image/webp' })
+  const endFile = new File(['end'], 'end.webp', { type: 'image/webp' })
+
+  assert.equal(hasPendingWorkoutImages(null), false)
+  assert.equal(hasPendingWorkoutImages({ imageStart: null, imageEnd: null }), false)
+  assert.equal(hasPendingWorkoutImages({ imageStart: startFile, imageEnd: null }), true)
+
+  const afterStart = removePendingWorkoutImageSlot(
+    { imageStart: startFile, imageEnd: endFile },
+    'start',
+  )
+  assert.deepEqual(afterStart, { imageStart: null, imageEnd: endFile })
+
+  const afterBoth = removePendingWorkoutImageSlot(afterStart, 'end')
+  assert.equal(afterBoth, null)
 })

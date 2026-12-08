@@ -16,9 +16,14 @@ import {
 import { listOwnSessionIds } from '@/services/workoutSessionService'
 import { listWorkoutSets } from '@/services/workoutSetService'
 import type { WorkoutImageSlot } from '@/types/catalog'
+import type { WorkoutImageSelection } from '@/types/createExercise'
 import type { ExerciseDetailData } from '@/types/exerciseDetail'
 import { calculatePersonalBest, mapMuscleBreakdown } from '@/utils/exerciseDetail'
-import { canManageWorkoutImages, validateWorkoutImageFile } from '@/utils/workoutImages'
+import {
+  canManageWorkoutImages,
+  hasPendingWorkoutImages,
+  validateWorkoutImageFile,
+} from '@/utils/workoutImages'
 
 const LIST_LIMIT = 500
 
@@ -36,9 +41,14 @@ export function useExerciseDetail(exerciseId: number | null) {
   const [ratingError, setRatingError] = useState<string | null>(null)
   const [uploadingSlot, setUploadingSlot] = useState<WorkoutImageSlot | null>(null)
   const [deletingSlot, setDeletingSlot] = useState<WorkoutImageSlot | null>(null)
+  const [isRetryingImages, setIsRetryingImages] = useState(false)
   const [imageError, setImageError] = useState<string | null>(null)
 
   const requestKey = exerciseId === null ? null : `${exerciseId}:${reloadToken}`
+
+  const clearImageError = useCallback(() => {
+    setImageError(null)
+  }, [])
 
   const reload = useCallback(() => {
     setRatingError(null)
@@ -201,6 +211,7 @@ export function useExerciseDetail(exerciseId: number | null) {
         !data.canManageImages ||
         uploadingSlot !== null ||
         deletingSlot !== null ||
+        isRetryingImages ||
         requestKey === null
       ) {
         return false
@@ -243,7 +254,63 @@ export function useExerciseDetail(exerciseId: number | null) {
         setUploadingSlot(null)
       }
     },
-    [data, deletingSlot, requestKey, uploadingSlot],
+    [data, deletingSlot, isRetryingImages, requestKey, uploadingSlot],
+  )
+
+  const retryPendingImages = useCallback(
+    async (images: WorkoutImageSelection): Promise<boolean> => {
+      if (
+        !data ||
+        !data.canManageImages ||
+        !hasPendingWorkoutImages(images) ||
+        uploadingSlot !== null ||
+        deletingSlot !== null ||
+        isRetryingImages ||
+        requestKey === null
+      ) {
+        return false
+      }
+
+      const filesToValidate = [images.imageStart, images.imageEnd].filter(
+        (file): file is File => file !== null,
+      )
+      for (const file of filesToValidate) {
+        const validationError = validateWorkoutImageFile(file)
+        if (validationError) {
+          setImageError(validationError)
+          return false
+        }
+      }
+
+      setImageError(null)
+      setIsRetryingImages(true)
+
+      try {
+        const updatedWorkout = await uploadWorkoutImages(data.workout.id, images)
+        setResolved((current) =>
+          current && current.key === requestKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  workout: updatedWorkout,
+                },
+              }
+            : current,
+        )
+        return true
+      } catch (err) {
+        setImageError(
+          err instanceof Error
+            ? err.message
+            : 'No se pudieron subir las imágenes del ejercicio.',
+        )
+        return false
+      } finally {
+        setIsRetryingImages(false)
+      }
+    },
+    [data, deletingSlot, isRetryingImages, requestKey, uploadingSlot],
   )
 
   const removeImage = useCallback(
@@ -253,6 +320,7 @@ export function useExerciseDetail(exerciseId: number | null) {
         !data.canManageImages ||
         uploadingSlot !== null ||
         deletingSlot !== null ||
+        isRetryingImages ||
         requestKey === null
       ) {
         return false
@@ -286,7 +354,7 @@ export function useExerciseDetail(exerciseId: number | null) {
         setDeletingSlot(null)
       }
     },
-    [data, deletingSlot, requestKey, uploadingSlot],
+    [data, deletingSlot, isRetryingImages, requestKey, uploadingSlot],
   )
 
   return {
@@ -298,10 +366,13 @@ export function useExerciseDetail(exerciseId: number | null) {
     ratingError,
     uploadingSlot,
     deletingSlot,
+    isRetryingImages,
     imageError,
+    clearImageError,
     reload,
     rateExercise,
     uploadImage,
+    retryPendingImages,
     removeImage,
   }
 }

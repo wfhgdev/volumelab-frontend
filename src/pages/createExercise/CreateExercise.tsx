@@ -52,7 +52,8 @@ export function CreateExercise() {
     setSubmitError(null)
     setIsSubmitting(true)
     try {
-      const { workout: createdWorkout, imageUploadWarning } = await createExercise(submission)
+      const { workout: createdWorkout, imageUploadWarning, failedImages } =
+        await createExercise(submission)
       navigate(
         withSessionContext(
           PATHS.EXERCISE_DETAIL.replace(':id', String(createdWorkout.id)),
@@ -60,7 +61,12 @@ export function CreateExercise() {
         ),
         {
           replace: true,
-          state: imageUploadWarning ? { imageUploadWarning } : undefined,
+          state: imageUploadWarning
+            ? {
+                imageUploadWarning,
+                pendingImages: failedImages ?? undefined,
+              }
+            : undefined,
         },
       )
     } catch (error) {

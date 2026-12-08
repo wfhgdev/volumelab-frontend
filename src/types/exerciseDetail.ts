@@ -1,4 +1,5 @@
 import type { ExerciseType, MuscleRole, Workout } from '@/types/catalog'
+import type { WorkoutImageSelection } from '@/types/createExercise'
 
 export type MuscleBreakdownItem = {
   muscleGroupId: number
@@ -16,6 +17,7 @@ export type PersonalBestRecord = {
 
 export type ExerciseDetailLocationState = {
   imageUploadWarning?: string
+  pendingImages?: WorkoutImageSelection
 }
 
 export type ExerciseDetailData = {

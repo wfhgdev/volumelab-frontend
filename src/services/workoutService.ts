@@ -13,7 +13,7 @@ import { createCrudService, runRequest, ServiceError } from './serviceHelper'
 
 const IMAGE_UPLOAD_TIMEOUT_MS = 30000
 const IMAGE_UPLOAD_WARNING_MESSAGE =
-  'El ejercicio se creó, pero no se pudieron subir las imágenes. Puedes intentarlo de nuevo ahora o en otro momento desde esta ficha.'
+  'El ejercicio se creó, pero no se pudieron subir las imágenes. Puedes reintentar la subida ahora o subirlas más adelante desde esta ficha.'
 
 const workoutCrud = createCrudService<Workout, WorkoutCreate, WorkoutUpdate, WorkoutListParams>(
   '/workouts',
@@ -99,6 +99,7 @@ export async function createWorkoutWithMuscles(
     return {
       workout: createdWorkout,
       imageUploadWarning: null,
+      failedImages: null,
     }
   }
 
@@ -107,11 +108,13 @@ export async function createWorkoutWithMuscles(
     return {
       workout: updatedWorkout,
       imageUploadWarning: null,
+      failedImages: null,
     }
   } catch {
     return {
       workout: createdWorkout,
       imageUploadWarning: IMAGE_UPLOAD_WARNING_MESSAGE,
+      failedImages: submission.images,
     }
   }
 }

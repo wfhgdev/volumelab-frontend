@@ -14,9 +14,10 @@ type ExerciseImagesCardProps = {
   canManage: boolean
   uploadingSlot: WorkoutImageSlot | null
   deletingSlot: WorkoutImageSlot | null
+  isRetrying?: boolean
   error: string | null
   onUploadImage: (slot: WorkoutImageSlot, file: File) => Promise<void>
-  onDeleteImage: (slot: WorkoutImageSlot) => Promise<void>
+  onRequestDeleteImage: (slot: WorkoutImageSlot) => void
 }
 
 export function ExerciseImagesCard({
@@ -26,9 +27,10 @@ export function ExerciseImagesCard({
   canManage,
   uploadingSlot,
   deletingSlot,
+  isRetrying = false,
   error,
   onUploadImage,
-  onDeleteImage,
+  onRequestDeleteImage,
 }: ExerciseImagesCardProps) {
   const [failedUrls, setFailedUrls] = useState<Record<WorkoutImageSlot, string | null>>({
     start: null,
@@ -48,7 +50,7 @@ export function ExerciseImagesCard({
     return null
   }
 
-  const isBusy = uploadingSlot !== null || deletingSlot !== null
+  const isBusy = uploadingSlot !== null || deletingSlot !== null || isRetrying
 
   function handleFileChange(slot: WorkoutImageSlot, event: ChangeEvent<HTMLInputElement>) {
     const selectedFile = event.target.files?.[0] ?? null
@@ -173,7 +175,7 @@ export function ExerciseImagesCard({
                   <button
                     type="button"
                     disabled={isBusy}
-                    onClick={() => void onDeleteImage(slot)}
+                    onClick={() => onRequestDeleteImage(slot)}
                     className="cursor-pointer rounded-lg border border-divider bg-surface px-2 py-1.5 text-xs font-medium text-danger transition-colors hover:border-danger/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isDeletingCurrent ? 'Borrando…' : 'Eliminar'}

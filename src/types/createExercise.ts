@@ -34,4 +34,5 @@ export type CreateExerciseSubmission = {
 export type CreateExerciseResult = {
   workout: Workout
   imageUploadWarning: string | null
+  failedImages: WorkoutImageSelection | null
 }

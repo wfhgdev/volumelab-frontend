@@ -1,5 +1,6 @@
 import type { AuthUser } from '@/types/auth'
 import type { Workout, WorkoutImageSlot } from '@/types/catalog'
+import type { WorkoutImageSelection } from '@/types/createExercise'
 
 export const ALLOWED_WORKOUT_IMAGE_TYPES = [
   'image/jpeg',
@@ -61,4 +62,25 @@ export function buildWorkoutImageFormData(files: {
     formData.append('image_end', files.imageEnd)
   }
   return formData
+}
+
+export function hasPendingWorkoutImages(
+  images: WorkoutImageSelection | null | undefined,
+): boolean {
+  return Boolean(images?.imageStart || images?.imageEnd)
+}
+
+export function removePendingWorkoutImageSlot(
+  images: WorkoutImageSelection | null,
+  slot: WorkoutImageSlot,
+): WorkoutImageSelection | null {
+  if (!images) {
+    return null
+  }
+  const nextImages: WorkoutImageSelection =
+    slot === 'start'
+      ? { imageStart: null, imageEnd: images.imageEnd }
+      : { imageStart: images.imageStart, imageEnd: null }
+
+  return hasPendingWorkoutImages(nextImages) ? nextImages : null
 }
