@@ -13,24 +13,22 @@ import { PersonalHistoryCard } from '@/components/organisms/personalHistoryCard/
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useExerciseDetail } from '@/hooks/useExerciseDetail'
 import { PATHS } from '@/routes/paths'
-import type { WorkoutImageSlot } from '@/types/catalog'
-import type { WorkoutImageSelection } from '@/types/createExercise'
-import type { ExerciseDetailLocationState } from '@/types/exerciseDetail'
-import { getExerciseTypeLabel, parseExerciseId } from '@/utils/exerciseDetail'
-import { getSessionContext, getSessionPath } from '@/utils/sessionNavigation'
-import {
-  getWorkoutImageSlotLabel,
-  hasPendingWorkoutImages,
-  removePendingWorkoutImageSlot,
-} from '@/utils/workoutImages'
 import { getCurrentUser } from '@/services/authService'
 import {
   addExerciseToActiveSession,
   listOwnWorkoutSessions,
 } from '@/services/workoutSessionService'
+import type { WorkoutImageSlot } from '@/types/catalog'
+import type { WorkoutImageSelection } from '@/types/createExercise'
+import type { ExerciseDetailLocationState } from '@/types/exerciseDetail'
 import type { WorkoutSession } from '@/types/training'
 import { getExerciseTypeLabel, parseExerciseId } from '@/utils/exerciseDetail'
 import { sortSessionsByDateDesc } from '@/utils/sessionList'
+import {
+  getWorkoutImageSlotLabel,
+  hasPendingWorkoutImages,
+  removePendingWorkoutImageSlot,
+} from '@/utils/workoutImages'
 
 function ExerciseDetailSkeleton() {
   return (
@@ -51,7 +49,6 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const location = useLocation()
-  const targetSessionId = getSessionContext(location.search)
   const exerciseId = parseExerciseId(id)
   const locationState = location.state as ExerciseDetailLocationState | null
   const [imageUploadWarning, setImageUploadWarning] = useState<string | null>(
@@ -61,6 +58,14 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     () => locationState?.pendingImages ?? null,
   )
   const [pendingDeleteSlot, setPendingDeleteSlot] = useState<WorkoutImageSlot | null>(null)
+  const [isSessionPickerOpen, setIsSessionPickerOpen] = useState(false)
+  const [openSessions, setOpenSessions] = useState<WorkoutSession[]>([])
+  const [isLoadingSessions, setIsLoadingSessions] = useState(false)
+  const [sessionsLoadError, setSessionsLoadError] = useState<string | null>(null)
+  const [sessionsReloadKey, setSessionsReloadKey] = useState(0)
+  const [addingSessionId, setAddingSessionId] = useState<number | null>(null)
+  const [addToSessionError, setAddToSessionError] = useState<string | null>(null)
+  const [addToSessionNotice, setAddToSessionNotice] = useState<string | null>(null)
 
   useEffect(() => {
     if (!locationState?.imageUploadWarning && !locationState?.pendingImages) {
@@ -74,15 +79,6 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     locationState?.pendingImages,
     navigate,
   ])
-  const exerciseId = parseExerciseId(id)
-  const [isSessionPickerOpen, setIsSessionPickerOpen] = useState(false)
-  const [openSessions, setOpenSessions] = useState<WorkoutSession[]>([])
-  const [isLoadingSessions, setIsLoadingSessions] = useState(false)
-  const [sessionsLoadError, setSessionsLoadError] = useState<string | null>(null)
-  const [sessionsReloadKey, setSessionsReloadKey] = useState(0)
-  const [addingSessionId, setAddingSessionId] = useState<number | null>(null)
-  const [addToSessionError, setAddToSessionError] = useState<string | null>(null)
-  const [addToSessionNotice, setAddToSessionNotice] = useState<string | null>(null)
 
   const {
     data,
@@ -214,12 +210,6 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     }
   }
 
-  const canRetryPendingUpload = Boolean(
-    data?.canManageImages && hasPendingWorkoutImages(pendingImages),
-  )
-  const pendingDeleteLabel =
-    pendingDeleteSlot !== null ? getWorkoutImageSlotLabel(pendingDeleteSlot).toLowerCase() : ''
-
   function handleOpenSessionPicker() {
     setAddToSessionError(null)
     setAddToSessionNotice(null)
@@ -246,6 +236,12 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
     }
   }
 
+  const canRetryPendingUpload = Boolean(
+    data?.canManageImages && hasPendingWorkoutImages(pendingImages),
+  )
+  const pendingDeleteLabel =
+    pendingDeleteSlot !== null ? getWorkoutImageSlotLabel(pendingDeleteSlot).toLowerCase() : ''
+
   const header = (
     <header className="mb-6 flex items-center gap-3">
       <BackButton onClick={() => navigate(-1)} />
@@ -255,17 +251,6 @@ export function ExerciseDetail({ onLogout }: ExerciseDetailProps) {
   )
 
   const footer = data ? (
-    <Button
-      type="button"
-      onClick={() =>
-        navigate(
-          targetSessionId === undefined ? PATHS.ACTIVE_SESSION : getSessionPath(targetSessionId),
-          { state: { exerciseId } },
-        )
-      }
-    >
-      Añadir a la sesión
-    </Button>
     <div className="space-y-2">
       {addToSessionNotice && (
         <p role="status" className="text-center text-sm font-medium text-accent-light">
