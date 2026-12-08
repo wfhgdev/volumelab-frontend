@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Card } from '@/components/atoms/card/Card'
 import { LineChart, type ChartPoint } from '@/components/atoms/lineChart/LineChart'
 import { RegisterWeightButton } from '@/components/atoms/registerWeightButton/RegisterWeightButton'
+import { PillToggleGroup } from '@/components/molecules/PillToggleGroup/PillToggleGroup'
 import { SectionHeader } from '@/components/molecules/sectionHeader/SectionHeader'
 
 type WeightValue = number | string
@@ -57,7 +58,8 @@ function bucketLabel(key: string, range: Range): string {
   if (range === 'year') return key
   if (range === 'month') {
     const [year, month] = key.split('-').map(Number)
-    return monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)))
+    const label = monthFormatter.format(new Date(Date.UTC(year, month - 1, 1)))
+    return label.charAt(0).toUpperCase() + label.slice(1)
   }
   return dayFormatter.format(new Date(`${key}T00:00:00Z`))
 }
@@ -72,6 +74,12 @@ function nextBucketKey(key: string, range: Range): string {
   const date = new Date(`${key}T00:00:00Z`)
   date.setUTCDate(date.getUTCDate() + 7)
   return date.toISOString().slice(0, 10)
+}
+
+function addMonths(key: string, delta: number): string {
+  const [year, month] = key.split('-').map(Number)
+  const date = new Date(Date.UTC(year, month - 1 + delta, 1))
+  return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
 function groupWeights(
@@ -95,6 +103,41 @@ function groupWeights(
     buckets.set(key, bucket)
   }
 
+  // MONTH: show last 4 months, carry forward last known weight when no data
+  if (range === 'month') {
+    const now = new Date()
+    const currentKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`
+    const startKey = addMonths(currentKey, -3)
+    const windowKeys = [0, 1, 2, 3].map((i) => addMonths(startKey, i))
+
+    // baseline: last weight recorded before the window
+    let baseline: number | null = null
+    for (const entry of sorted) {
+      const value = toNumber(entry.weight_kg)
+      if (value === null) continue
+      const key = entry.created_at.slice(0, 7)
+      if (key < startKey) baseline = value
+    }
+
+    let carry = baseline
+    return windowKeys.map((key) => {
+      const bucket = buckets.get(key)
+      if (bucket) {
+        carry = Number((bucket.sum / bucket.count).toFixed(2))
+      }
+      // no bucket => keep carry (same weight)
+      if (carry === null) {
+        return { value: null, label: bucketLabel(key, range) }
+      }
+      return {
+        value: carry,
+        label: bucketLabel(key, range),
+        valueLabel: `${carry.toFixed(1)} kg`,
+      }
+    })
+  }
+
+  // WEEK / YEAR: keep previous behavior
   const keys = [...buckets.keys()].sort((first, second) => first.localeCompare(second))
   if (keys.length === 0) return []
 
@@ -120,12 +163,25 @@ function groupWeights(
 
 export function BodyWeightCard({ latestWeight, data, onRegister }: BodyWeightCardProps) {
   const [range, setRange] = useState<Range>('week')
-  const chartData = groupWeights(data, range)
-  const numericValues = chartData
-    .map((point) => point.value)
-    .filter((value): value is number => typeof value === 'number' && Number.isFinite(value))
-  const latest = toNumber(latestWeight) ?? numericValues[numericValues.length - 1] ?? null
-  const previous = numericValues.length > 1 ? numericValues[numericValues.length - 2] : null
+  const chartData = useMemo(() => groupWeights(data, range), [data, range])
+
+  // La tendencia se calcula con los registros reales, no con la gráfica: en
+  // modo «Mes» los meses sin datos heredan el peso anterior (carry) y
+  // comparar esos valores repetidos daría una tendencia falsa de 0.0 kg.
+  const recordedValues = useMemo(
+    () =>
+      [...data]
+        .sort(
+          (first, second) =>
+            new Date(first.created_at).getTime() - new Date(second.created_at).getTime(),
+        )
+        .map((entry) => toNumber(entry.weight_kg))
+        .filter((value): value is number => value !== null),
+    [data],
+  )
+
+  const latest = toNumber(latestWeight) ?? recordedValues[recordedValues.length - 1] ?? null
+  const previous = recordedValues.length > 1 ? recordedValues[recordedValues.length - 2] : null
   const trend = latest !== null && previous !== null ? latest - previous : null
 
   return (
@@ -155,26 +211,13 @@ export function BodyWeightCard({ latestWeight, data, onRegister }: BodyWeightCar
         <span className="mb-1 text-lg text-accent-light">kg</span>
       </div>
 
-      <div className="mt-4 flex gap-2" role="group" aria-label="Rango temporal del peso corporal">
-        {RANGES.map((option) => {
-          const active = option.id === range
-          return (
-            <button
-              key={option.id}
-              type="button"
-              onClick={() => setRange(option.id)}
-              aria-pressed={active}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light ${
-                active
-                  ? 'bg-accent text-on-accent'
-                  : 'border border-line text-muted hover:border-accent-light hover:text-accent-light'
-              }`}
-            >
-              {option.label}
-            </button>
-          )
-        })}
-      </div>
+      <PillToggleGroup<Range>
+        options={RANGES}
+        activeId={range}
+        onChange={setRange}
+        ariaLabel="Rango temporal del peso corporal"
+        className="mt-4"
+      />
 
       <div className="mt-4 h-44 w-full">
         <LineChart

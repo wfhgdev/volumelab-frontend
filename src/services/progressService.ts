@@ -1,3 +1,4 @@
+import type { MuscleGroup, MuscleWorkout } from '@/types/catalog'
 import api from './api'
 
 export type WeightHistory = {
@@ -142,9 +143,22 @@ export async function getWorkoutSets(): Promise<WorkoutSet[]> {
   return rows.map(normalizeSet)
 }
 
+export async function getWorkoutSetsBySession(sessionId: number): Promise<WorkoutSet[]> {
+  const rows = await fetchAllPages<RawWorkoutSet>('/workout-sets/', { session_id: sessionId })
+  return rows.map(normalizeSet)
+}
+
 export async function getCurrentUser(): Promise<AppUser> {
   const response = await api.get<AppUser>('/auth/me')
   return response.data
+}
+
+export async function getAllMuscleGroups(): Promise<MuscleGroup[]> {
+  return fetchAllPages<MuscleGroup>('/muscle-groups/')
+}
+
+export async function getAllMuscleWorkouts(): Promise<MuscleWorkout[]> {
+  return fetchAllPages<MuscleWorkout>('/muscle-workouts/')
 }
 
 export async function deleteUser(userId: number): Promise<void> {

@@ -43,6 +43,8 @@ export function createUnavailableSessionWorkout(exerciseId: number, sets: Readon
     allow_negative_ballast: false,
     public: false,
     state: false,
+    image_start_url: null,
+    image_end_url: null,
     created_by: null,
   }
 }

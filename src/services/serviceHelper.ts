@@ -118,10 +118,16 @@ export function createCrudService<TItem, TCreate, TUpdate, TListParams extends o
         () => api.get<TItem>(`${basePath}/${id}`, { signal: options?.signal } as AxiosRequestConfig),
         messages.get,
       ),
-    create: (payload: TCreate) =>
-      runRequest<TItem>(() => api.post<TItem>(`${basePath}/`, payload), messages.create),
-    update: (id: number, payload: TUpdate) =>
-      runRequest<TItem>(() => api.put<TItem>(`${basePath}/${id}`, payload), messages.update),
+    create: (payload: TCreate, options?: RequestOptions) =>
+      runRequest<TItem>(
+        () => api.post<TItem>(`${basePath}/`, payload, { signal: options?.signal }),
+        messages.create,
+      ),
+    update: (id: number, payload: TUpdate, options?: RequestOptions) =>
+      runRequest<TItem>(
+        () => api.put<TItem>(`${basePath}/${id}`, payload, { signal: options?.signal }),
+        messages.update,
+      ),
     remove: (id: number, options?: RequestOptions) =>
       runVoidRequest(
         () =>
