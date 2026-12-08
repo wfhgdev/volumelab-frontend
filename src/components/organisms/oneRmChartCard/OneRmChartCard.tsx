@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Card } from '@/components/atoms/card/Card'
 import { LineChart, type ChartPoint } from '@/components/atoms/lineChart/LineChart'
+import { PillToggleGroup } from '@/components/molecules/PillToggleGroup/PillToggleGroup'
 import { SectionHeader } from '@/components/molecules/sectionHeader/SectionHeader'
-import type { WeeklyOneRmPoint } from '@/utils/weeklyOneRm'
+import { normalizeSearchText } from '@/utils/catalogSearch'
+import { buildEmptyChartPoints } from '@/utils/periods'
+import type { OneRmPoint, Period } from '@/utils/weeklyOneRm'
 
 type OneRmExercise = {
   id: number
@@ -11,31 +14,33 @@ type OneRmExercise = {
 
 type OneRmChartCardProps = {
   exercises: OneRmExercise[]
-  dataByExercise: Map<number, WeeklyOneRmPoint[]>
+  weeklyDataByExercise: Map<number, OneRmPoint[]>
+  dailyDataByExercise: Map<number, OneRmPoint[]>
 }
 
-const MAX_POINTS = 10
+const MAX_POINTS = 14
 const numberFormatter = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 1 })
+
+const PERIOD_OPTIONS: ReadonlyArray<{ id: Period; label: string }> = [
+  { id: 'week', label: 'Semana' },
+  { id: 'day', label: 'Día' },
+]
 
 function formatKg(value: number): string {
   return `${numberFormatter.format(value)} kg`
 }
 
-function normalizeText(value: string): string {
-  return value.trim().toLocaleLowerCase('es')
-}
-
-export function OneRmChartCard({ exercises, dataByExercise }: OneRmChartCardProps) {
+export function OneRmChartCard({ exercises, weeklyDataByExercise, dailyDataByExercise }: OneRmChartCardProps) {
   const [query, setQuery] = useState('')
   const [selectedExerciseId, setSelectedExerciseId] = useState<number | null>(null)
   const [isOpen, setIsOpen] = useState(false)
+  const [period, setPeriod] = useState<Period>('week')
+
+  const dataByExercise = period === 'day' ? dailyDataByExercise : weeklyDataByExercise
 
   const resolvedExerciseId = useMemo(() => {
     if (exercises.length === 0) return null
-    if (
-      selectedExerciseId !== null &&
-      exercises.some((exercise) => exercise.id === selectedExerciseId)
-    ) {
+    if (selectedExerciseId !== null && exercises.some((exercise) => exercise.id === selectedExerciseId)) {
       return selectedExerciseId
     }
     return exercises[0].id
@@ -47,14 +52,14 @@ export function OneRmChartCard({ exercises, dataByExercise }: OneRmChartCardProp
   )
 
   const filteredExercises = useMemo(() => {
-    const normalizedQuery = normalizeText(query)
+    const normalizedQuery = normalizeSearchText(query)
     if (!normalizedQuery) return exercises
 
     return exercises
-      .filter((exercise) => normalizeText(exercise.name).includes(normalizedQuery))
+      .filter((exercise) => normalizeSearchText(exercise.name).includes(normalizedQuery))
       .sort((first, second) => {
-        const firstName = normalizeText(first.name)
-        const secondName = normalizeText(second.name)
+        const firstName = normalizeSearchText(first.name)
+        const secondName = normalizeSearchText(second.name)
         const firstStarts = firstName.startsWith(normalizedQuery) ? 0 : 1
         const secondStarts = secondName.startsWith(normalizedQuery) ? 0 : 1
         if (firstStarts !== secondStarts) return firstStarts - secondStarts
@@ -64,30 +69,35 @@ export function OneRmChartCard({ exercises, dataByExercise }: OneRmChartCardProp
 
   const entries = selectedExercise ? (dataByExercise.get(selectedExercise.id) ?? []) : []
   const visibleEntries = entries.slice(-MAX_POINTS)
-  const lastValue = visibleEntries[visibleEntries.length - 1]?.value ?? null
+  const lastValue = [...visibleEntries].reverse().find((entry) => entry.value !== null)?.value ?? null
+  const hasWindowData = visibleEntries.some((entry) => entry.value !== null)
 
-  const chartData: ChartPoint[] =
-    visibleEntries.length > 0
-      ? visibleEntries.map((entry, index) => ({
-          value: entry.value,
-          label: `Semana ${index + 1}`,
-          valueLabel: formatKg(entry.value),
-        }))
-      : Array.from({ length: 4 }, (_, index) => ({
-          value: 0,
-          label: `Semana ${index + 1}`,
-          valueLabel: formatKg(0),
-        }))
+  const chartData: ChartPoint[] = hasWindowData
+    ? visibleEntries.map((entry) => ({
+        value: entry.value,
+        label: entry.label,
+        valueLabel: entry.value === null ? 'Sin datos' : formatKg(entry.value),
+      }))
+    : buildEmptyChartPoints(period, formatKg(0))
 
   function handleQueryChange(value: string) {
     setQuery(value)
     setIsOpen(true)
 
-    const normalizedQuery = normalizeText(value)
+    const normalizedQuery = normalizeSearchText(value)
     const exactMatch = exercises.find(
-      (exercise) => normalizeText(exercise.name) === normalizedQuery,
+      (exercise) => normalizeSearchText(exercise.name) === normalizedQuery,
     )
     if (exactMatch) setSelectedExerciseId(exactMatch.id)
+  }
+
+  function handleFocus() {
+    // Al reabrir con el nombre del ejercicio ya seleccionado, limpiamos el
+    // texto para que el desplegable vuelva a mostrar todos los ejercicios.
+    if (selectedExercise && normalizeSearchText(query) === normalizeSearchText(selectedExercise.name)) {
+      setQuery('')
+    }
+    setIsOpen(true)
   }
 
   function handleSelectExercise(exercise: OneRmExercise) {
@@ -101,21 +111,29 @@ export function OneRmChartCard({ exercises, dataByExercise }: OneRmChartCardProp
       <SectionHeader
         eyebrow="Evolución"
         title="1RM estimado"
-        description="Promedio semanal por ejercicio."
+        description={period === 'day' ? 'Promedio diario por ejercicio.' : 'Promedio semanal por ejercicio.'}
         wrap
         gap="lg"
       />
 
       <div className="relative mt-4">
-        <label htmlFor="one-rm-exercise" className="mb-2 block text-xs font-medium text-muted">
-          Ejercicio
-        </label>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <label htmlFor="one-rm-exercise" className="block text-xs font-medium text-muted">
+            Ejercicio
+          </label>
+          <PillToggleGroup<Period>
+            options={PERIOD_OPTIONS}
+            activeId={period}
+            onChange={setPeriod}
+            ariaLabel="Filtrar 1RM por día o semana"
+          />
+        </div>
         <input
           id="one-rm-exercise"
           type="text"
           value={query}
           onChange={(event) => handleQueryChange(event.target.value)}
-          onFocus={() => setIsOpen(true)}
+          onFocus={handleFocus}
           onBlur={() => setIsOpen(false)}
           onKeyDown={(event) => {
             if (event.key === 'Escape') setIsOpen(false)
@@ -138,9 +156,7 @@ export function OneRmChartCard({ exercises, dataByExercise }: OneRmChartCardProp
                       handleSelectExercise(exercise)
                     }}
                     className={`w-full px-3 py-2 text-left text-sm transition-colors ${
-                      isSelected
-                        ? 'bg-accent-soft text-accent-light'
-                        : 'text-white hover:bg-surface-2'
+                      isSelected ? 'bg-accent-soft text-accent-light' : 'text-white hover:bg-surface-2'
                     }`}
                   >
                     {exercise.name}
@@ -169,7 +185,7 @@ export function OneRmChartCard({ exercises, dataByExercise }: OneRmChartCardProp
           data={chartData}
           height={220}
           yAxisTitle="kg"
-          ariaLabel={`1RM estimado semanal de ${selectedExercise?.name ?? 'ejercicio'}`}
+          ariaLabel={`1RM estimado ${period === 'day' ? 'diario' : 'semanal'} de ${selectedExercise?.name ?? 'ejercicio'}`}
           startAtZero
         />
       </div>
@@ -177,13 +193,13 @@ export function OneRmChartCard({ exercises, dataByExercise }: OneRmChartCardProp
       <p className="mt-3 text-xs text-muted">
         {lastValue !== null ? (
           <>
-            Última semana:{' '}
+            {period === 'day' ? 'Último día:' : 'Última semana:'}{' '}
             <span className="font-semibold text-accent-light">{formatKg(lastValue)}</span>
           </>
         ) : exercises.length === 0 ? (
           'Aún no hay datos de 1RM. Registra series dinámicas con peso y repeticiones.'
         ) : (
-          'Sin datos de 1RM para este ejercicio todavía. Se muestra una gráfica base.'
+          `Sin datos de 1RM para este ejercicio todavía. Se muestra una gráfica base.`
         )}
       </p>
     </Card>
