@@ -17,7 +17,11 @@ function CreateMesocycleForm({ isSaving, onClose, onCreate, titleId }: Omit<Crea
   const [submitError, setSubmitError] = useState<string | null>(null)
   function change(field: keyof MesocycleDraft, value: string) {
     setDraft((current) => ({ ...current, [field]: value }))
-    setErrors({})
+    setErrors((current) => ({
+      ...current,
+      [field]: undefined,
+      ...(field === 'startDate' ? { endDate: undefined } : {}),
+    }))
     setSubmitError(null)
   }
   async function submit(event: FormEvent<HTMLFormElement>) {

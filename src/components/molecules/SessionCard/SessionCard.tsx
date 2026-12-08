@@ -5,7 +5,7 @@ import './SessionCard.css'
 
 export function SessionCard({ session, to, variant = 'carousel', exerciseCount }: { session: WorkoutSession; to?: string; variant?: 'carousel' | 'list'; exerciseCount?: number }) {
   const content = <>
-    {variant === 'list' && <span className="session-card__date-tile" aria-hidden="true">{session.session_date.slice(8)}</span>}
+    {variant === 'list' && <span className="session-card__date-tile" aria-hidden="true">{session.session_date.slice(8, 10)}</span>}
     <span className="session-card__visibility">{session.public ? 'Pública' : 'Privada'}</span>
     <div className="session-card__heading"><h3>{session.title || 'Sesión de entrenamiento'}</h3><time dateTime={session.session_date}>{formatSessionDate(session.session_date)}</time>{exerciseCount !== undefined && <span className="session-card__exercise-count"> · {exerciseCount} {exerciseCount === 1 ? 'ejercicio' : 'ejercicios'}</span>}</div>
     <p>{session.status === 'ABIERTO' ? 'En curso' : 'Finalizada'}</p>
