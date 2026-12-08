@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes } from 'react'
 
-export type ButtonVariant = 'primary' | 'outline'
+export type ButtonVariant = 'primary' | 'outline' | 'danger'
 export type ButtonSize = 'md' | 'sm' | 'compact' | 'cta'
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
@@ -10,6 +10,7 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
+  danger: 'bg-danger text-on-accent hover:opacity-90 focus-visible:outline-danger',
   primary: 'bg-accent text-on-accent hover:bg-accent-light',
   outline: 'border border-accent bg-transparent text-accent hover:bg-accent-soft',
 }
