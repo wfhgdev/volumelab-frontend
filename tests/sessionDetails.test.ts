@@ -63,11 +63,28 @@ async function openSession({ owner = 7, isPublic = false, closed = false, missin
     useMemo: (callback: () => unknown) => callback(),
     useEffect: (callback: () => void) => effects.push(callback),
   }
+  const activeSessionUtils = loadSource('utils/activeSession.ts')
+  const activeSessionStorage = loadSource('utils/activeSessionStorage.ts')
+  const setPersistence = loadSource('utils/setPersistence.ts', {
+    ...serviceModules,
+    '@/utils/activeSession': activeSessionUtils,
+    '@/utils/activeSessionStorage': activeSessionStorage,
+  })
+  const saveSessionSetsUtils = loadSource('utils/saveSessionSets.ts')
+  const saveSessionSetsHook = loadSource('hooks/useSaveSessionSets.ts', {
+    react: hooks,
+    ...serviceModules,
+    '@/utils/activeSession': activeSessionUtils,
+    '@/utils/saveSessionSets': saveSessionSetsUtils,
+    '@/utils/setPersistence': setPersistence,
+  })
   const { useActiveSession: runHook } = loadSource('hooks/useActiveSession.ts', {
     react: hooks,
     ...serviceModules,
-    '@/utils/activeSession': loadSource('utils/activeSession.ts'),
-    '@/utils/activeSessionStorage': loadSource('utils/activeSessionStorage.ts'),
+    '@/hooks/useSaveSessionSets': saveSessionSetsHook,
+    '@/utils/activeSession': activeSessionUtils,
+    '@/utils/activeSessionStorage': activeSessionStorage,
+    '@/utils/setPersistence': setPersistence,
     '@/utils/sessionNavigation': { canEditSession, canViewSession, createUnavailableSessionWorkout },
   })
   const render = () => { cursor = 0; return runHook({ initialSessionId: id, onConsumeLocationState() {} }) }

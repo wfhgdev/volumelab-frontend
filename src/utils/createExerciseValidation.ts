@@ -5,6 +5,7 @@ import type {
   CreateExerciseFormValues,
   CreateExerciseSubmission,
   MuscleAssignmentInput,
+  WorkoutImageSelection,
 } from '@/types/createExercise'
 
 const MAX_NAME_LENGTH = 150
@@ -99,10 +100,10 @@ export function validateCreateExerciseForm(
 export function toCreateExerciseSubmission(
   values: CreateExerciseFormValues,
   isPublicLimitReached: boolean,
+  images?: WorkoutImageSelection,
 ): CreateExerciseSubmission {
   const trimmedDescription = values.description.trim()
-
-  return {
+  const baseSubmission: CreateExerciseSubmission = {
     workout: {
       name: values.name.trim(),
       description: trimmedDescription.length > 0 ? trimmedDescription : null,
@@ -118,4 +119,13 @@ export function toCreateExerciseSubmission(
       muscle_role,
     })),
   }
+
+  if (images && (images.imageStart || images.imageEnd)) {
+    return {
+      ...baseSubmission,
+      images,
+    }
+  }
+
+  return baseSubmission
 }

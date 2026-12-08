@@ -8,11 +8,22 @@ import {
   getWorkoutScore,
   upsertWorkoutRate,
 } from '@/services/workoutRateService'
-import { getWorkout } from '@/services/workoutService'
+import {
+  deleteWorkoutImage,
+  getWorkout,
+  uploadWorkoutImages,
+} from '@/services/workoutService'
 import { listOwnSessionIds } from '@/services/workoutSessionService'
 import { listWorkoutSets } from '@/services/workoutSetService'
+import type { WorkoutImageSlot } from '@/types/catalog'
+import type { WorkoutImageSelection } from '@/types/createExercise'
 import type { ExerciseDetailData } from '@/types/exerciseDetail'
 import { calculatePersonalBest, mapMuscleBreakdown } from '@/utils/exerciseDetail'
+import {
+  canManageWorkoutImages,
+  hasPendingWorkoutImages,
+  validateWorkoutImageFile,
+} from '@/utils/workoutImages'
 
 const LIST_LIMIT = 500
 
@@ -28,11 +39,20 @@ export function useExerciseDetail(exerciseId: number | null) {
   const [resolved, setResolved] = useState<ResolvedDetailState | null>(null)
   const [isRatingSubmitting, setIsRatingSubmitting] = useState(false)
   const [ratingError, setRatingError] = useState<string | null>(null)
+  const [uploadingSlot, setUploadingSlot] = useState<WorkoutImageSlot | null>(null)
+  const [deletingSlot, setDeletingSlot] = useState<WorkoutImageSlot | null>(null)
+  const [isRetryingImages, setIsRetryingImages] = useState(false)
+  const [imageError, setImageError] = useState<string | null>(null)
 
   const requestKey = exerciseId === null ? null : `${exerciseId}:${reloadToken}`
 
+  const clearImageError = useCallback(() => {
+    setImageError(null)
+  }, [])
+
   const reload = useCallback(() => {
     setRatingError(null)
+    setImageError(null)
     setReloadToken((prev) => prev + 1)
   }, [])
 
@@ -54,6 +74,7 @@ export function useExerciseDetail(exerciseId: number | null) {
             listOwnSessionIds(user.id, { signal }),
           ])
           return {
+            user,
             userRate: userRateRecord?.rate ?? 0,
             ownSessionIds,
           }
@@ -90,6 +111,7 @@ export function useExerciseDetail(exerciseId: number | null) {
             userRate: userContext.userRate,
             personalBest,
             canRate: workout.public && workout.state,
+            canManageImages: canManageWorkoutImages(workout, userContext.user),
             exerciseType: workout.type,
           },
           error: null,
@@ -182,6 +204,159 @@ export function useExerciseDetail(exerciseId: number | null) {
     [data, isRatingSubmitting, requestKey],
   )
 
+  const uploadImage = useCallback(
+    async (slot: WorkoutImageSlot, file: File): Promise<boolean> => {
+      if (
+        !data ||
+        !data.canManageImages ||
+        uploadingSlot !== null ||
+        deletingSlot !== null ||
+        isRetryingImages ||
+        requestKey === null
+      ) {
+        return false
+      }
+
+      const validationError = validateWorkoutImageFile(file)
+      if (validationError) {
+        setImageError(validationError)
+        return false
+      }
+
+      setImageError(null)
+      setUploadingSlot(slot)
+
+      try {
+        const updatedWorkout = await uploadWorkoutImages(
+          data.workout.id,
+          slot === 'start' ? { imageStart: file } : { imageEnd: file },
+        )
+        setResolved((current) =>
+          current && current.key === requestKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  workout: updatedWorkout,
+                },
+              }
+            : current,
+        )
+        return true
+      } catch (err) {
+        setImageError(
+          err instanceof Error
+            ? err.message
+            : 'No se pudo subir la imagen del ejercicio.',
+        )
+        return false
+      } finally {
+        setUploadingSlot(null)
+      }
+    },
+    [data, deletingSlot, isRetryingImages, requestKey, uploadingSlot],
+  )
+
+  const retryPendingImages = useCallback(
+    async (images: WorkoutImageSelection): Promise<boolean> => {
+      if (
+        !data ||
+        !data.canManageImages ||
+        !hasPendingWorkoutImages(images) ||
+        uploadingSlot !== null ||
+        deletingSlot !== null ||
+        isRetryingImages ||
+        requestKey === null
+      ) {
+        return false
+      }
+
+      const filesToValidate = [images.imageStart, images.imageEnd].filter(
+        (file): file is File => file !== null,
+      )
+      for (const file of filesToValidate) {
+        const validationError = validateWorkoutImageFile(file)
+        if (validationError) {
+          setImageError(validationError)
+          return false
+        }
+      }
+
+      setImageError(null)
+      setIsRetryingImages(true)
+
+      try {
+        const updatedWorkout = await uploadWorkoutImages(data.workout.id, images)
+        setResolved((current) =>
+          current && current.key === requestKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  workout: updatedWorkout,
+                },
+              }
+            : current,
+        )
+        return true
+      } catch (err) {
+        setImageError(
+          err instanceof Error
+            ? err.message
+            : 'No se pudieron subir las imágenes del ejercicio.',
+        )
+        return false
+      } finally {
+        setIsRetryingImages(false)
+      }
+    },
+    [data, deletingSlot, isRetryingImages, requestKey, uploadingSlot],
+  )
+
+  const removeImage = useCallback(
+    async (slot: WorkoutImageSlot): Promise<boolean> => {
+      if (
+        !data ||
+        !data.canManageImages ||
+        uploadingSlot !== null ||
+        deletingSlot !== null ||
+        isRetryingImages ||
+        requestKey === null
+      ) {
+        return false
+      }
+
+      setImageError(null)
+      setDeletingSlot(slot)
+
+      try {
+        const updatedWorkout = await deleteWorkoutImage(data.workout.id, slot)
+        setResolved((current) =>
+          current && current.key === requestKey && current.data
+            ? {
+                ...current,
+                data: {
+                  ...current.data,
+                  workout: updatedWorkout,
+                },
+              }
+            : current,
+        )
+        return true
+      } catch (err) {
+        setImageError(
+          err instanceof Error
+            ? err.message
+            : 'No se pudo eliminar la imagen del ejercicio.',
+        )
+        return false
+      } finally {
+        setDeletingSlot(null)
+      }
+    },
+    [data, deletingSlot, isRetryingImages, requestKey, uploadingSlot],
+  )
+
   return {
     data,
     isLoading,
@@ -189,7 +364,15 @@ export function useExerciseDetail(exerciseId: number | null) {
     isNotFound,
     isRatingSubmitting,
     ratingError,
+    uploadingSlot,
+    deletingSlot,
+    isRetryingImages,
+    imageError,
+    clearImageError,
     reload,
     rateExercise,
+    uploadImage,
+    retryPendingImages,
+    removeImage,
   }
 }

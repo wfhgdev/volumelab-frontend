@@ -12,11 +12,11 @@ import {
   updateWorkoutSession,
 } from '@/services/workoutSessionService'
 import {
-  createWorkoutSet,
   deleteWorkoutSet,
   listWorkoutSets,
   updateWorkoutSet,
 } from '@/services/workoutSetService'
+import { useSaveSessionSets } from '@/hooks/useSaveSessionSets'
 import type {
   ActiveSessionViewData,
   EditableSetRow,
@@ -42,6 +42,7 @@ import {
   removePendingExerciseId,
   writePendingExerciseIds,
 } from '@/utils/activeSessionStorage'
+import { persistWorkoutSet } from '@/utils/setPersistence'
 
 const SETS_LIMIT = 500
 const WEIGHT_HISTORY_LIMIT = 100
@@ -488,6 +489,7 @@ export function useActiveSession({
             groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
               ...row,
               [field]: value,
+              isDirty: true,
               error: null,
             })),
           },
@@ -605,62 +607,15 @@ export function useActiveSession({
       )
 
       try {
-        let currentSession = session
-        if (targetGroup.workout.is_bodyweight && currentSession.current_bodyweight_kg === null) {
-          const userId = currentUserIdRef.current ?? currentSession.user_id
-          const weights = await listWeightHistory({
-            user_id: userId,
-            limit: WEIGHT_HISTORY_LIMIT,
-          })
-          const latestWeight = getLatestBodyweightKg(weights)
-          if (latestWeight === null) {
-            setResolved((current) =>
-              current && current.key === loadKey && current.data
-                ? {
-                  ...current,
-                  data: {
-                    ...current.data,
-                    groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
-                      ...row,
-                      isSaving: false,
-                      error:
-                        'Registra tu peso corporal antes de guardar series de ejercicios con peso corporal.',
-                    })),
-                  },
-                }
-                : current,
-            )
-            return
-          }
-          currentSession = await updateWorkoutSession(currentSession.id, {
-            current_bodyweight_kg: latestWeight,
-          })
-        }
-
-        const savedSet =
-          targetRow.id === null
-            ? await createWorkoutSet({
-              session_id: currentSession.id,
-              exercise_id: exerciseId,
-              exercise_order: targetRow.exerciseOrder,
-              set_number: targetRow.setNumber,
-              added_weight_kg: validation.payload.added_weight_kg,
-              reps: validation.payload.reps,
-              duration_second: validation.payload.duration_second,
-              rir: validation.payload.rir,
-              completed: true,
-            })
-            : await updateWorkoutSet(targetRow.id, {
-              added_weight_kg: validation.payload.added_weight_kg,
-              reps: validation.payload.reps,
-              duration_second: validation.payload.duration_second,
-              rir: validation.payload.rir,
-              completed: true,
-            })
-
-        if (targetRow.id === null) {
-          removePendingExerciseId(currentSession.id, exerciseId)
-        }
+        const userId = currentUserIdRef.current ?? session.user_id
+        const result = await persistWorkoutSet({
+          session,
+          workout: targetGroup.workout,
+          row: targetRow,
+          payload: validation.payload,
+          completed: true,
+          userId,
+        })
 
         setResolved((current) =>
           current && current.key === loadKey && current.data
@@ -668,13 +623,14 @@ export function useActiveSession({
               ...current,
               data: {
                 ...current.data,
-                session: currentSession,
+                session: result.session,
                 groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
                   ...row,
-                  id: savedSet.id,
-                  savedRir: savedSet.rir,
-                  completed: savedSet.completed,
+                  id: result.savedSet.id,
+                  savedRir: result.savedSet.rir,
+                  completed: result.savedSet.completed,
                   isSaving: false,
+                  isDirty: false,
                   error: null,
                 })),
               },
@@ -904,6 +860,52 @@ export function useActiveSession({
     [loadKey],
   )
 
+  const handleSessionUpdated = useCallback(
+    (updatedSession: WorkoutSession) => {
+      setResolved((current) =>
+        current && current.key === loadKey && current.data
+          ? {
+            ...current,
+            data: {
+              ...current.data,
+              session: updatedSession,
+            },
+          }
+          : current,
+      )
+    },
+    [loadKey],
+  )
+
+  const handleUpdateRow = useCallback(
+    (exerciseId: number, localKey: string, patch: Partial<EditableSetRow>) => {
+      setResolved((current) =>
+        current && current.key === loadKey && current.data
+          ? {
+            ...current,
+            data: {
+              ...current.data,
+              groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
+                ...row,
+                ...patch,
+              })),
+            },
+          }
+          : current,
+      )
+    },
+    [loadKey],
+  )
+
+  const { saveAllSets, isSavingAll, saveAllError, savableRowCount } = useSaveSessionSets({
+    session,
+    groups,
+    canEdit: Boolean(session && !isReadOnly),
+    viewerIdRef: currentUserIdRef,
+    onSessionUpdated: handleSessionUpdated,
+    onUpdateRow: handleUpdateRow,
+  })
+
   return {
     session,
     isReadOnly,
@@ -920,6 +922,9 @@ export function useActiveSession({
     isUpdatingVisibility,
     isClosingSession,
     closeSessionError,
+    isSavingAll,
+    saveAllError,
+    savableRowCount,
     reload,
     startSession,
     toggleVisibility,
@@ -927,6 +932,7 @@ export function useActiveSession({
     applySessionMetadata,
     updateSetField,
     toggleSetComplete,
+    saveAllSets,
     addDraftSet,
     deleteLastSet,
     closeSession,

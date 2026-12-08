@@ -81,6 +81,9 @@ export function ActiveSession() {
     isUpdatingVisibility,
     isClosingSession,
     closeSessionError,
+    isSavingAll,
+    saveAllError,
+    savableRowCount,
     reload,
     startSession,
     toggleVisibility,
@@ -88,6 +91,7 @@ export function ActiveSession() {
     applySessionMetadata,
     updateSetField,
     toggleSetComplete,
+    saveAllSets,
     addDraftSet,
     deleteLastSet,
     closeSession,
@@ -154,6 +158,13 @@ export function ActiveSession() {
     }
   }
 
+  async function handleSaveAllSets() {
+    const notice = await saveAllSets()
+    if (notice) {
+      showStatusNotice(notice)
+    }
+  }
+
   const isClosed = session?.status === 'CERRADO'
   const subtitle = session
     ? subtitleInfo
@@ -196,13 +207,29 @@ export function ActiveSession() {
 
   const showFooter = !isLoading && !isNotFound && !error && Boolean(session) && !isReadOnly
   const footer = showFooter ? (
-    <Button
-      type="button"
-      size="cta"
-      onClick={() => setIsAddExerciseOpen(true)}
-    >
-      + Añadir ejercicio
-    </Button>
+    <div className="flex items-center gap-3">
+      <Button
+        type="button"
+        size="cta"
+        fullWidth={false}
+        className="min-w-0 flex-1"
+        onClick={() => setIsAddExerciseOpen(true)}
+      >
+        + Añadir ejercicio
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="cta"
+        fullWidth={false}
+        disabled={savableRowCount === 0 || isSavingAll}
+        aria-busy={isSavingAll}
+        className="shrink-0 px-6"
+        onClick={() => void handleSaveAllSets()}
+      >
+        {isSavingAll ? 'Guardando…' : 'Guardar'}
+      </Button>
+    </div>
   ) : undefined
 
   return (
@@ -284,6 +311,12 @@ export function ActiveSession() {
           {closeSessionError && (
             <p role="alert" className="text-xs text-danger">
               {closeSessionError}
+            </p>
+          )}
+
+          {saveAllError && (
+            <p role="alert" className="text-xs text-danger">
+              {saveAllError}
             </p>
           )}
 

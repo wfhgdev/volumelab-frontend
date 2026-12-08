@@ -1,58 +1,91 @@
 import type { WorkoutSession, WorkoutSet } from '@/services/progressService'
+import {
+  formatDayLabel,
+  getDayKey,
+  getPeriodWindowKeys,
+  MAX_DAY_POINTS,
+  MAX_WEEK_POINTS,
+  startOfWeekKey,
+  type Period,
+} from './periods.ts'
 
-export type WeeklyOneRmPoint = {
-  weekStart: string
-  value: number
+export type { Period }
+
+export type OneRmPoint = {
+  key: string
+  label: string
+  value: number | null
 }
 
-function startOfWeek(dateString: string): string {
-  const [year, month, day] = dateString.slice(0, 10).split('-').map(Number)
-  const date = new Date(Date.UTC(year, month - 1, day))
-  const weekday = date.getUTCDay()
-  const mondayOffset = weekday === 0 ? -6 : 1 - weekday
-  date.setUTCDate(date.getUTCDate() + mondayOffset)
-  return date.toISOString().slice(0, 10)
-}
+// Backward-compatible alias
+export type WeeklyOneRmPoint = OneRmPoint & { weekStart: string }
 
-export function buildWeeklyOneRmByExercise(
+function buildMap(
   sessions: WorkoutSession[],
   sets: WorkoutSet[],
   userId: number,
-): Map<number, WeeklyOneRmPoint[]> {
+  period: Period,
+): Map<number, OneRmPoint[]> {
   const ownSessions = sessions.filter((session) => session.user_id === userId)
   const sessionById = new Map(ownSessions.map((session) => [session.id, session]))
   const buckets = new Map<number, Map<string, { sum: number; count: number }>>()
+  const getKey = period === 'day' ? getDayKey : startOfWeekKey
 
   for (const set of sets) {
+    if (!set.completed) continue
     const session = sessionById.get(set.session_id)
     if (!session) continue
 
     const value = set.one_rm_kg
     if (value === null || !Number.isFinite(value) || value <= 0) continue
 
-    const weekStart = startOfWeek(session.session_date)
+    const key = getKey(session.session_date)
     let exerciseBuckets = buckets.get(set.exercise_id)
     if (!exerciseBuckets) {
       exerciseBuckets = new Map<string, { sum: number; count: number }>()
       buckets.set(set.exercise_id, exerciseBuckets)
     }
 
-    const bucket = exerciseBuckets.get(weekStart) ?? { sum: 0, count: 0 }
+    const bucket = exerciseBuckets.get(key) ?? { sum: 0, count: 0 }
     bucket.sum += value
     bucket.count += 1
-    exerciseBuckets.set(weekStart, bucket)
+    exerciseBuckets.set(key, bucket)
   }
 
-  const result = new Map<number, WeeklyOneRmPoint[]>()
+  const result = new Map<number, OneRmPoint[]>()
   for (const [exerciseId, exerciseBuckets] of buckets) {
-    const points = [...exerciseBuckets.entries()]
-      .sort(([first], [second]) => first.localeCompare(second))
-      .map(([weekStart, bucket]) => ({
-        weekStart,
-        value: Number((bucket.sum / bucket.count).toFixed(2)),
-      }))
+    const sortedKeys = [...exerciseBuckets.keys()].sort((a, b) => a.localeCompare(b))
+    if (sortedKeys.length === 0) continue
+    const maxPoints = period === 'day' ? MAX_DAY_POINTS : MAX_WEEK_POINTS
+    const windowKeys = getPeriodWindowKeys(period, maxPoints)
+
+    const points = windowKeys.map((key) => {
+      const bucket = exerciseBuckets.get(key)
+      return {
+        key,
+        weekStart: key,
+        label: formatDayLabel(key),
+        value: bucket ? Number((bucket.sum / bucket.count).toFixed(2)) : null,
+      }
+    })
     result.set(exerciseId, points)
   }
 
   return result
+}
+
+export function buildWeeklyOneRmByExercise(
+  sessions: WorkoutSession[],
+  sets: WorkoutSet[],
+  userId: number,
+): Map<number, OneRmPoint[]> {
+  return buildMap(sessions, sets, userId, 'week')
+}
+
+export function buildDailyOneRmByExercise(
+  sessions: WorkoutSession[],
+  sets: WorkoutSet[],
+  userId: number,
+): Map<number, OneRmPoint[]> {
+  return buildMap(sessions, sets, userId, 'day')
 }
