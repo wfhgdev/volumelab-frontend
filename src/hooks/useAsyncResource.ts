@@ -6,6 +6,12 @@ export function useAsyncResource<T>(key: string | null, load: (signal: AbortSign
   const [resolved, setResolved] = useState<{ key: string; data: T | null; error: string | null } | null>(null)
   const requestKey = key === null ? null : `${key}:${revision}`
   const reload = useCallback(() => setRevision((value) => value + 1), [])
+  const updateData = useCallback((updater: (data: T) => T) => {
+    setResolved((current) => {
+      if (!current || current.key !== requestKey || current.data === null) return current
+      return { ...current, data: updater(current.data) }
+    })
+  }, [requestKey])
 
   useEffect(() => {
     if (requestKey === null) return
@@ -25,5 +31,5 @@ export function useAsyncResource<T>(key: string | null, load: (signal: AbortSign
   }, [load, requestKey])
 
   const active = requestKey !== null && resolved?.key === requestKey ? resolved : null
-  return { data: active?.data ?? null, error: active?.error ?? null, isLoading: requestKey !== null && active === null, reload }
+  return { data: active?.data ?? null, error: active?.error ?? null, isLoading: requestKey !== null && active === null, reload, updateData }
 }

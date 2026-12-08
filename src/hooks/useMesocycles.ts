@@ -2,11 +2,12 @@ import { useCallback, useRef, useState } from 'react'
 import { createMesocycle, deleteMesocycle } from '@/services/mesocycleService'
 import { loadMesocycleDashboard } from '@/services/mesocycleDashboardService'
 import type { MesocycleCreate } from '@/types/training'
+import { sortMesocyclesForPicker } from '@/utils/sessionMetadata'
 import { useAsyncResource } from './useAsyncResource'
 
 export function useMesocycles() {
   const resource = useAsyncResource('mesocycles', loadMesocycleDashboard)
-  const { data, reload } = resource
+  const { data, updateData } = resource
   const [isSaving, setIsSaving] = useState(false)
   const mutationInFlight = useRef(false)
 
@@ -16,13 +17,19 @@ export function useMesocycles() {
     setIsSaving(true)
     try {
       const created = await createMesocycle({ ...payload, user_id: data.userId })
-      reload()
+      updateData((current) => ({
+        ...current,
+        mesocycles: sortMesocyclesForPicker([
+          ...current.mesocycles.filter((mesocycle) => mesocycle.id !== created.id),
+          created,
+        ]),
+      }))
       return created
     } finally {
       mutationInFlight.current = false
       setIsSaving(false)
     }
-  }, [data, reload])
+  }, [data, updateData])
 
   const remove = useCallback(async (id: number) => {
     if (!data?.mesocycles.some((mesocycle) => mesocycle.id === id)) throw new Error('No puedes eliminar este mesociclo.')
@@ -31,12 +38,15 @@ export function useMesocycles() {
     setIsSaving(true)
     try {
       await deleteMesocycle(id)
-      reload()
+      updateData((current) => ({
+        ...current,
+        mesocycles: current.mesocycles.filter((mesocycle) => mesocycle.id !== id),
+      }))
     } finally {
       mutationInFlight.current = false
       setIsSaving(false)
     }
-  }, [data, reload])
+  }, [data, updateData])
 
   return { ...resource, isSaving, create, remove }
 }
