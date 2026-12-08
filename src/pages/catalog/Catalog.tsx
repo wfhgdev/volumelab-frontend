@@ -15,8 +15,11 @@ import { ExerciseList } from '@/components/organisms/ExerciseList/ExerciseList'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useCatalog } from '@/hooks/useCatalog'
 import { PATHS } from '@/routes/paths'
-import { getSessionContext, withSessionContext } from '@/utils/sessionNavigation'
-import { addExerciseToActiveSession } from '@/services/workoutSessionService'
+import { getCurrentUser } from '@/services/authService'
+import { listWeightHistory } from '@/services/weightHistoryService'
+import { addExerciseToActiveSession, createWorkoutSession } from '@/services/workoutSessionService'
+import { getLatestBodyweightKg, getLocalTodayIsoDate } from '@/utils/activeSession'
+import { getSessionContext, getSessionPath, withSessionContext } from '@/utils/sessionNavigation'
 import type {
   CatalogTab,
   ExerciseCatalogItem,
@@ -25,6 +28,7 @@ import type {
 
 const STATUS_NOTICE_DURATION_MS = 3500
 const SESSION_SKELETON_ITEMS = [0, 1, 2, 3, 4]
+const DEFAULT_SESSION_TITLE = 'Sesión de entrenamiento'
 
 const CATALOG_TABS: ReadonlyArray<TabBarOption<CatalogTab>> = [
   { id: 'exercises', label: 'Ejercicios', controlsId: 'catalog-panel-exercises' },
@@ -196,9 +200,11 @@ export function Catalog({ onLogout }: CatalogProps) {
 
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [statusNotice, setStatusNotice] = useState<StatusNotice | null>(null)
+  const [isCreatingSession, setIsCreatingSession] = useState(false)
   const noticeTimerRef = useRef<number | null>(null)
   const searchTriggerRef = useRef<HTMLButtonElement>(null)
   const isAddingExerciseRef = useRef(false)
+  const isCreatingSessionRef = useRef(false)
 
   useEffect(() => {
     return () => {
@@ -260,12 +266,39 @@ export function Catalog({ onLogout }: CatalogProps) {
     }
   }
 
-  function handleCreateClick() {
+  async function handleCreateClick() {
     if (activeTab === 'exercises') {
       navigate(withSessionContext(PATHS.CREATE_EXERCISE, targetSessionId))
       return
     }
-    navigate(PATHS.ACTIVE_SESSION)
+
+    if (isCreatingSessionRef.current) {
+      return
+    }
+    isCreatingSessionRef.current = true
+    setIsCreatingSession(true)
+
+    try {
+      const user = await getCurrentUser()
+      const weights = await listWeightHistory({ user_id: user.id, limit: 100 })
+      const created = await createWorkoutSession({
+        title: DEFAULT_SESSION_TITLE,
+        session_date: getLocalTodayIsoDate(),
+        public: false,
+        status: 'ABIERTO',
+        week_id: null,
+        current_bodyweight_kg: getLatestBodyweightKg(weights),
+      })
+      navigate(getSessionPath(created.id))
+    } catch (error) {
+      showStatusNotice(
+        error instanceof Error ? error.message : 'No se pudo crear la sesión.',
+        true,
+      )
+    } finally {
+      isCreatingSessionRef.current = false
+      setIsCreatingSession(false)
+    }
   }
 
   function handleToggleSearch() {
@@ -332,12 +365,14 @@ export function Catalog({ onLogout }: CatalogProps) {
 
   const footerContent = (
     <CatalogFooter
-      onCreateClick={handleCreateClick}
-      createLabel={isExercisesTab ? '+ Crear ejercicio' : '+ Crear sesión'}
+      onCreateClick={() => void handleCreateClick()}
+      createLabel={
+        isExercisesTab ? '+ Crear ejercicio' : isCreatingSession ? 'Creando sesión…' : '+ Crear sesión'
+      }
       quotaLabel={isExercisesTab ? 'públicos' : 'públicas'}
       publicCount={activePublicCount}
       publicLimit={activePublicLimit}
-      isLimitReached={false}
+      isLimitReached={isCreatingSession}
     />
   )
 
