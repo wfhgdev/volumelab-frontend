@@ -8,7 +8,7 @@ import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 
 const developmentTeam = [
   { name: 'Jesús González Gómez', profile: 'https://github.com/El-Jesule' },
-  { name: 'Bea', profile: 'https://github.com/Beatriz484' },
+  { name: 'Beatriz Iñiguez', profile: 'https://github.com/Beatriz484' },
   { name: 'Moisés García Sanz', profile: 'https://github.com/moigarcia00' },
   { name: 'William Hernandez', profile: 'https://github.com/wfhgdev' },
   { name: 'Óscar Mauricio Mejía', profile: 'https://github.com/oscarmmejia' },
@@ -30,7 +30,7 @@ export function About({ onLogout }: { onLogout: () => void }) {
         </div>
         <p className="text-sm leading-relaxed text-muted">
           Planifica tus entrenamientos de fuerza e hipertrofia por mesociclos y semanas,
-          registra tus sesiones y series y consulta tu progreso.
+          registra tus sesiones, series y consulta tu progreso.
         </p>
         <p className="text-sm leading-relaxed text-muted">
           Deloitte propuso el desarrollo de esta aplicación web como proyecto educativo en colaboración con Factoría F5.
