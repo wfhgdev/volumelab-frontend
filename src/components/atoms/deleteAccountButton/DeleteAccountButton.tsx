@@ -1,15 +1,20 @@
+import { TrashIcon } from '@/components/atoms/TrashIcon/TrashIcon'
+
 type DeleteAccountButtonProps = {
   onClick: () => void
+  disabled?: boolean
 }
 
-export function DeleteAccountButton({ onClick }: DeleteAccountButtonProps) {
+export function DeleteAccountButton({ onClick, disabled }: DeleteAccountButtonProps) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-2 rounded-xl border border-danger bg-transparent px-4 py-3 text-left text-sm font-medium text-danger transition-colors hover:bg-danger hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger"
+      disabled={disabled}
+      className="flex w-full items-center gap-2 rounded-xl border border-danger bg-transparent px-4 py-3 text-left text-sm font-medium text-danger transition-colors enabled:hover:bg-danger enabled:hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:opacity-60"
     >
-      <span aria-hidden="true">🗑</span> Eliminar cuenta
+      <TrashIcon />
+      Eliminar cuenta
     </button>
   )
 }

@@ -157,10 +157,7 @@ export function TrainingWeeks({ onLogout }: TrainingWeeksProps) {
     <PageHeader
       title="Semanas"
       leftAction={
-        <NavigationMenu
-          onSearch={() => setIsSearchOpen(true)}
-          onLogout={onLogout}
-        />
+        <NavigationMenu onLogout={onLogout} />
       }
       rightAction={
         <IconButton

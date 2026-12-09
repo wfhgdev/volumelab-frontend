@@ -6,12 +6,11 @@ import { getActiveNavigationPath, navigationItems } from '@/utils/navigation'
 import './NavigationMenu.css'
 
 type NavigationMenuProps = {
-  onSearch: () => void
   onLogout: () => void
   className?: string
 }
 
-export function NavigationMenu({ onSearch, onLogout, className = '' }: NavigationMenuProps) {
+export function NavigationMenu({ onLogout, className = '' }: NavigationMenuProps) {
   const { pathname } = useLocation()
   const menuId = useId()
   const activePath = getActiveNavigationPath(pathname)
@@ -93,17 +92,6 @@ export function NavigationMenu({ onSearch, onLogout, className = '' }: Navigatio
               </Link>
             )
           })}
-
-          <button
-            type="button"
-            onClick={() => {
-              setIsOpen(false)
-              onSearch()
-            }}
-            className="navigation-menu__item"
-          >
-            Buscar
-          </button>
 
           <hr className="navigation-menu__divider" />
 

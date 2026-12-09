@@ -12,4 +12,5 @@ export const PATHS = {
   CREATE_EXERCISE: '/create-exercise',
   EXERCISE_DETAIL: '/exercise-detail/:id',
   PROGRESS: '/progress',
+  ACCOUNT: '/account',
 } as const

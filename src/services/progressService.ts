@@ -159,7 +159,3 @@ export async function getAllMuscleGroups(): Promise<MuscleGroup[]> {
 export async function getAllMuscleWorkouts(): Promise<MuscleWorkout[]> {
   return fetchAllPages<MuscleWorkout>('/muscle-workouts/')
 }
-
-export async function deleteUser(userId: number): Promise<void> {
-  await api.delete(`/app-users/${userId}`)
-}

@@ -17,20 +17,21 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 > Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben.
 
 <!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=fix%2Fcleanup-and-pending-fixes)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=feature%2Faccount-management)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 91 | 91 | 0 | 0 | 0 | 1.6 s |
+| **✅ Correcto** | 95 | 95 | 0 | 0 | 0 | 1.1 s |
 
-- **Rama:** `fix/cleanup-and-pending-fixes` · **Commit:** [`354f8ea`](https://github.com/wfhgdev/volumelab-frontend/commit/354f8ea4ff31c248a31068f3432eda61c37b32d9) · **Ejecución:** [#48275987257](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48275987257)
-- **Última actualización:** 09/12/2026 09:57 UTC
+- **Rama:** `feature/account-management` · **Commit:** [`17ae690`](https://github.com/wfhgdev/volumelab-frontend/commit/17ae6902ca961a2a4225a22fb8f47befe5a739e6) · **Ejecución:** [#48289621853](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48289621853)
+- **Última actualización:** 09/12/2026 11:16 UTC
 
 <details>
-<summary><strong>Resultados por módulo de test (21)</strong></summary>
+<summary><strong>Resultados por módulo de test (22)</strong></summary>
 
 | Módulo | Passed | Failed | Errores | Skipped | Duración |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| `accountProfile` | 4 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
@@ -38,12 +39,12 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.2 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.1 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.9 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.6 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
@@ -378,20 +379,21 @@ El workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) se ejec
 El informe lo genera [`.github/scripts/junitByFileReporter.mjs`](.github/scripts/junitByFileReporter.mjs). El reporter JUnit incluido en Node marca todos los casos con `classname="test"`, sin el archivo, y no permitiría el desglose por módulo; este los agrupa por nombre de archivo (`mesocycles.test.ts` → `mesocycles`).
 
 La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=fix%2Fcleanup-and-pending-fixes)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=feature%2Faccount-management)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 91 | 91 | 0 | 0 | 0 | 1.6 s |
+| **✅ Correcto** | 95 | 95 | 0 | 0 | 0 | 1.1 s |
 
-- **Rama:** `fix/cleanup-and-pending-fixes` · **Commit:** [`354f8ea`](https://github.com/wfhgdev/volumelab-frontend/commit/354f8ea4ff31c248a31068f3432eda61c37b32d9) · **Ejecución:** [#48275987257](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48275987257)
-- **Última actualización:** 09/12/2026 09:57 UTC
+- **Rama:** `feature/account-management` · **Commit:** [`17ae690`](https://github.com/wfhgdev/volumelab-frontend/commit/17ae6902ca961a2a4225a22fb8f47befe5a739e6) · **Ejecución:** [#48289621853](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48289621853)
+- **Última actualización:** 09/12/2026 11:16 UTC
 
 <details>
-<summary><strong>Resultados por módulo de test (21)</strong></summary>
+<summary><strong>Resultados por módulo de test (22)</strong></summary>
 
 | Módulo | Passed | Failed | Errores | Skipped | Duración |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| `accountProfile` | 4 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
@@ -399,12 +401,12 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.2 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.1 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.9 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.6 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |

@@ -8,7 +8,7 @@ type HomeHeaderProps = { name?: string; onSearch: () => void; onLogout: () => vo
 export function HomeHeader({ name, onSearch, onLogout }: HomeHeaderProps) {
   return (
     <header className="home-header">
-      <NavigationMenu onSearch={onSearch} onLogout={onLogout} />
+      <NavigationMenu onLogout={onLogout} />
       <UserGreeting name={name} />
       <IconButton variant="surface" size="md" ariaLabel="Buscar" onClick={onSearch}>
         <svg

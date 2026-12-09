@@ -3,6 +3,9 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from './ProtectedRoute'
 import { PATHS } from './paths'
 
+const Account = lazy(() =>
+  import('@/pages/account/Account').then((module) => ({ default: module.Account })),
+)
 const ActiveSession = lazy(() =>
   import('@/pages/activeSession/ActiveSession').then((module) => ({
     default: module.ActiveSession,
@@ -102,6 +105,7 @@ export function AppRouter({ isAuthenticated, onLoginSuccess, onLogout }: AppRout
           <Route path={PATHS.ACTIVE_SESSION} element={<Sessions onLogout={onLogout} />} />
           <Route path={PATHS.SESSION_DETAIL} element={<ActiveSession />} />
           <Route path={PATHS.PROGRESS} element={<Progress onLogout={onLogout} />} />
+          <Route path={PATHS.ACCOUNT} element={<Account onLogout={onLogout} />} />
         </Route>
         <Route path="*" element={<Navigate to={entryPath} replace />} />
       </Routes>
