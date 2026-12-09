@@ -9,7 +9,7 @@ const MAX_WEIGHT_ABS = 9999.99
 
 let draftCounter = 0
 
-export function generateDraftKey(): string {
+function generateDraftKey(): string {
   draftCounter += 1
   return `draft-${draftCounter}`
 }
@@ -35,7 +35,7 @@ export function formatSessionDateEs(isoDate: string): string {
   }).format(new Date(year, month - 1, day))
 }
 
-export function formatDecimalValue(raw: string | null): string {
+function formatDecimalValue(raw: string | null): string {
   if (raw === null || raw.trim() === '') {
     return ''
   }
@@ -46,7 +46,7 @@ export function formatDecimalValue(raw: string | null): string {
   return String(numeric)
 }
 
-export function formatIntegerValue(raw: number | null): string {
+function formatIntegerValue(raw: number | null): string {
   if (raw === null) {
     return ''
   }
@@ -151,7 +151,7 @@ export function groupSetsByExercise(
     }))
 }
 
-export function getNextExerciseOrder(groups: ReadonlyArray<SessionExerciseGroup>): number {
+function getNextExerciseOrder(groups: ReadonlyArray<SessionExerciseGroup>): number {
   let maxOrder = 0
   for (const group of groups) {
     if (group.exerciseOrder > maxOrder) {
@@ -180,7 +180,7 @@ export function appendExerciseDraftGroup(
   ]
 }
 
-export type NextSetPosition = {
+type NextSetPosition = {
   exerciseOrder: number
   setNumber: number
   isAdditionalSet: boolean
@@ -231,7 +231,7 @@ export type ValidatedSetPayload = {
   rir: number | null
 }
 
-export type SetValidationResult =
+type SetValidationResult =
   | { isValid: true; error: null; payload: ValidatedSetPayload }
   | { isValid: false; error: string; payload: null }
 

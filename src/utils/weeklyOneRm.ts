@@ -17,8 +17,6 @@ export type OneRmPoint = {
   value: number | null
 }
 
-export type WeeklyOneRmPoint = OneRmPoint & { weekStart: string }
-
 function buildMap(
   sessions: WorkoutSession[],
   sets: WorkoutSet[],

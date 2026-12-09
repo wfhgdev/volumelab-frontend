@@ -52,7 +52,7 @@ export function isRequestCanceled(error: unknown): boolean {
   return false
 }
 
-export function toServiceError(error: unknown, fallbackMessage: string): Error {
+function toServiceError(error: unknown, fallbackMessage: string): Error {
   if (isRequestCanceled(error)) {
     return error instanceof Error ? error : new Error('Solicitud cancelada.', { cause: error })
   }
@@ -79,7 +79,7 @@ export async function runRequest<T>(
   }
 }
 
-export async function runVoidRequest(
+async function runVoidRequest(
   request: () => Promise<unknown>,
   fallbackMessage: string,
 ): Promise<void> {

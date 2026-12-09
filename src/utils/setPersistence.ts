@@ -12,7 +12,7 @@ const WEIGHT_HISTORY_LIMIT = 100
 export const BODYWEIGHT_REQUIRED_ERROR =
   'Registra tu peso corporal antes de guardar series de ejercicios con peso corporal.'
 
-export class MissingBodyweightError extends Error {
+class MissingBodyweightError extends Error {
   constructor() {
     super(BODYWEIGHT_REQUIRED_ERROR)
     this.name = 'MissingBodyweightError'
@@ -61,7 +61,7 @@ type PersistWorkoutSetParams = {
   signal?: AbortSignal
 }
 
-export type PersistWorkoutSetResult = {
+type PersistWorkoutSetResult = {
   session: WorkoutSession
   savedSet: WorkoutSet
 }

@@ -28,8 +28,7 @@ const workoutCrud = createCrudService<Workout, WorkoutCreate, WorkoutUpdate, Wor
 
 export const listWorkouts = workoutCrud.list
 export const getWorkout = workoutCrud.getById
-export const createWorkout = workoutCrud.create
-export const updateWorkout = workoutCrud.update
+const createWorkout = workoutCrud.create
 export const deleteWorkout = workoutCrud.remove
 
 export function uploadWorkoutImages(

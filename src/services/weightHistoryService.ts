@@ -20,7 +20,4 @@ const weightHistoryCrud = createCrudService<
 })
 
 export const listWeightHistory = weightHistoryCrud.list
-export const getWeightHistory = weightHistoryCrud.getById
 export const createWeightHistory = weightHistoryCrud.create
-export const updateWeightHistory = weightHistoryCrud.update
-export const deleteWeightHistory = weightHistoryCrud.remove

@@ -20,7 +20,3 @@ const muscleGroupCrud = createCrudService<
 })
 
 export const listMuscleGroups = muscleGroupCrud.list
-export const getMuscleGroup = muscleGroupCrud.getById
-export const createMuscleGroup = muscleGroupCrud.create
-export const updateMuscleGroup = muscleGroupCrud.update
-export const deleteMuscleGroup = muscleGroupCrud.remove

@@ -1,8 +1,9 @@
+import type { SessionScore, WorkoutScore } from './tracking'
 import type { PaginationParams } from '@/types/appUser'
 
 export type ExerciseType = 'DINAMICO' | 'ISOMETRICO'
 export type MuscleRole = 'PRIMARIO' | 'SECUNDARIO' | 'TERCIARIO'
-export type SessionStatus = 'ABIERTO' | 'CERRADO'
+type SessionStatus = 'ABIERTO' | 'CERRADO'
 export type CatalogTab = 'exercises' | 'public-sessions'
 export type WorkoutImageSlot = 'start' | 'end'
 export const PUBLIC_EXERCISES_LIMIT = 20
@@ -93,21 +94,10 @@ export type MuscleWorkoutCreate = {
   weighing?: number | null
 }
 
-export type MuscleWorkoutUpdate = {
-  muscle_role?: MuscleRole | null
-  weighing?: number | null
-}
-
 export type MuscleWorkoutListParams = PaginationParams & {
   workout_id?: number
   muscle_group_id?: number
   muscle_role?: MuscleRole
-}
-
-export type WorkoutScore = {
-  id_workout: number
-  avg_rate: number
-  total_rates: number
 }
 
 export type PublicSession = {
@@ -122,12 +112,6 @@ export type PublicSession = {
   closed_at: string | null
   public: boolean
   status: SessionStatus
-}
-
-export type SessionScore = {
-  id_workout_session: number
-  avg_rate: number
-  total_rates: number
 }
 
 export type ExerciseCatalogItem = Workout & {

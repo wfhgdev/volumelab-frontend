@@ -21,7 +21,6 @@ const workoutSetCrud = createCrudService<
 })
 
 export const listWorkoutSets = workoutSetCrud.list
-export const getWorkoutSet = workoutSetCrud.getById
 export const createWorkoutSet = workoutSetCrud.create
 export const updateWorkoutSet = workoutSetCrud.update
 export const deleteWorkoutSet = workoutSetCrud.remove

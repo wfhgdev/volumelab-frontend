@@ -37,7 +37,6 @@ export const listWorkoutSessions = workoutSessionCrud.list
 export const getWorkoutSession = workoutSessionCrud.getById
 export const createWorkoutSession = workoutSessionCrud.create
 export const updateWorkoutSession = workoutSessionCrud.update
-export const deleteWorkoutSession = workoutSessionCrud.remove
 
 export function exportWorkoutSession(
   workoutSessionId: number,
@@ -82,7 +81,7 @@ export async function findLatestOpenSession(userId: number, options?: RequestOpt
 const DEFAULT_SESSION_TITLE = 'Sesión de entrenamiento'
 const WEIGHT_HISTORY_LIMIT = 100
 
-export type AddExerciseToSessionResult = {
+type AddExerciseToSessionResult = {
   session: WorkoutSession
   workoutSet: WorkoutSet
   createdNewSession: boolean

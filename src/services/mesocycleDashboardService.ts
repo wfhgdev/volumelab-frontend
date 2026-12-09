@@ -8,7 +8,7 @@ import { listTrainingWeeks } from './trainingWeekService'
 import { listWorkoutSessions } from './workoutSessionService'
 import { listSessionSets } from './workoutSetService'
 
-export type MesocycleDashboard = { userId: number; mesocycles: Mesocycle[] }
+type MesocycleDashboard = { userId: number; mesocycles: Mesocycle[] }
 
 export async function loadMesocycleDashboard(signal: AbortSignal): Promise<MesocycleDashboard> {
   const user = await getCurrentUser({ signal })
