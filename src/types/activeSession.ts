@@ -4,6 +4,7 @@ import type { WorkoutSession } from '@/types/training'
 export type SessionVisibility = 'private' | 'public'
 
 export type ActiveSessionLocationState = {
+  fromApp?: boolean
   exerciseId?: number
   sessionId?: number
 }

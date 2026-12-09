@@ -17,7 +17,7 @@ import { getCurrentUser } from '@/services/authService'
 import { listWeightHistory } from '@/services/weightHistoryService'
 import { addExerciseToActiveSession, createWorkoutSession } from '@/services/workoutSessionService'
 import { getLatestBodyweightKg, getLocalTodayIsoDate } from '@/utils/activeSession'
-import { getSessionContext, getSessionPath, withSessionContext } from '@/utils/sessionNavigation'
+import { getSessionContext, getSessionPath, sessionEntryState, withSessionContext } from '@/utils/sessionNavigation'
 import type {
   CatalogTab,
   ExerciseCatalogItem,
@@ -283,7 +283,7 @@ export function Catalog() {
         week_id: null,
         current_bodyweight_kg: getLatestBodyweightKg(weights),
       })
-      navigate(getSessionPath(created.id))
+      navigate(getSessionPath(created.id), { state: sessionEntryState })
     } catch (error) {
       showStatusNotice(
         error instanceof Error ? error.message : 'No se pudo crear la sesión.',

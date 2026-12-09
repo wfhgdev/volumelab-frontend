@@ -19,7 +19,7 @@ import {
   sortSessionsByDateDesc,
   type SessionVisibility,
 } from '@/utils/sessionList'
-import { getSessionPath } from '@/utils/sessionNavigation'
+import { getSessionPath, sessionEntryState } from '@/utils/sessionNavigation'
 
 type VisibilityFilter = SessionVisibility
 
@@ -27,10 +27,6 @@ const VISIBILITY_TABS: ReadonlyArray<TabBarOption<VisibilityFilter>> = [
   { id: 'private', label: 'Privadas', controlsId: 'sessions-panel-private' },
   { id: 'public', label: 'Públicas', controlsId: 'sessions-panel-public' },
 ]
-
-function getSessionDetailPath(sessionId: number): string {
-  return getSessionPath(sessionId)
-}
 
 export function Sessions() {
   const navigate = useNavigate()
@@ -119,7 +115,7 @@ export function Sessions() {
         week_id: null,
         current_bodyweight_kg: latestWeight,
       })
-      navigate(getSessionDetailPath(created.id))
+      navigate(getSessionPath(created.id), { state: sessionEntryState })
     } catch (err) {
       setCreateError(err instanceof Error ? err.message : 'No se pudo crear la sesión.')
     } finally {
@@ -237,7 +233,7 @@ export function Sessions() {
               <li key={session.id}>
                 <button
                   type="button"
-                  onClick={() => navigate(getSessionDetailPath(session.id))}
+                  onClick={() => navigate(getSessionPath(session.id), { state: sessionEntryState })}
                   className="block w-full rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light"
                 >
                   <div className="flex items-start justify-between gap-3">

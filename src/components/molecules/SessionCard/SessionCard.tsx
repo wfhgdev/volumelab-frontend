@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import type { WorkoutSession } from '@/types/home'
 import { formatSessionDate } from '@/utils/homeData'
+import { sessionEntryState } from '@/utils/sessionNavigation'
 import './SessionCard.css'
 
 export function SessionCard({ session, to, variant = 'carousel', exerciseCount }: { session: WorkoutSession; to?: string; variant?: 'carousel' | 'list'; exerciseCount?: number }) {
@@ -13,7 +14,7 @@ export function SessionCard({ session, to, variant = 'carousel', exerciseCount }
   </>
 
   if (to) {
-    return <Link to={to} className={`session-card session-card--link session-card--${variant}`} aria-label={`Ver sesión: ${session.title || 'Sesión de entrenamiento'}, ${formatSessionDate(session.session_date)}`}>{content}</Link>
+    return <Link to={to} state={sessionEntryState} className={`session-card session-card--link session-card--${variant}`} aria-label={`Ver sesión: ${session.title || 'Sesión de entrenamiento'}, ${formatSessionDate(session.session_date)}`}>{content}</Link>
   }
   return <article className={`session-card session-card--${variant}`}>{content}</article>
 }
