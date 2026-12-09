@@ -7,9 +7,8 @@ import type { WeeklyVolumePoint } from '@/utils/weeklyVolume'
 
 const MAX_POINTS = 4
 
-function formatWeekLabel(weekStart: string): string {
-  // YYYY-MM-DD -> DD/MM
-  return `${weekStart.slice(8, 10)}/${weekStart.slice(5, 7)}`
+function formatWeekLabel(isoWeekStart: string): string {
+  return `${isoWeekStart.slice(8, 10)}/${isoWeekStart.slice(5, 7)}`
 }
 
 type VolumeMode = 'total' | 'dynamic' | 'isometric'

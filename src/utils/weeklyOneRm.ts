@@ -17,7 +17,6 @@ export type OneRmPoint = {
   value: number | null
 }
 
-// Backward-compatible alias
 export type WeeklyOneRmPoint = OneRmPoint & { weekStart: string }
 
 function buildMap(

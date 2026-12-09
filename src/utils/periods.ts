@@ -33,9 +33,8 @@ export function startOfWeekKey(dateString: string): string {
   return date.toISOString().slice(0, 10)
 }
 
-export function formatDayLabel(dateKey: string): string {
-  // YYYY-MM-DD -> DD/MM
-  return `${dateKey.slice(8, 10)}/${dateKey.slice(5, 7)}`
+export function formatDayLabel(isoDateKey: string): string {
+  return `${isoDateKey.slice(8, 10)}/${isoDateKey.slice(5, 7)}`
 }
 
 export function addDays(dateKey: string, days: number): string {

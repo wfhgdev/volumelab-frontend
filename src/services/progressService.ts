@@ -49,7 +49,6 @@ export type AppUser = {
 
 const PAGE_SIZE = 500
 
-// El backend serializa los campos Decimal como texto ("75.50").
 type RawWeightHistory = Omit<WeightHistory, 'weight_kg'> & { weight_kg: unknown }
 type RawWorkoutSession = Omit<WorkoutSession, 'current_bodyweight_kg'> & {
   current_bodyweight_kg: unknown

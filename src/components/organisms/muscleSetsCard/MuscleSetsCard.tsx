@@ -202,9 +202,9 @@ export function MuscleSetsCard({
   }
 
   function handleFocus() {
-    // Al reabrir con el nombre del ejercicio ya seleccionado, limpiamos el
-    // texto para que el desplegable vuelva a mostrar todos los ejercicios.
-    if (selectedExercise && normalizeSearchText(query) === normalizeSearchText(selectedExercise.name)) {
+    const isShowingSelectedExercise =
+      selectedExercise && normalizeSearchText(query) === normalizeSearchText(selectedExercise.name)
+    if (isShowingSelectedExercise) {
       setQuery('')
     }
     setIsOpen(true)
