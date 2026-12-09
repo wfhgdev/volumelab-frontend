@@ -10,7 +10,7 @@ Este documento establece las normas obligatorias de desarrollo y organización d
 * **Idioma de Interfaz (UI):** Todo el contenido visible para el usuario final (párrafos, títulos, mensajes de error, placeholders, labels y texto en botones) debe estar obligatoriamente en **español**.
 * **Archivos y Variables Generales:** Nombres en `camelCase` (ej. `userData`, `productCardImg.jpg`).
 * **Componentes (`components/`):** Tanto las carpetas como sus archivos `.tsx` y `.css` deben escribirse en **PascalCase** (ej. `Header/Header.tsx`).
-* **Páginas (`pages/`):** Las carpetas van estrictamente en **minúsculas** y sus archivos `.tsx` y `.css` deben escribirse en **PascalCase** (ej. `products/Products.jsx`).
+* **Páginas (`pages/`):** Las carpetas van estrictamente en **minúsculas** y sus archivos `.tsx` y `.css` deben escribirse en **PascalCase** (ej. `products/Products.tsx`).
 
 ---
 
@@ -41,10 +41,10 @@ src/
 │   │   ├── home/          # Página de inicio con dashboard
 │   │   └── users/         # Panel de gestión de usuarios
 │   ├── services/
-│   │   └── api.js         # Instancia Axios centralizada con interceptores JWT
+│   │   └── api.ts         # Instancia Axios centralizada con interceptores JWT
 │   ├── tests/
 │   │   ├── mocks/
-│   │   │   └── mockData.js   # Fixtures de prueba centralizadas
+│   │   │   └── mockData.ts   # Fixtures de prueba centralizadas
 │   ├── App.tsx            # Enrutador principal de la aplicación
 │   ├── App.css
 │   ├── index.css
@@ -104,8 +104,8 @@ El stack oficial del proyecto está fijado. No se deben añadir librerías adici
 * **Enrutado (`react-router-dom`):**
 * Las rutas definidas en el atributo `path` deben seguir estrictamente la convención estándar en **`kebab-case`** (letras minúsculas separadas por guiones).
 * *Ejemplos:*
-* `<Route element="{<UserProfile" path="/user-profile"/>} />`
-* `<Route element="{<ProductDetails" path="/product-details/:id"/>} />`
+* `<Route element={<UserProfile />} path="/user-profile" />`
+* `<Route element={<ProductDetails />} path="/product-details/:id" />`
 
 
 ---
@@ -114,13 +114,13 @@ El stack oficial del proyecto está fijado. No se deben añadir librerías adici
 
 Para mantener una capa de red desacoplada, limpia y mantenible, se imponen las siguientes reglas al trabajar con peticiones HTTP:
 
-1. **Instancia Centralizada (`src/services/api.js`):**
+1. **Instancia Centralizada (`src/services/api.ts`):**
 * Se prohíbe importar y usar la librería `axios` directa en los componentes React.
 * Toda llamada a la API debe realizarse mediante una instancia configurada con `axios.create()`, estableciendo `baseURL`, `timeout` y cabeceras base.
 
 
 2. **Capa de Servicios Dedicada:**
-* Las peticiones HTTP deben agruparse por dominio en archivos de servicio dentro de `src/services/` (ej. `workoutService.js`, `authService.js`).
+* Las peticiones HTTP deben agruparse por dominio en archivos de servicio dentro de `src/services/` (ej. `workoutService.ts`, `authService.ts`).
 * Los componentes de UI únicamente deben llamar a estas funciones de servicio y gestionar el estado visual.
 
 

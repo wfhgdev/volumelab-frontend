@@ -36,9 +36,9 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | --- | --- | --- |
 | **Autenticación** | ✅ | Registro con validación en cliente y errores por campo devueltos por el backend, inicio de sesión y cierre de sesión. Sesión persistida con JWT. |
 | **Inicio** | ✅ | Saludo del usuario, semana actual, carruseles de sesiones (propias y públicas) y búsqueda global. |
-| **Mesociclos** | 🚧 | Pantalla provisional «Próximamente». |
+| **Mesociclos** | ✅ | Listado, búsqueda, creación, edición, eliminación y detalle de mesociclos con sus semanas y sesiones. |
 | **Semanas** | ✅ | Listado, filtros y búsqueda de semanas de entrenamiento; creación, edición y eliminación mediante modal. |
-| **Sesiones** | ✅ | Listado de sesiones privadas y públicas, creación de sesión, edición de metadatos, registro de series, cierre de sesión y vista de solo lectura. |
+| **Sesiones** | ✅ | Listado de sesiones privadas y públicas, creación de sesión, edición de metadatos, registro de series, exportación CSV/Excel, cierre de sesión y vista de solo lectura. |
 | **Progreso** | ✅ | Gráficas de volumen, 1RM por ejercicio, series por grupo muscular y peso corporal; registro de peso y eliminación de cuenta. |
 | **Catálogo** | ✅ | Búsqueda y filtros de ejercicios y sesiones públicas, detalle de ejercicio, creación de ejercicios, imágenes (posición inicial y final) y valoraciones. |
 
@@ -120,8 +120,6 @@ Las variables `VITE_*` se incrustan en el bundle en tiempo de compilación: no g
 | `npm test` | Pruebas unitarias de utilidades (`tests/*.test.ts`) con Node.js 22.18+. |
 | `npm run preview` | Sirve localmente el contenido de `dist/`. |
 
-> **Nota:** `package.json` define además `npm run seed:demo`, que apunta a `scripts/demoApi.mjs`. Ese archivo no existe en el repositorio, por lo que el comando falla. Consulta [Limitaciones conocidas](#limitaciones-conocidas-y-hoja-de-ruta).
-
 ---
 
 ## Rutas de la aplicación
@@ -132,8 +130,9 @@ Las rutas se centralizan en `src/routes/paths.ts` y usan `kebab-case`. Todas, sa
 | --- | --- | --- |
 | `/login` | `Login` | Inicio de sesión. |
 | `/register` | `Register` | Alta de usuario. |
+| `/forgot-password` | `ForgotPassword` | Pantalla informativa de recuperación de contraseña. |
 | `/home` | `Home` | Inicio: saludo, semana actual, carruseles y búsqueda. |
-| `/planning` | `Upcoming` | Mesociclos (provisional). |
+| `/planning` | `Mesocycles` | Gestión de mesociclos (listado, alta, edición, borrado y detalle). |
 | `/training-weeks` | `TrainingWeeks` | Gestión de semanas de entrenamiento. |
 | `/active-session` | `Sessions` | Listado de sesiones (Privadas / Públicas). |
 | `/sessions/:sessionId` | `ActiveSession` | Detalle de una sesión: edición o solo lectura. |
@@ -213,8 +212,8 @@ Interfaz oscura con acento dorado, definida con variables CSS en `src/styles/ind
 | Autenticación | `POST /auth/login`, `POST /auth/register`, `GET /auth/me` |
 | Usuarios | `DELETE /app-users/{id}` (eliminar cuenta) |
 | Peso corporal | `GET/POST /weight-history/` |
-| Mesociclos y semanas | `GET /mesocycles/`, `GET/POST/PUT/DELETE /training-weeks/` |
-| Sesiones | `GET/POST/PUT /workout-sessions/`, `GET /workout-sessions/{id}`, `GET /workout-sessions/{id}/export` (servicio disponible) |
+| Mesociclos y semanas | `GET/POST/PUT/DELETE /mesocycles/`, `GET/POST/PUT/DELETE /training-weeks/` |
+| Sesiones | `GET/POST/PUT /workout-sessions/`, `GET /workout-sessions/{id}`, `GET /workout-sessions/{id}/export` |
 | Series | `GET/POST/PUT/DELETE /workout-sets/` |
 | Ejercicios | `GET/POST/PUT/DELETE /workouts/`, `POST/DELETE /workouts/{id}/images[/{slot}]` |
 | Músculos | `GET /muscle-groups/`, `GET/POST/PUT/DELETE /muscle-workouts/` |
@@ -311,12 +310,8 @@ Resumen de [`docs/codingStandards.md`](docs/codingStandards.md) (cumplimiento es
 
 ## Limitaciones conocidas y hoja de ruta
 
-- **Mesociclos** (`/planning`) sigue siendo una pantalla provisional.
-- **Recuperar contraseña:** el login enlaza a `/forgot-password` y la ruta está declarada en `paths.ts`, pero no existe página ni ruta registrada, así que el enlace redirige a la entrada.
-- **Exportación de sesiones (CSV/Excel):** el servicio `exportWorkoutSession` y el endpoint existen, pero la interfaz aún no ofrece el botón.
-- **`npm run seed:demo`** referencia `scripts/demoApi.mjs`, que no está en el repositorio: restaurar el script o eliminar la entrada de `package.json`.
+- **Recuperación automática de contraseña:** `/forgot-password` muestra una pantalla informativa; falta el endpoint en backend para restablecimiento autoservicio por email.
 - **Rendimiento en grandes historiales:** la búsqueda y el listado recorren toda la paginación y filtran en cliente. Convendría añadir búsqueda y filtrado por propietario en el servidor.
-- **Tamaño del bundle:** `vite build` avisa de chunks grandes; conviene dividir por ruta con `React.lazy`.
 - **Calidad y CI:** añadir un workflow de GitHub Actions (`lint`, `typecheck`, `test`, `build`), pruebas de componentes y declarar `engines.node` (`>=22.18`) en `package.json`.
 - **Auditoría y administración de usuarios** disponen de servicios pero no de pantallas.
 
