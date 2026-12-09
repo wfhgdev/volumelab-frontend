@@ -8,6 +8,7 @@ export const navigationItems = [
   { to: PATHS.ACTIVE_SESSION, label: 'Sesiones' },
   { to: PATHS.PROGRESS, label: 'Progreso' },
   { to: PATHS.CATALOG, label: 'Catálogo' },
+  { to: PATHS.ACCOUNT, label: 'Mi cuenta' },
 ] as const
 
 export function getActiveNavigationPath(pathname: string): string | undefined {

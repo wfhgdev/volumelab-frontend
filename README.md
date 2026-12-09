@@ -27,10 +27,11 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 - **Última actualización:** 09/12/2026 10:01 UTC
 
 <details>
-<summary><strong>Resultados por módulo de test (21)</strong></summary>
+<summary><strong>Resultados por módulo de test (22)</strong></summary>
 
 | Módulo | Passed | Failed | Errores | Skipped | Duración |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| `accountProfile` | 4 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
@@ -38,8 +39,8 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.2 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.1 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
@@ -388,10 +389,11 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 - **Última actualización:** 09/12/2026 10:01 UTC
 
 <details>
-<summary><strong>Resultados por módulo de test (21)</strong></summary>
+<summary><strong>Resultados por módulo de test (22)</strong></summary>
 
 | Módulo | Passed | Failed | Errores | Skipped | Duración |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| `accountProfile` | 4 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
@@ -399,8 +401,8 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.2 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.1 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |

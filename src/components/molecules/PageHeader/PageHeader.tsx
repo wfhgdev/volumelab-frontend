@@ -14,7 +14,10 @@ export function PageHeader({
   className = '',
 }: PageHeaderProps) {
   const classes = [
-    'flex items-center justify-between gap-4',
+    'items-center gap-4',
+    leftAction && !rightAction
+      ? 'grid grid-cols-[minmax(2.75rem,1fr)_minmax(0,auto)_minmax(2.75rem,1fr)]'
+      : 'flex justify-between',
     className,
   ]
     .filter(Boolean)
