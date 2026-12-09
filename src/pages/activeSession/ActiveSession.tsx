@@ -14,9 +14,12 @@ import { ExerciseSetsCard } from '@/components/organisms/exerciseSetsCard/Exerci
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useActiveSession } from '@/hooks/useActiveSession'
 import { PATHS } from '@/routes/paths'
+import { exportWorkoutSession } from '@/services/workoutSessionService'
 import type { ActiveSessionLocationState, SessionVisibility } from '@/types/activeSession'
 import type { ExerciseCatalogItem } from '@/types/catalog'
+import type { ExportFormat } from '@/types/training'
 import { formatSessionDateEs } from '@/utils/activeSession'
+import { buildSessionExportFilename, downloadBlob } from '@/utils/sessionExport'
 import { getSessionPath, parseSessionId } from '@/utils/sessionNavigation'
 
 const STATUS_NOTICE_DURATION_MS = 3500
@@ -47,6 +50,8 @@ export function ActiveSession() {
   const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false)
   const [isAddExerciseOpen, setIsAddExerciseOpen] = useState(false)
   const [isEditSessionOpen, setIsEditSessionOpen] = useState(false)
+  const [isExporting, setIsExporting] = useState(false)
+  const [exportError, setExportError] = useState<string | null>(null)
   const [statusNotice, setStatusNotice] = useState<string | null>(null)
   const closeDialogRef = useRef<HTMLDialogElement>(null)
   const cardRefs = useRef<Record<number, HTMLElement | null>>({})
@@ -165,6 +170,31 @@ export function ActiveSession() {
     }
   }
 
+  async function handleExportSession(format: ExportFormat) {
+    if (!session || isExporting) {
+      return
+    }
+    setIsExporting(true)
+    setExportError(null)
+    try {
+      const blob = await exportWorkoutSession(session.id, format)
+      downloadBlob(blob, buildSessionExportFilename(session, format))
+      showStatusNotice(
+        format === 'csv'
+          ? 'Sesión exportada en formato CSV.'
+          : 'Sesión exportada en formato Excel.',
+      )
+    } catch (exportFailure) {
+      setExportError(
+        exportFailure instanceof Error
+          ? exportFailure.message
+          : 'No se pudo exportar la sesión de entrenamiento.',
+      )
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
   const isClosed = session?.status === 'CERRADO'
   const subtitle = session
     ? subtitleInfo
@@ -178,7 +208,9 @@ export function ActiveSession() {
       subtitle={subtitle}
       onBack={handleBack}
       onEditSession={!isReadOnly ? () => setIsEditSessionOpen(true) : undefined}
+      onExportSession={(format) => void handleExportSession(format)}
       onCloseSession={() => setIsCloseDialogOpen(true)}
+      isExporting={isExporting}
       isClosing={isClosingSession}
       isClosed={isClosed}
       isReadOnly={isReadOnly}
@@ -317,6 +349,12 @@ export function ActiveSession() {
           {saveAllError && (
             <p role="alert" className="text-xs text-danger">
               {saveAllError}
+            </p>
+          )}
+
+          {exportError && (
+            <p role="alert" className="text-xs text-danger">
+              {exportError}
             </p>
           )}
 
