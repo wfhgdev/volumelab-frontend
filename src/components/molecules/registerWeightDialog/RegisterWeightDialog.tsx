@@ -27,8 +27,8 @@ export function RegisterWeightDialog({ open, onClose, onSubmit }: RegisterWeight
       await onSubmit(Number(value.toFixed(2)))
       setWeight('')
       onClose()
-    } catch {
-      setErrorMessage('No se pudo guardar el peso. Inténtalo de nuevo.')
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : 'No se pudo guardar el peso. Inténtalo de nuevo.')
     } finally {
       setIsSaving(false)
     }

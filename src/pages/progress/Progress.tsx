@@ -1,26 +1,17 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
 import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
-import {
-  getWeightHistory,
-  getCurrentUser,
-  getWorkoutSessions,
-  getWorkoutSetsBySession,
-  getAllMuscleGroups,
-  getAllMuscleWorkouts,
-  createWeightEntry,
-  type WeightHistory,
-  type WorkoutSession,
-  type WorkoutSet,
-} from '@/services/progressService'
-import { listWorkouts } from '@/services/workoutService'
-import type { MuscleGroup, MuscleWorkout, Workout } from '@/types/catalog'
-import { buildWeeklyVolume, type WeeklyVolumePoint } from '@/utils/weeklyVolume'
+import { useAsyncResource } from '@/hooks/useAsyncResource'
+import { createWeightEntry, loadProgress, sortWeightHistory } from '@/services/progressService'
+import { buildWeeklyVolume } from '@/utils/weeklyVolume'
 import { buildWeeklyOneRmByExercise, buildDailyOneRmByExercise } from '@/utils/weeklyOneRm'
-import { buildSetsByExercise, buildRepsByExercise, buildDurationByExercise, buildMuscleGroupSets, getMusclePeriodRange } from '@/utils/weeklySets'
+import {
+  buildSetsByExercise, buildRepsByExercise, buildDurationByExercise,
+  buildMuscleGroupSets, getMusclePeriodRange,
+} from '@/utils/weeklySets'
 import { TabSelector } from '@/components/molecules/tabSelector/TabSelector'
 import { RegisterWeightDialog } from '@/components/molecules/registerWeightDialog/RegisterWeightDialog'
 import { VolumeChartCard } from '@/components/organisms/volumeChartCard/VolumeChartCard'
@@ -48,132 +39,48 @@ function LoadingState({ header }: { header: ReactNode }) {
   )
 }
 
+type ProgressData = Awaited<ReturnType<typeof loadProgress>>
+
+function TrainingChart({ data, tab }: { data: ProgressData; tab: string }) {
+  const { sessions, workoutSets, workouts, userId, muscleWorkouts, muscleGroups } = data
+  if (tab === 'Volumen') return <VolumeChartCard data={buildWeeklyVolume(sessions, workoutSets, userId)} />
+  if (tab === 'Intensidad %1RM') {
+    return (
+      <OneRmChartCard
+        exercises={workouts}
+        weeklyDataByExercise={buildWeeklyOneRmByExercise(sessions, workoutSets, userId)}
+        dailyDataByExercise={buildDailyOneRmByExercise(sessions, workoutSets, userId)}
+      />
+    )
+  }
+  return (
+    <MuscleSetsCard
+      exercises={workouts}
+      weeklySetsByExercise={buildSetsByExercise(sessions, workoutSets, userId, 'week')}
+      dailySetsByExercise={buildSetsByExercise(sessions, workoutSets, userId, 'day')}
+      weeklyRepsByExercise={buildRepsByExercise(sessions, workoutSets, userId, 'week')}
+      dailyRepsByExercise={buildRepsByExercise(sessions, workoutSets, userId, 'day')}
+      weeklyDurationByExercise={buildDurationByExercise(sessions, workoutSets, userId, 'week')}
+      dailyDurationByExercise={buildDurationByExercise(sessions, workoutSets, userId, 'day')}
+      weeklyMuscleGroupSets={buildMuscleGroupSets(sessions, workoutSets, userId, muscleWorkouts, muscleGroups, 'week')}
+      dailyMuscleGroupSets={buildMuscleGroupSets(sessions, workoutSets, userId, muscleWorkouts, muscleGroups, 'day')}
+      muscleWeekRangeLabel={getMusclePeriodRange('week').label}
+      muscleDayRangeLabel={getMusclePeriodRange('day').label}
+    />
+  )
+}
+
 export function Progress({ onLogout }: ProgressProps) {
   const navigate = useNavigate()
-  const [weightHistory, setWeightHistory] = useState<WeightHistory[]>([])
-  const [weeklyVolume, setWeeklyVolume] = useState<WeeklyVolumePoint[]>([])
-  const [weeklyOneRmByExercise, setWeeklyOneRmByExercise] = useState<Map<number, { key: string; label: string; value: number | null }[]>>(
-    new Map(),
-  )
-  const [dailyOneRmByExercise, setDailyOneRmByExercise] = useState<Map<number, { key: string; label: string; value: number | null }[]>>(
-    new Map(),
-  )
-  const [workouts, setWorkouts] = useState<Workout[]>([])
-  const [muscleGroups, setMuscleGroups] = useState<MuscleGroup[]>([])
-  const [muscleWorkouts, setMuscleWorkouts] = useState<MuscleWorkout[]>([])
-  const [workoutSets, setWorkoutSets] = useState<WorkoutSet[]>([])
-  const [sessions, setSessions] = useState<WorkoutSession[]>([])
-  const [userId, setUserId] = useState(0)
+  const { data, isLoading, error, reload, updateData } = useAsyncResource('progress', loadProgress)
   const [activeTab, setActiveTab] = useState('Volumen')
   const [isRegisterOpen, setIsRegisterOpen] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
-  const latestWeight =
-    weightHistory.length > 0 ? weightHistory[weightHistory.length - 1].weight_kg : null
-
-  const lastUpdate =
-    weightHistory.length > 0
-      ? new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long' }).format(
-          new Date(weightHistory[weightHistory.length - 1].created_at),
-        )
-      : null
-
-  const oneRmExercises = useMemo(
-    () => workouts.map((workout) => ({ id: workout.id, name: workout.name })),
-    [workouts],
-  )
-
-  const muscleExercises = useMemo(
-    () => workouts.map((workout) => ({ id: workout.id, name: workout.name, type: workout.type })),
-    [workouts],
-  )
-
-  const muscleSetsView = useMemo(
-    () => ({
-      weeklySetsByExercise: buildSetsByExercise(sessions, workoutSets, userId, 'week'),
-      dailySetsByExercise: buildSetsByExercise(sessions, workoutSets, userId, 'day'),
-      weeklyRepsByExercise: buildRepsByExercise(sessions, workoutSets, userId, 'week'),
-      dailyRepsByExercise: buildRepsByExercise(sessions, workoutSets, userId, 'day'),
-      weeklyDurationByExercise: buildDurationByExercise(sessions, workoutSets, userId, 'week'),
-      dailyDurationByExercise: buildDurationByExercise(sessions, workoutSets, userId, 'day'),
-      weeklyMuscleGroupSets: buildMuscleGroupSets(
-        sessions,
-        workoutSets,
-        userId,
-        muscleWorkouts,
-        muscleGroups,
-        'week',
-      ),
-      dailyMuscleGroupSets: buildMuscleGroupSets(
-        sessions,
-        workoutSets,
-        userId,
-        muscleWorkouts,
-        muscleGroups,
-        'day',
-      ),
-      muscleWeekRangeLabel: getMusclePeriodRange('week').label,
-      muscleDayRangeLabel: getMusclePeriodRange('day').label,
-    }),
-    [sessions, workoutSets, userId, muscleWorkouts, muscleGroups],
-  )
-
-  useEffect(() => {
-    let isActive = true
-
-    async function load() {
-      try {
-        const currentUser = await getCurrentUser()
-        const [history, sessionsData, workoutList, groups, mw] = await Promise.all([
-          getWeightHistory(currentUser.id),
-          getWorkoutSessions(currentUser.id),
-          listWorkouts({ limit: 500, state: true }),
-          getAllMuscleGroups(),
-          getAllMuscleWorkouts(),
-        ])
-        const mySessionIds = sessionsData.filter((s) => s.user_id === currentUser.id).map((s) => s.id)
-        const setsBySession = await Promise.all(mySessionIds.map((id) => getWorkoutSetsBySession(id)))
-        const sets = setsBySession.flat()
-        if (!isActive) return
-
-        setWeightHistory(
-          [...history].sort(
-            (first, second) =>
-              new Date(first.created_at).getTime() - new Date(second.created_at).getTime(),
-          ),
-        )
-        setWeeklyVolume(buildWeeklyVolume(sessionsData, sets, currentUser.id))
-        setWeeklyOneRmByExercise(buildWeeklyOneRmByExercise(sessionsData, sets, currentUser.id))
-        setDailyOneRmByExercise(buildDailyOneRmByExercise(sessionsData, sets, currentUser.id))
-        setWorkouts(workoutList)
-        setMuscleGroups(groups)
-        setMuscleWorkouts(mw)
-        setWorkoutSets(sets)
-        setSessions(sessionsData)
-        setUserId(currentUser.id)
-      } catch (err) {
-        console.error('Error cargando progreso:', err)
-        if (isActive) setError('No se pudo cargar tu progreso. Inténtalo de nuevo.')
-      } finally {
-        if (isActive) setLoading(false)
-      }
-    }
-
-    load()
-    return () => {
-      isActive = false
-    }
-  }, [])
+  const latestWeight = data?.weightHistory.at(-1)
 
   async function handleSaveWeight(weightKg: number) {
     const created = await createWeightEntry(weightKg)
-    setWeightHistory((current) =>
-      [...current, created].sort(
-        (first, second) =>
-          new Date(first.created_at).getTime() - new Date(second.created_at).getTime(),
-      ),
-    )
+    updateData((current) => ({ ...current, weightHistory: sortWeightHistory([...current.weightHistory, created]) }))
+    if (!data) reload()
   }
 
   function handleSearch() {
@@ -210,20 +117,18 @@ export function Progress({ onLogout }: ProgressProps) {
     />
   )
 
-  if (loading) return <LoadingState header={headerContent} />
+  if (isLoading) return <LoadingState header={headerContent} />
 
   return (
     <AppLayout header={headerContent} mainClassName="gap-4 pt-4 pb-6">
-      {lastUpdate && (
+      {latestWeight && (
         <div className="flex justify-center">
           <span className="max-w-full rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
-            Último registro: {lastUpdate}
+            Último registro: {new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long' }).format(new Date(latestWeight.created_at))}
           </span>
         </div>
       )}
-
       <TabSelector activeTab={activeTab} onTabChange={setActiveTab} />
-
       {error && (
         <div
           role="alert"
@@ -232,7 +137,7 @@ export function Progress({ onLogout }: ProgressProps) {
           <span>{error}</span>
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={reload}
             className="rounded-full border border-danger px-3 py-1.5 font-medium hover:bg-danger hover:text-on-accent"
           >
             Reintentar
@@ -241,29 +146,11 @@ export function Progress({ onLogout }: ProgressProps) {
       )}
 
       <div className="grid min-w-0 items-stretch gap-4">
+        {data && <div className="min-w-0"><TrainingChart data={data} tab={activeTab} /></div>}
         <div className="min-w-0">
-          {activeTab === 'Volumen' && <VolumeChartCard data={weeklyVolume} />}
-          {activeTab === 'Intensidad %1RM' && (
-            <OneRmChartCard
-              exercises={oneRmExercises}
-              weeklyDataByExercise={weeklyOneRmByExercise}
-              dailyDataByExercise={dailyOneRmByExercise}
-            />
-          )}
-          {activeTab === 'Series/Músculo' && (
-            <MuscleSetsCard exercises={muscleExercises} {...muscleSetsView} />
-          )}
-        </div>
-
-        <div className="min-w-0">
-          <BodyWeightCard
-            latestWeight={latestWeight}
-            data={weightHistory}
-            onRegister={() => setIsRegisterOpen(true)}
-          />
+          <BodyWeightCard latestWeight={latestWeight?.weight_kg ?? null} data={data?.weightHistory ?? []} onRegister={() => setIsRegisterOpen(true)} />
         </div>
       </div>
-
       <RegisterWeightDialog
         open={isRegisterOpen}
         onClose={() => setIsRegisterOpen(false)}

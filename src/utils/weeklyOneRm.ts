@@ -1,4 +1,4 @@
-import type { WorkoutSession, WorkoutSet } from '@/services/progressService'
+import type { WorkoutSession, WorkoutSet } from '@/types/progress'
 import {
   formatDayLabel,
   getDayKey,
