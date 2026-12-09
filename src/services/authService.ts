@@ -8,7 +8,7 @@ import type {
   RegisteredUserResponse,
   RegisterPayload,
 } from '@/types/auth'
-import { RegisterServiceError } from '@/utils/authErrors'
+import { RegisterServiceError, resolveLoginErrorMessage } from '@/utils/authErrors'
 import api from './api'
 import { runRequest, type RequestOptions } from './serviceHelper'
 
@@ -39,10 +39,8 @@ function buildLoginErrorMessage(error: unknown): string {
   if (!error.response) {
     return 'No se pudo conectar con el servidor.'
   }
-  if (error.response.status === 401) {
-    return 'Email o contraseña incorrectos.'
-  }
-  return 'No se pudo iniciar sesión. Inténtalo de nuevo.'
+  const detail = (error.response.data as { detail?: unknown } | undefined)?.detail
+  return resolveLoginErrorMessage(error.response.status, detail)
 }
 
 function cleanValidationMessage(message: string): string {
