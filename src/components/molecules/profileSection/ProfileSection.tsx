@@ -1,13 +1,13 @@
 import { Card } from '@/components/atoms/card/Card'
-import { DeleteAccountButton } from '@/components/atoms/deleteAccountButton/DeleteAccountButton'
+import { TextLink } from '@/components/atoms/textLink/TextLink'
 import { SectionHeader } from '@/components/molecules/sectionHeader/SectionHeader'
 
 type ProfileSectionProps = {
-  onDelete: () => void
+  accountPath: string
   email?: string | null
 }
 
-export function ProfileSection({ onDelete, email }: ProfileSectionProps) {
+export function ProfileSection({ accountPath, email }: ProfileSectionProps) {
   return (
     <Card>
       <SectionHeader
@@ -20,9 +20,9 @@ export function ProfileSection({ onDelete, email }: ProfileSectionProps) {
         action={email ? <p className="text-sm text-muted">{email}</p> : undefined}
       />
 
-      <div className="grid gap-3">
-        <DeleteAccountButton onClick={onDelete} />
-      </div>
+      <TextLink to={accountPath} className="inline-flex min-h-11 items-center text-sm font-semibold underline">
+        Gestionar mi cuenta
+      </TextLink>
     </Card>
   )
 }

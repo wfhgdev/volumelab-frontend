@@ -12,7 +12,6 @@ import {
   getAllMuscleGroups,
   getAllMuscleWorkouts,
   createWeightEntry,
-  deleteUser,
   type AppUser,
   type WeightHistory,
   type WorkoutSession,
@@ -181,17 +180,6 @@ export function Progress({ onLogout }: ProgressProps) {
     )
   }
 
-  async function handleDeleteAccount() {
-    if (!window.confirm('¿Estás seguro de que quieres eliminar tu cuenta?')) return
-    try {
-      const userId = user?.id ?? (await getCurrentUser()).id
-      await deleteUser(userId)
-      onLogout()
-    } catch {
-      window.alert('No se pudo eliminar la cuenta. Inténtalo de nuevo.')
-    }
-  }
-
   function handleSearch() {
     navigate(PATHS.CATALOG)
   }
@@ -280,7 +268,7 @@ export function Progress({ onLogout }: ProgressProps) {
         </div>
       </div>
 
-      <ProfileSection onDelete={handleDeleteAccount} email={user?.email} />
+      <ProfileSection accountPath={PATHS.ACCOUNT} email={user?.email} />
 
       <RegisterWeightDialog
         open={isRegisterOpen}
