@@ -10,10 +10,20 @@ export function HomeHeader({ name, onSearch, onLogout }: HomeHeaderProps) {
     <header className="home-header">
       <NavigationMenu onSearch={onSearch} onLogout={onLogout} />
       <UserGreeting name={name} />
-      <IconButton label="Buscar" onClick={onSearch}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-          <circle cx="10.5" cy="10.5" r="6.5" />
-          <path d="m16 16 4 4" />
+      <IconButton variant="surface" size="md" ariaLabel="Buscar" onClick={onSearch}>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <line x1="20" y1="20" x2="16.65" y2="16.65" />
         </svg>
       </IconButton>
     </header>

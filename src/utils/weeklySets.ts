@@ -119,7 +119,6 @@ export function buildDurationByExercise(
   })
 }
 
-// Backward-compatible names used previously
 export function buildWeeklySetsByExercise(sessions: ReadonlyArray<SessionLike>, sets: ReadonlyArray<SetLike>, userId: number) {
   return buildSetsByExercise(sessions, sets, userId, 'week')
 }
@@ -135,7 +134,8 @@ export function getMusclePeriodRange(period: Period): { start: string; end: stri
   if (period === 'day') {
     return { start: end, end, label: `Hoy (${formatDayLabel(end)})` }
   }
-  const start = addDays(end, -6) // last 7 days including today
+  const rollingWeekOffsetDays = -6
+  const start = addDays(end, rollingWeekOffsetDays)
   return { start, end, label: `Del ${formatDayLabel(start)} al ${formatDayLabel(end)}` }
 }
 

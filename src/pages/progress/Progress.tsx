@@ -38,11 +38,11 @@ type ProgressProps = {
 
 function LoadingState({ header }: { header: ReactNode }) {
   return (
-    <AppLayout header={header}>
-      <div className="animate-pulse space-y-6">
+    <AppLayout header={header} mainClassName="gap-4 pt-4 pb-6">
+      <div className="animate-pulse space-y-4">
         <div className="h-24 rounded-2xl bg-surface" />
         <div className="h-12 rounded-full bg-surface" />
-        <div className="grid gap-5">
+        <div className="grid gap-4">
           <div className="h-80 rounded-2xl bg-surface" />
           <div className="h-80 rounded-2xl bg-surface" />
         </div>
@@ -229,23 +229,21 @@ export function Progress({ onLogout }: ProgressProps) {
   if (loading) return <LoadingState header={headerContent} />
 
   return (
-    <AppLayout header={headerContent}>
+    <AppLayout header={headerContent} mainClassName="gap-4 pt-4 pb-6">
       {lastUpdate && (
-        <div className="flex justify-end">
+        <div className="flex justify-center">
           <span className="max-w-full rounded-full border border-line bg-surface px-3 py-1.5 text-xs text-muted">
             Último registro: {lastUpdate}
           </span>
         </div>
       )}
 
-      <div className={lastUpdate ? 'mt-2' : 'mt-4'}>
-        <TabSelector activeTab={activeTab} onTabChange={setActiveTab} />
-      </div>
+      <TabSelector activeTab={activeTab} onTabChange={setActiveTab} />
 
       {error && (
         <div
           role="alert"
-          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger"
         >
           <span>{error}</span>
           <button
@@ -258,7 +256,7 @@ export function Progress({ onLogout }: ProgressProps) {
         </div>
       )}
 
-      <div className="mt-4 grid min-w-0 items-stretch gap-5">
+      <div className="grid min-w-0 items-stretch gap-4">
         <div className="min-w-0">
           {activeTab === 'Volumen' && <VolumeChartCard data={weeklyVolume} />}
           {activeTab === 'Intensidad %1RM' && (
@@ -282,9 +280,7 @@ export function Progress({ onLogout }: ProgressProps) {
         </div>
       </div>
 
-      <div className="mt-4">
-        <ProfileSection onDelete={handleDeleteAccount} email={user?.email} />
-      </div>
+      <ProfileSection onDelete={handleDeleteAccount} email={user?.email} />
 
       <RegisterWeightDialog
         open={isRegisterOpen}

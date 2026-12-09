@@ -3,7 +3,6 @@
   z-index: 2;
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
-  align-items: center;
+  align-items: start;
   gap: 1rem;
-  padding-bottom: 1.25rem;
 }

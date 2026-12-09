@@ -17,32 +17,34 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 > Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben.
 
 <!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=feature%2Ftest-indicator)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=fix%2Fcleanup-and-pending-fixes)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 84 | 84 | 0 | 0 | 0 | 1.0 s |
+| **✅ Correcto** | 91 | 91 | 0 | 0 | 0 | 1.6 s |
 
-- **Rama:** `feature/test-indicator` · **Commit:** [`80ffe9f`](https://github.com/wfhgdev/volumelab-frontend/commit/80ffe9fef05fcf095605f4fc638018cf99176017) · **Ejecución:** [#48160275894](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48160275894)
-- **Última actualización:** 08/12/2026 21:00 UTC
+- **Rama:** `fix/cleanup-and-pending-fixes` · **Commit:** [`354f8ea`](https://github.com/wfhgdev/volumelab-frontend/commit/354f8ea4ff31c248a31068f3432eda61c37b32d9) · **Ejecución:** [#48275987257](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48275987257)
+- **Última actualización:** 09/12/2026 09:57 UTC
 
 <details>
-<summary><strong>Resultados por módulo de test (19)</strong></summary>
+<summary><strong>Resultados por módulo de test (21)</strong></summary>
 
 | Módulo | Passed | Failed | Errores | Skipped | Duración |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
+| `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.1 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.2 s |
 | `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.9 s |
+| `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
 | `sessionNavigation` | 5 | 0 | 0 | 0 | 0.0 s |
@@ -81,13 +83,13 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 | Sección | Estado | Descripción |
 | --- | --- | --- |
-| **Autenticación** | ✅ | Registro con validación en cliente y errores por campo del backend, inicio y cierre de sesión. Sesión persistida con JWT. |
-| **Inicio** | ✅ | Saludo, sesiones públicas para descubrir, semana actual, últimas sesiones y búsqueda global. |
-| **Mesociclos** | ✅ | Listado y búsqueda, creación, detalle con semanas y sesiones, progreso de series y eliminación. |
-| **Semanas** | ✅ | Listado con filtro por mesociclo y búsqueda; creación, edición y eliminación mediante modal. |
-| **Sesiones** | ✅ | Listado de privadas y públicas, creación, edición de metadatos, registro de series, cierre y vista de solo lectura. |
-| **Progreso** | ✅ | Volumen, intensidad %1RM y series por músculo; peso corporal con registro; eliminación de cuenta. |
-| **Catálogo** | ✅ | Ejercicios y sesiones públicas con búsqueda y filtros; detalle, valoración, imágenes y creación de ejercicios. |
+| **Autenticación** | ✅ | Registro con validación en cliente y errores por campo devueltos por el backend, inicio de sesión y cierre de sesión. Sesión persistida con JWT. |
+| **Inicio** | ✅ | Saludo del usuario, semana actual, carruseles de sesiones (propias y públicas) y búsqueda global. |
+| **Mesociclos** | ✅ | Listado, búsqueda, creación, edición, eliminación y detalle de mesociclos con sus semanas y sesiones. |
+| **Semanas** | ✅ | Listado, filtros y búsqueda de semanas de entrenamiento; creación, edición y eliminación mediante modal. |
+| **Sesiones** | ✅ | Listado de sesiones privadas y públicas, creación de sesión, edición de metadatos, registro de series, exportación CSV/Excel, cierre de sesión y vista de solo lectura. |
+| **Progreso** | ✅ | Gráficas de volumen, 1RM por ejercicio, series por grupo muscular y peso corporal; registro de peso y eliminación de cuenta. |
+| **Catálogo** | ✅ | Búsqueda y filtros de ejercicios y sesiones públicas, detalle de ejercicio, creación de ejercicios, imágenes (posición inicial y final) y valoraciones. |
 
 Menú de navegación compartido: Inicio, Mesociclos, Semanas, Sesiones, Progreso, Catálogo, Buscar y Cerrar sesión.
 
@@ -165,8 +167,6 @@ Las variables `VITE_*` se incrustan en el bundle al compilar: no guardes secreto
 | `npm run test:ci` | Igual que `npm test`, y además genera el informe JUnit `test-results.xml` (agrupado por archivo de test). Es lo que ejecuta GitHub Actions. |
 | `npm run preview` | Sirve localmente el contenido de `dist/`. |
 
-> `package.json` define además `npm run seed:demo`, que apunta a `scripts/demoApi.mjs`. Ese archivo no existe en el repositorio, por lo que el comando falla (ver [Limitaciones](#limitaciones-conocidas-y-hoja-de-ruta)).
-
 ---
 
 ## Rutas de la aplicación
@@ -177,9 +177,10 @@ Centralizadas en `src/routes/paths.ts`, en `kebab-case`. Todas, salvo login y re
 | --- | --- | --- |
 | `/login` | `Login` | Inicio de sesión. |
 | `/register` | `Register` | Alta de usuario. |
-| `/home` | `Home` | Inicio: carruseles y búsqueda. |
-| `/planning` | `Mesocycles` | Mesociclos. |
-| `/training-weeks` | `TrainingWeeks` | Semanas de entrenamiento. |
+| `/forgot-password` | `ForgotPassword` | Pantalla informativa de recuperación de contraseña. |
+| `/home` | `Home` | Inicio: saludo, semana actual, carruseles y búsqueda. |
+| `/planning` | `Mesocycles` | Gestión de mesociclos (listado, alta, edición, borrado y detalle). |
+| `/training-weeks` | `TrainingWeeks` | Gestión de semanas de entrenamiento. |
 | `/active-session` | `Sessions` | Listado de sesiones (Privadas / Públicas). |
 | `/sessions/:sessionId` | `ActiveSession` | Detalle de una sesión: edición o solo lectura. |
 | `/catalog` | `Catalog` | Catálogo de ejercicios y sesiones públicas. |
@@ -337,10 +338,9 @@ Interfaz oscura con acento dorado, definida con variables CSS en `src/styles/ind
 | Autenticación | `POST /auth/login`, `POST /auth/register`, `GET /auth/me` |
 | Usuarios | `DELETE /app-users/{id}` |
 | Peso corporal | `GET/POST /weight-history/` |
-| Mesociclos | `GET/POST/DELETE /mesocycles/` (el servicio incluye `PUT`, sin uso en la interfaz) |
-| Semanas | `GET/POST/PUT/DELETE /training-weeks/`, con filtro `mesocycle_id` |
-| Sesiones | `GET/POST/PUT /workout-sessions/` con filtros `user_id` y `week_id`; `GET /workout-sessions/{id}/export` (servicio sin botón en la interfaz) |
-| Series | `GET/POST/PUT/DELETE /workout-sets/`, con filtro `session_id` |
+| Mesociclos y semanas | `GET/POST/PUT/DELETE /mesocycles/`, `GET/POST/PUT/DELETE /training-weeks/` |
+| Sesiones | `GET/POST/PUT /workout-sessions/`, `GET /workout-sessions/{id}`, `GET /workout-sessions/{id}/export` |
+| Series | `GET/POST/PUT/DELETE /workout-sets/` |
 | Ejercicios | `GET/POST/PUT/DELETE /workouts/`, `POST/DELETE /workouts/{id}/images[/{slot}]` |
 | Músculos | `GET /muscle-groups/`, `GET/POST/PUT/DELETE /muscle-workouts/` |
 | Valoraciones | `POST /workout-rates/upsert`, `GET /workout-rates/workout/{id}/score`, `GET /session-rates/session/{id}/score` |
@@ -378,32 +378,34 @@ El workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) se ejec
 El informe lo genera [`.github/scripts/junitByFileReporter.mjs`](.github/scripts/junitByFileReporter.mjs). El reporter JUnit incluido en Node marca todos los casos con `classname="test"`, sin el archivo, y no permitiría el desglose por módulo; este los agrupa por nombre de archivo (`mesocycles.test.ts` → `mesocycles`).
 
 La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=feature%2Ftest-indicator)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=fix%2Fcleanup-and-pending-fixes)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 84 | 84 | 0 | 0 | 0 | 1.0 s |
+| **✅ Correcto** | 91 | 91 | 0 | 0 | 0 | 1.6 s |
 
-- **Rama:** `feature/test-indicator` · **Commit:** [`80ffe9f`](https://github.com/wfhgdev/volumelab-frontend/commit/80ffe9fef05fcf095605f4fc638018cf99176017) · **Ejecución:** [#48160275894](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48160275894)
-- **Última actualización:** 08/12/2026 21:00 UTC
+- **Rama:** `fix/cleanup-and-pending-fixes` · **Commit:** [`354f8ea`](https://github.com/wfhgdev/volumelab-frontend/commit/354f8ea4ff31c248a31068f3432eda61c37b32d9) · **Ejecución:** [#48275987257](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48275987257)
+- **Última actualización:** 09/12/2026 09:57 UTC
 
 <details>
-<summary><strong>Resultados por módulo de test (19)</strong></summary>
+<summary><strong>Resultados por módulo de test (21)</strong></summary>
 
 | Módulo | Passed | Failed | Errores | Skipped | Duración |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
+| `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.1 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.2 s |
 | `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.9 s |
+| `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
 | `sessionNavigation` | 5 | 0 | 0 | 0 | 0.0 s |
@@ -477,26 +479,10 @@ Resumen de [`docs/codingStandards.md`](docs/codingStandards.md) (cumplimiento es
 
 ## Limitaciones conocidas y hoja de ruta
 
-**Funcionalidad**
-
-- **Recuperar contraseña:** el login enlaza a `/forgot-password` y la ruta está en `paths.ts`, pero no existe página ni ruta registrada: el enlace redirige a la entrada.
-- **Editar mesociclos:** `updateMesocycle` existe en el servicio, pero la interfaz solo permite crear y eliminar.
-- **Exportación de sesiones (CSV/Excel):** el servicio `exportWorkoutSession` y el endpoint existen, pero falta el botón.
-- **Auditoría y administración de usuarios** disponen de servicios y no de pantallas.
-
-**Deuda técnica**
-
-- **`npm run seed:demo`** apunta a `scripts/demoApi.mjs`, que no está en el repositorio: restaurar el script o quitar la entrada de `package.json`.
-- **Código sin uso:** `src/pages/upcoming/Upcoming.tsx` quedó huérfana al implementarse Mesociclos, y `AppLayout` conserva una rama de escritorio (`onLogout`/`userEmail`) que ninguna pantalla activa. La guía de estándares prohíbe el código muerto.
-- **Comentarios en el código:** `BodyWeightCard.tsx` contiene comentarios, contra la guía de estándares.
-- **Metadatos de `package.json`:** el nombre es `volumelab-atomic` y la versión `0.0.0`; conviene alinearlos con el proyecto y declarar `engines.node` (`>=22.18`).
-- **`docs/codingStandards.md`** menciona `api.js` y `.jsx`, aunque el proyecto es TypeScript; actualizarla.
-
-**Rendimiento y calidad**
-
-- **Tamaño del bundle:** `vite build` genera un único chunk de ~1,06 MB (≈318 kB gzip) y avisa del límite de 500 kB. Conviene dividir por ruta con `React.lazy`.
-- **Grandes historiales:** la búsqueda y varios listados recorren toda la paginación y filtran en cliente. Convendría añadir búsqueda y filtrado por propietario en el servidor.
-- **CI y pruebas:** el workflow actual solo ejecuta las pruebas; falta añadir `lint`, `typecheck` y `build`, y pruebas de componentes.
+- **Recuperación automática de contraseña:** `/forgot-password` muestra una pantalla informativa; falta el endpoint en backend para restablecimiento autoservicio por email.
+- **Rendimiento en grandes historiales:** la búsqueda y el listado recorren toda la paginación y filtran en cliente. Convendría añadir búsqueda y filtrado por propietario en el servidor.
+- **Calidad y CI:** añadir un workflow de GitHub Actions (`lint`, `typecheck`, `test`, `build`), pruebas de componentes y declarar `engines.node` (`>=22.18`) en `package.json`.
+- **Auditoría y administración de usuarios** disponen de servicios pero no de pantallas.
 
 ---
 

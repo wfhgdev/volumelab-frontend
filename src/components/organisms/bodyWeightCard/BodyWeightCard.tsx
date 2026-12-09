@@ -82,62 +82,55 @@ function addMonths(key: string, delta: number): string {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
-function groupWeights(
-  data: BodyWeightCardProps['data'],
-  range: Range,
-): ChartPoint[] {
-  const buckets = new Map<string, { sum: number; count: number }>()
-  const sorted = [...data].sort(
-    (first, second) =>
-      new Date(first.created_at).getTime() - new Date(second.created_at).getTime(),
-  )
+type WeightEntry = { weight_kg: WeightValue; created_at: string }
+type WeightBucket = { sum: number; count: number }
 
-  for (const entry of sorted) {
+function findLastWeightBeforeMonth(
+  sortedEntries: ReadonlyArray<WeightEntry>,
+  startMonthKey: string,
+): number | null {
+  let baseline: number | null = null
+  for (const entry of sortedEntries) {
     const value = toNumber(entry.weight_kg)
     if (value === null) continue
-    const date = new Date(`${entry.created_at.slice(0, 10)}T00:00:00Z`)
-    const key = bucketKey(date, range)
-    const bucket = buckets.get(key) ?? { sum: 0, count: 0 }
-    bucket.sum += value
-    bucket.count += 1
-    buckets.set(key, bucket)
-  }
-
-  // MONTH: show last 4 months, carry forward last known weight when no data
-  if (range === 'month') {
-    const now = new Date()
-    const currentKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`
-    const startKey = addMonths(currentKey, -3)
-    const windowKeys = [0, 1, 2, 3].map((i) => addMonths(startKey, i))
-
-    // baseline: last weight recorded before the window
-    let baseline: number | null = null
-    for (const entry of sorted) {
-      const value = toNumber(entry.weight_kg)
-      if (value === null) continue
-      const key = entry.created_at.slice(0, 7)
-      if (key < startKey) baseline = value
+    if (entry.created_at.slice(0, 7) < startMonthKey) {
+      baseline = value
     }
-
-    let carry = baseline
-    return windowKeys.map((key) => {
-      const bucket = buckets.get(key)
-      if (bucket) {
-        carry = Number((bucket.sum / bucket.count).toFixed(2))
-      }
-      // no bucket => keep carry (same weight)
-      if (carry === null) {
-        return { value: null, label: bucketLabel(key, range) }
-      }
-      return {
-        value: carry,
-        label: bucketLabel(key, range),
-        valueLabel: `${carry.toFixed(1)} kg`,
-      }
-    })
   }
+  return baseline
+}
 
-  // WEEK / YEAR: keep previous behavior
+function buildMonthlyCarriedWeightPoints(
+  sortedEntries: ReadonlyArray<WeightEntry>,
+  buckets: ReadonlyMap<string, WeightBucket>,
+): ChartPoint[] {
+  const now = new Date()
+  const currentKey = `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, '0')}`
+  const startKey = addMonths(currentKey, -3)
+  const windowKeys = [0, 1, 2, 3].map((offset) => addMonths(startKey, offset))
+
+  let carriedWeight = findLastWeightBeforeMonth(sortedEntries, startKey)
+
+  return windowKeys.map((key) => {
+    const bucket = buckets.get(key)
+    if (bucket) {
+      carriedWeight = Number((bucket.sum / bucket.count).toFixed(2))
+    }
+    if (carriedWeight === null) {
+      return { value: null, label: bucketLabel(key, 'month') }
+    }
+    return {
+      value: carriedWeight,
+      label: bucketLabel(key, 'month'),
+      valueLabel: `${carriedWeight.toFixed(1)} kg`,
+    }
+  })
+}
+
+function buildRecentBucketWeightPoints(
+  buckets: ReadonlyMap<string, WeightBucket>,
+  range: Exclude<Range, 'month'>,
+): ChartPoint[] {
   const keys = [...buckets.keys()].sort((first, second) => first.localeCompare(second))
   if (keys.length === 0) return []
 
@@ -161,27 +154,51 @@ function groupWeights(
   })
 }
 
+function sortWeightEntriesByDate(data: ReadonlyArray<WeightEntry>): WeightEntry[] {
+  return [...data].sort(
+    (first, second) =>
+      new Date(first.created_at).getTime() - new Date(second.created_at).getTime(),
+  )
+}
+
+function extractRecordedWeights(data: ReadonlyArray<WeightEntry>): number[] {
+  return sortWeightEntriesByDate(data)
+    .map((entry) => toNumber(entry.weight_kg))
+    .filter((value): value is number => value !== null)
+}
+
+function groupWeights(
+  data: BodyWeightCardProps['data'],
+  range: Range,
+): ChartPoint[] {
+  const buckets = new Map<string, WeightBucket>()
+  const sorted = sortWeightEntriesByDate(data)
+
+  for (const entry of sorted) {
+    const value = toNumber(entry.weight_kg)
+    if (value === null) continue
+    const date = new Date(`${entry.created_at.slice(0, 10)}T00:00:00Z`)
+    const key = bucketKey(date, range)
+    const bucket = buckets.get(key) ?? { sum: 0, count: 0 }
+    bucket.sum += value
+    bucket.count += 1
+    buckets.set(key, bucket)
+  }
+
+  if (range === 'month') {
+    return buildMonthlyCarriedWeightPoints(sorted, buckets)
+  }
+
+  return buildRecentBucketWeightPoints(buckets, range)
+}
+
 export function BodyWeightCard({ latestWeight, data, onRegister }: BodyWeightCardProps) {
   const [range, setRange] = useState<Range>('week')
   const chartData = useMemo(() => groupWeights(data, range), [data, range])
+  const recordedWeights = useMemo(() => extractRecordedWeights(data), [data])
 
-  // La tendencia se calcula con los registros reales, no con la gráfica: en
-  // modo «Mes» los meses sin datos heredan el peso anterior (carry) y
-  // comparar esos valores repetidos daría una tendencia falsa de 0.0 kg.
-  const recordedValues = useMemo(
-    () =>
-      [...data]
-        .sort(
-          (first, second) =>
-            new Date(first.created_at).getTime() - new Date(second.created_at).getTime(),
-        )
-        .map((entry) => toNumber(entry.weight_kg))
-        .filter((value): value is number => value !== null),
-    [data],
-  )
-
-  const latest = toNumber(latestWeight) ?? recordedValues[recordedValues.length - 1] ?? null
-  const previous = recordedValues.length > 1 ? recordedValues[recordedValues.length - 2] : null
+  const latest = toNumber(latestWeight) ?? recordedWeights[recordedWeights.length - 1] ?? null
+  const previous = recordedWeights.length > 1 ? recordedWeights[recordedWeights.length - 2] : null
   const trend = latest !== null && previous !== null ? latest - previous : null
 
   return (

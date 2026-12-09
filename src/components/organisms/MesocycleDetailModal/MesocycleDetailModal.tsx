@@ -4,6 +4,7 @@ import { Badge } from '@/components/atoms/badge/Badge'
 import { Button } from '@/components/atoms/button/Button'
 import { DeleteButton } from '@/components/atoms/DeleteButton/DeleteButton'
 import { FilterChip } from '@/components/atoms/FilterChip/FilterChip'
+import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { ProgressBar } from '@/components/atoms/progressBar/ProgressBar'
 import { Modal } from '@/components/molecules/Modal/Modal'
 import { SessionCard } from '@/components/molecules/SessionCard/SessionCard'
@@ -18,6 +19,7 @@ type MesocycleDetailModalProps = {
   mesocycle: Mesocycle | null
   isDeleting: boolean
   onClose: () => void
+  onEdit?: (mesocycle: Mesocycle) => void
   onDelete: (id: number) => Promise<void>
 }
 
@@ -46,7 +48,7 @@ function WeekSessions({ week, userId }: { week: TrainingWeek; userId: number }) 
   )
 }
 
-function MesocycleDetail({ mesocycle, isDeleting, onClose, onDelete, titleId }: Omit<MesocycleDetailModalProps, 'mesocycle'> & { mesocycle: Mesocycle; titleId: string }) {
+function MesocycleDetail({ mesocycle, isDeleting, onClose, onEdit, onDelete, titleId }: Omit<MesocycleDetailModalProps, 'mesocycle'> & { mesocycle: Mesocycle; titleId: string }) {
   const [selectedWeekId, setSelectedWeekId] = useState<number | null>(null)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
@@ -74,7 +76,34 @@ function MesocycleDetail({ mesocycle, isDeleting, onClose, onDelete, titleId }: 
       <header className="flex shrink-0 items-center gap-3 border-b border-divider p-4">
         {!isDeleting && <BackButton onClick={goBack} label={isConfirmingDelete ? 'Volver al detalle del mesociclo' : 'Volver a Mesociclos'} />}
         <h2 id={titleId} className="min-w-0 flex-1 break-words text-lg font-bold text-accent-light">{isConfirmingDelete ? 'Eliminar mesociclo' : mesocycle.name}</h2>
-        {!isConfirmingDelete && <DeleteButton label={`Eliminar mesociclo: ${mesocycle.name}`} onClick={() => setIsConfirmingDelete(true)} />}
+        {!isConfirmingDelete && (
+          <div className="flex shrink-0 items-center gap-2">
+            {onEdit && (
+              <IconButton
+                variant="surface"
+                size="sm"
+                ariaLabel={`Editar mesociclo: ${mesocycle.name}`}
+                onClick={() => onEdit(mesocycle)}
+              >
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+                </svg>
+              </IconButton>
+            )}
+            <DeleteButton label={`Eliminar mesociclo: ${mesocycle.name}`} onClick={() => setIsConfirmingDelete(true)} />
+          </div>
+        )}
       </header>
       {isConfirmingDelete ? <div className="min-h-0 overflow-y-auto p-5">
         <p className="text-base">¿Quieres eliminar «{mesocycle.name}»?</p>
