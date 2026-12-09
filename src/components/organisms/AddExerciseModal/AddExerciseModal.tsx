@@ -1,3 +1,4 @@
+import { SearchIcon } from '@/components/atoms/SearchIcon/SearchIcon'
 import { useMemo, useRef, useState } from 'react'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import {
@@ -91,21 +92,7 @@ function AddExerciseModalBody({ onClose, onSelectExercise }: AddExerciseModalBod
             onClick={handleToggleSearch}
             className={isSearchOpen ? '' : 'border border-line bg-surface-2 hover:bg-line'}
           >
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-              className="h-[18px] w-[18px]"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <line x1="20" y1="20" x2="16.65" y2="16.65" />
-            </svg>
+            <SearchIcon size={18} className="h-[18px] w-[18px]" />
           </IconButton>
 
           <IconButton

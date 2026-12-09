@@ -1,8 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { IconButton } from '@/components/atoms/IconButton/IconButton'
-import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
-import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
+import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useAsyncResource } from '@/hooks/useAsyncResource'
 import { createWeightEntry, loadProgress, sortWeightHistory } from '@/services/progressService'
@@ -19,10 +17,6 @@ import { OneRmChartCard } from '@/components/organisms/oneRmChartCard/OneRmChart
 import { MuscleSetsCard } from '@/components/organisms/muscleSetsCard/MuscleSetsCard'
 import { BodyWeightCard } from '@/components/organisms/bodyWeightCard/BodyWeightCard'
 import { PATHS } from '@/routes/paths'
-
-type ProgressProps = {
-  onLogout: () => void
-}
 
 function LoadingState({ header }: { header: ReactNode }) {
   return (
@@ -70,7 +64,7 @@ function TrainingChart({ data, tab }: { data: ProgressData; tab: string }) {
   )
 }
 
-export function Progress({ onLogout }: ProgressProps) {
+export function Progress() {
   const navigate = useNavigate()
   const { data, isLoading, error, reload, updateData } = useAsyncResource('progress', loadProgress)
   const [activeTab, setActiveTab] = useState('Volumen')
@@ -88,33 +82,7 @@ export function Progress({ onLogout }: ProgressProps) {
   }
 
   const headerContent = (
-    <PageHeader
-      title="Progreso"
-      leftAction={<NavigationMenu onLogout={onLogout} />}
-      rightAction={
-        <IconButton
-          variant="surface"
-          size="md"
-          ariaLabel="Buscar"
-          onClick={handleSearch}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <line x1="20" y1="20" x2="16.65" y2="16.65" />
-          </svg>
-        </IconButton>
-      }
-    />
+    <NavigationHeader title="Progreso" search={{ label: 'Buscar', onClick: handleSearch }} />
   )
 
   if (isLoading) return <LoadingState header={headerContent} />

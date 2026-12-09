@@ -1,10 +1,8 @@
 import { useRef, useState } from 'react'
 import { Button } from '@/components/atoms/button/Button'
 import { Card } from '@/components/atoms/card/Card'
-import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { MesocycleCard } from '@/components/molecules/MesocycleCard/MesocycleCard'
-import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
-import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
+import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
 import { SearchBar } from '@/components/molecules/SearchBar/SearchBar'
 import { CreateMesocycleModal } from '@/components/organisms/CreateMesocycleModal/CreateMesocycleModal'
 import { MesocycleDetailModal } from '@/components/organisms/MesocycleDetailModal/MesocycleDetailModal'
@@ -13,7 +11,7 @@ import { useMesocycles } from '@/hooks/useMesocycles'
 import type { Mesocycle } from '@/types/training'
 import { filterMesocycles } from '@/utils/mesocycles'
 
-export function Mesocycles({ onLogout }: { onLogout: () => void }) {
+export function Mesocycles() {
   const { data, error, isLoading, isSaving, reload, create, update, remove } = useMesocycles()
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -48,11 +46,18 @@ export function Mesocycles({ onLogout }: { onLogout: () => void }) {
     setEditingMesocycle(null)
   }
 
-  const header = <PageHeader title="Mesociclos" leftAction={<NavigationMenu onLogout={onLogout} />} rightAction={
-    <IconButton ref={searchTrigger} variant={isSearchOpen ? 'surface-accent' : 'surface'} size="md" ariaLabel={isSearchOpen ? 'Cerrar búsqueda de mesociclos' : 'Buscar mesociclos'} aria-expanded={isSearchOpen} aria-controls="mesocycles-search" onClick={() => isSearchOpen ? closeSearch() : setIsSearchOpen(true)}>
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4 4" /></svg>
-    </IconButton>
-  } />
+  const header = (
+    <NavigationHeader
+      title="Mesociclos"
+      search={{
+        label: isSearchOpen ? 'Cerrar búsqueda de mesociclos' : 'Buscar mesociclos',
+        expanded: isSearchOpen,
+        controls: 'mesocycles-search',
+        triggerRef: searchTrigger,
+        onClick: () => isSearchOpen ? closeSearch() : setIsSearchOpen(true),
+      }}
+    />
+  )
 
   return (
     <AppLayout header={header} mainClassName="gap-4 pt-5 pb-6" footer={data && <Button type="button" size="cta" onClick={openCreateModal}>+ Nuevo mesociclo</Button>}>

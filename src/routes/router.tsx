@@ -95,17 +95,17 @@ export function AppRouter({ isAuthenticated, onLoginSuccess, onLogout }: AppRout
           path={PATHS.FORGOT_PASSWORD}
           element={isAuthenticated ? <Navigate to={PATHS.HOME} replace /> : <ForgotPassword />}
         />
-        <Route element={<ProtectedRoute isAuthenticated={isAuthenticated} />}>
-          <Route path={PATHS.HOME} element={<Home onLogout={onLogout} />} />
-          <Route path={PATHS.PLANNING} element={<Mesocycles onLogout={onLogout} />} />
-          <Route path={PATHS.TRAINING_WEEKS} element={<TrainingWeeks onLogout={onLogout} />} />
-          <Route path={PATHS.CATALOG} element={<Catalog onLogout={onLogout} />} />
+        <Route element={<ProtectedRoute isAuthenticated={isAuthenticated} onLogout={onLogout} />}>
+          <Route path={PATHS.HOME} element={<Home />} />
+          <Route path={PATHS.PLANNING} element={<Mesocycles />} />
+          <Route path={PATHS.TRAINING_WEEKS} element={<TrainingWeeks />} />
+          <Route path={PATHS.CATALOG} element={<Catalog />} />
           <Route path={PATHS.CREATE_EXERCISE} element={<CreateExercise />} />
           <Route path={PATHS.EXERCISE_DETAIL} element={<ExerciseDetail />} />
-          <Route path={PATHS.ACTIVE_SESSION} element={<Sessions onLogout={onLogout} />} />
+          <Route path={PATHS.ACTIVE_SESSION} element={<Sessions />} />
           <Route path={PATHS.SESSION_DETAIL} element={<ActiveSession />} />
-          <Route path={PATHS.PROGRESS} element={<Progress onLogout={onLogout} />} />
-          <Route path={PATHS.ACCOUNT} element={<Account onLogout={onLogout} />} />
+          <Route path={PATHS.PROGRESS} element={<Progress />} />
+          <Route path={PATHS.ACCOUNT} element={<Account />} />
         </Route>
         <Route path="*" element={<Navigate to={entryPath} replace />} />
       </Routes>

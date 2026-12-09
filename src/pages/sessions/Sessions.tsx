@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/atoms/button/Button'
-import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { Card } from '@/components/atoms/card/Card'
-import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
-import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
+import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
 import { TabBar, type TabBarOption } from '@/components/molecules/TabBar/TabBar'
 import { SearchBar } from '@/components/molecules/SearchBar/SearchBar'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
@@ -23,10 +21,6 @@ import {
 } from '@/utils/sessionList'
 import { getSessionPath } from '@/utils/sessionNavigation'
 
-type SessionsProps = {
-  onLogout: () => void
-}
-
 type VisibilityFilter = SessionVisibility
 
 const VISIBILITY_TABS: ReadonlyArray<TabBarOption<VisibilityFilter>> = [
@@ -38,7 +32,7 @@ function getSessionDetailPath(sessionId: number): string {
   return getSessionPath(sessionId)
 }
 
-export function Sessions({ onLogout }: SessionsProps) {
+export function Sessions() {
   const navigate = useNavigate()
   const searchTriggerRef = useRef<HTMLButtonElement>(null)
   const [sessions, setSessions] = useState<WorkoutSession[]>([])
@@ -134,37 +128,15 @@ export function Sessions({ onLogout }: SessionsProps) {
   }
 
   const header = (
-    <PageHeader
+    <NavigationHeader
       title="Sesiones"
-      leftAction={
-        <NavigationMenu onLogout={onLogout} />
-      }
-      rightAction={
-        <IconButton
-          ref={searchTriggerRef}
-          variant={isSearchOpen ? 'surface-accent' : 'surface'}
-          size="md"
-          ariaLabel={isSearchOpen ? 'Cerrar búsqueda' : 'Buscar sesiones'}
-          aria-expanded={isSearchOpen}
-          aria-controls="sessions-search-bar"
-          onClick={handleToggleSearch}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <line x1="20" y1="20" x2="16.65" y2="16.65" />
-          </svg>
-        </IconButton>
-      }
+      search={{
+        label: isSearchOpen ? 'Cerrar búsqueda' : 'Buscar sesiones',
+        expanded: isSearchOpen,
+        controls: 'sessions-search-bar',
+        triggerRef: searchTriggerRef,
+        onClick: handleToggleSearch,
+      }}
     />
   )
 

@@ -1,30 +1,20 @@
+import { useLogout } from '@/context/logoutContext'
+import { SearchIcon } from '@/components/atoms/SearchIcon/SearchIcon'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
 import { UserGreeting } from '@/components/molecules/UserGreeting/UserGreeting'
 import './HomeHeader.css'
 
-type HomeHeaderProps = { name?: string; onSearch: () => void; onLogout: () => void }
+type HomeHeaderProps = { name?: string; onSearch: () => void }
 
-export function HomeHeader({ name, onSearch, onLogout }: HomeHeaderProps) {
+export function HomeHeader({ name, onSearch }: HomeHeaderProps) {
+  const onLogout = useLogout()
   return (
     <header className="home-header">
       <NavigationMenu onLogout={onLogout} />
       <UserGreeting name={name} />
       <IconButton variant="surface" size="md" ariaLabel="Buscar" onClick={onSearch}>
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.9"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <line x1="20" y1="20" x2="16.65" y2="16.65" />
-        </svg>
+        <SearchIcon />
       </IconButton>
     </header>
   )
