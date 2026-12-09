@@ -12,7 +12,6 @@ import {
   getAllMuscleGroups,
   getAllMuscleWorkouts,
   createWeightEntry,
-  type AppUser,
   type WeightHistory,
   type WorkoutSession,
   type WorkoutSet,
@@ -28,7 +27,6 @@ import { VolumeChartCard } from '@/components/organisms/volumeChartCard/VolumeCh
 import { OneRmChartCard } from '@/components/organisms/oneRmChartCard/OneRmChartCard'
 import { MuscleSetsCard } from '@/components/organisms/muscleSetsCard/MuscleSetsCard'
 import { BodyWeightCard } from '@/components/organisms/bodyWeightCard/BodyWeightCard'
-import { ProfileSection } from '@/components/molecules/profileSection/ProfileSection'
 import { PATHS } from '@/routes/paths'
 
 type ProgressProps = {
@@ -65,7 +63,7 @@ export function Progress({ onLogout }: ProgressProps) {
   const [muscleWorkouts, setMuscleWorkouts] = useState<MuscleWorkout[]>([])
   const [workoutSets, setWorkoutSets] = useState<WorkoutSet[]>([])
   const [sessions, setSessions] = useState<WorkoutSession[]>([])
-  const [user, setUser] = useState<AppUser | null>(null)
+  const [userId, setUserId] = useState(0)
   const [activeTab, setActiveTab] = useState('Volumen')
   const [isRegisterOpen, setIsRegisterOpen] = useState(false)
   const [loading, setLoading] = useState(true)
@@ -80,8 +78,6 @@ export function Progress({ onLogout }: ProgressProps) {
           new Date(weightHistory[weightHistory.length - 1].created_at),
         )
       : null
-
-  const userId = user?.id ?? 0
 
   const oneRmExercises = useMemo(
     () => workouts.map((workout) => ({ id: workout.id, name: workout.name })),
@@ -155,7 +151,7 @@ export function Progress({ onLogout }: ProgressProps) {
         setMuscleWorkouts(mw)
         setWorkoutSets(sets)
         setSessions(sessionsData)
-        setUser(currentUser)
+        setUserId(currentUser.id)
       } catch (err) {
         console.error('Error cargando progreso:', err)
         if (isActive) setError('No se pudo cargar tu progreso. Inténtalo de nuevo.')
@@ -267,8 +263,6 @@ export function Progress({ onLogout }: ProgressProps) {
           />
         </div>
       </div>
-
-      <ProfileSection accountPath={PATHS.ACCOUNT} email={user?.email} />
 
       <RegisterWeightDialog
         open={isRegisterOpen}
