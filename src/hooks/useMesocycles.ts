@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
-import { createMesocycle, deleteMesocycle } from '@/services/mesocycleService'
+import { createMesocycle, deleteMesocycle, updateMesocycle } from '@/services/mesocycleService'
 import { loadMesocycleDashboard } from '@/services/mesocycleDashboardService'
-import type { MesocycleCreate } from '@/types/training'
+import type { MesocycleCreate, MesocycleUpdate } from '@/types/training'
 import { sortMesocyclesForPicker } from '@/utils/sessionMetadata'
 import { useAsyncResource } from './useAsyncResource'
 
@@ -31,6 +31,29 @@ export function useMesocycles() {
     }
   }, [data, updateData])
 
+  const update = useCallback(async (id: number, payload: MesocycleUpdate) => {
+    if (!data?.mesocycles.some((mesocycle) => mesocycle.id === id)) {
+      throw new Error('No puedes editar este mesociclo.')
+    }
+    if (mutationInFlight.current) throw new Error('Espera a que termine la operación actual.')
+    mutationInFlight.current = true
+    setIsSaving(true)
+    try {
+      const updated = await updateMesocycle(id, payload)
+      updateData((current) => ({
+        ...current,
+        mesocycles: sortMesocyclesForPicker([
+          ...current.mesocycles.filter((mesocycle) => mesocycle.id !== updated.id),
+          updated,
+        ]),
+      }))
+      return updated
+    } finally {
+      mutationInFlight.current = false
+      setIsSaving(false)
+    }
+  }, [data, updateData])
+
   const remove = useCallback(async (id: number) => {
     if (!data?.mesocycles.some((mesocycle) => mesocycle.id === id)) throw new Error('No puedes eliminar este mesociclo.')
     if (mutationInFlight.current) throw new Error('Espera a que termine la operación actual.')
@@ -48,5 +71,5 @@ export function useMesocycles() {
     }
   }, [data, updateData])
 
-  return { ...resource, isSaving, create, remove }
+  return { ...resource, isSaving, create, update, remove }
 }
