@@ -1,24 +1,18 @@
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
-import { fileURLToPath } from 'node:url'
 import { AxiosError, type AxiosInstance } from 'axios'
-import { createServer, type ViteDevServer } from 'vite'
+import type { ViteDevServer } from 'vite'
+import { createServiceTestServer } from './helpers/serviceTestServer.ts'
 
 let server: ViteDevServer
 let api: AxiosInstance
 let progress: typeof import('../src/services/progressService.ts')
 
 before(async () => {
-  server = await createServer({
-    configFile: false,
-    envDir: false,
-    resolve: { alias: { '@': fileURLToPath(new URL('../src', import.meta.url)) } },
-    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-    optimizeDeps: { noDiscovery: true },
-  })
-  api = (await server.ssrLoadModule('/src/services/api.ts')).default
+  const fixture = await createServiceTestServer()
+  server = fixture.server
+  api = fixture.api
   progress = await server.ssrLoadModule('/src/services/progressService.ts') as typeof progress
-  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => null } })
 })
 
 after(async () => { await server?.close() })
