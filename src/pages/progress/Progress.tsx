@@ -187,7 +187,7 @@ export function Progress({ onLogout }: ProgressProps) {
   const headerContent = (
     <PageHeader
       title="Progreso"
-      leftAction={<NavigationMenu onSearch={handleSearch} onLogout={onLogout} />}
+      leftAction={<NavigationMenu onLogout={onLogout} />}
       rightAction={
         <IconButton
           variant="surface"

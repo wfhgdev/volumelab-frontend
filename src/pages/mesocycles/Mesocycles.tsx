@@ -48,7 +48,7 @@ export function Mesocycles({ onLogout }: { onLogout: () => void }) {
     setEditingMesocycle(null)
   }
 
-  const header = <PageHeader title="Mesociclos" leftAction={<NavigationMenu onLogout={onLogout} onSearch={() => setIsSearchOpen(true)} />} rightAction={
+  const header = <PageHeader title="Mesociclos" leftAction={<NavigationMenu onLogout={onLogout} />} rightAction={
     <IconButton ref={searchTrigger} variant={isSearchOpen ? 'surface-accent' : 'surface'} size="md" ariaLabel={isSearchOpen ? 'Cerrar búsqueda de mesociclos' : 'Buscar mesociclos'} aria-expanded={isSearchOpen} aria-controls="mesocycles-search" onClick={() => isSearchOpen ? closeSearch() : setIsSearchOpen(true)}>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m16.5 16.5 4 4" /></svg>
     </IconButton>

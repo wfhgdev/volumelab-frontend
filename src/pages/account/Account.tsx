@@ -1,5 +1,4 @@
 import { useId, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/atoms/button/Button'
 import { Card } from '@/components/atoms/card/Card'
 import { DeleteAccountButton } from '@/components/atoms/deleteAccountButton/DeleteAccountButton'
@@ -9,11 +8,9 @@ import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
 import { AccountProfileForm } from '@/components/organisms/AccountProfileForm/AccountProfileForm'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 import { useAccount } from '@/hooks/useAccount'
-import { PATHS } from '@/routes/paths'
 import { formatSessionDate } from '@/utils/homeData'
 
 export function Account({ onLogout }: { onLogout: () => void }) {
-  const navigate = useNavigate()
   const { user, isLoading, error, reload, operation, save, remove } = useAccount()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -33,7 +30,7 @@ export function Account({ onLogout }: { onLogout: () => void }) {
     <AppLayout
       mainClassName="gap-4 py-6"
       header={<PageHeader title="Mi cuenta" leftAction={
-        <NavigationMenu onLogout={onLogout} onSearch={() => navigate(PATHS.CATALOG)} />
+        <NavigationMenu onLogout={onLogout} />
       } />}
     >
       {isLoading && <p role="status" className="py-8 text-center text-sm text-muted">Cargando tu cuenta…</p>}

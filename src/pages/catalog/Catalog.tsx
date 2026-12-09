@@ -326,10 +326,7 @@ export function Catalog({ onLogout }: CatalogProps) {
     <PageHeader
       title="Catálogo"
       leftAction={
-        <NavigationMenu
-          onSearch={() => setIsSearchOpen(true)}
-          onLogout={onLogout}
-        />
+        <NavigationMenu onLogout={onLogout} />
       }
       rightAction={
         <IconButton

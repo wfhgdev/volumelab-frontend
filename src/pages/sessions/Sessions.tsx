@@ -137,10 +137,7 @@ export function Sessions({ onLogout }: SessionsProps) {
     <PageHeader
       title="Sesiones"
       leftAction={
-        <NavigationMenu
-          onSearch={() => setIsSearchOpen(true)}
-          onLogout={onLogout}
-        />
+        <NavigationMenu onLogout={onLogout} />
       }
       rightAction={
         <IconButton
