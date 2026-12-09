@@ -21,10 +21,10 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 95 | 95 | 0 | 0 | 0 | 1.2 s |
+| **✅ Correcto** | 95 | 95 | 0 | 0 | 0 | 1.1 s |
 
-- **Rama:** `feature/account-management` · **Commit:** [`7130376`](https://github.com/wfhgdev/volumelab-frontend/commit/7130376ee5277217c180479535018150e756f017) · **Ejecución:** [#48278256218](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48278256218)
-- **Última actualización:** 09/12/2026 10:10 UTC
+- **Rama:** `feature/account-management` · **Commit:** [`17ae690`](https://github.com/wfhgdev/volumelab-frontend/commit/17ae6902ca961a2a4225a22fb8f47befe5a739e6) · **Ejecución:** [#48289621853](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48289621853)
+- **Última actualización:** 09/12/2026 11:16 UTC
 
 <details>
 <summary><strong>Resultados por módulo de test (22)</strong></summary>
@@ -40,11 +40,11 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
 | `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.1 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.6 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
@@ -52,7 +52,7 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `trainingWeeks` | 6 | 0 | 0 | 0 | 0.0 s |
 | `weeklyOneRm` | 3 | 0 | 0 | 0 | 0.0 s |
 | `weeklySets` | 4 | 0 | 0 | 0 | 0.0 s |
-| `workoutImages` | 7 | 0 | 0 | 0 | 0.1 s |
+| `workoutImages` | 7 | 0 | 0 | 0 | 0.0 s |
 
 </details>
 <!-- TEST-RESULTS:END -->
@@ -383,10 +383,10 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 95 | 95 | 0 | 0 | 0 | 1.2 s |
+| **✅ Correcto** | 95 | 95 | 0 | 0 | 0 | 1.1 s |
 
-- **Rama:** `feature/account-management` · **Commit:** [`7130376`](https://github.com/wfhgdev/volumelab-frontend/commit/7130376ee5277217c180479535018150e756f017) · **Ejecución:** [#48278256218](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48278256218)
-- **Última actualización:** 09/12/2026 10:10 UTC
+- **Rama:** `feature/account-management` · **Commit:** [`17ae690`](https://github.com/wfhgdev/volumelab-frontend/commit/17ae6902ca961a2a4225a22fb8f47befe5a739e6) · **Ejecución:** [#48289621853](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48289621853)
+- **Última actualización:** 09/12/2026 11:16 UTC
 
 <details>
 <summary><strong>Resultados por módulo de test (22)</strong></summary>
@@ -402,11 +402,11 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
 | `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.1 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.6 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
@@ -414,7 +414,7 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 | `trainingWeeks` | 6 | 0 | 0 | 0 | 0.0 s |
 | `weeklyOneRm` | 3 | 0 | 0 | 0 | 0.0 s |
 | `weeklySets` | 4 | 0 | 0 | 0 | 0.0 s |
-| `workoutImages` | 7 | 0 | 0 | 0 | 0.1 s |
+| `workoutImages` | 7 | 0 | 0 | 0 | 0.0 s |
 
 </details>
 <!-- TEST-RESULTS:END -->`:
