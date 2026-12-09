@@ -13,7 +13,7 @@ import {
 } from '@/services/workoutSessionService'
 import {
   deleteWorkoutSet,
-  listWorkoutSets,
+  listSessionSets,
   updateWorkoutSet,
 } from '@/services/workoutSetService'
 import { useSaveSessionSets } from '@/hooks/useSaveSessionSets'
@@ -44,7 +44,6 @@ import {
 } from '@/utils/activeSessionStorage'
 import { persistWorkoutSet } from '@/utils/setPersistence'
 
-const SETS_LIMIT = 500
 const WEIGHT_HISTORY_LIMIT = 100
 const DEFAULT_SESSION_TITLE = 'Sesión de entrenamiento'
 
@@ -132,15 +131,6 @@ async function loadWorkoutsMap(
     }
   }
   return map
-}
-
-async function loadSessionSets(sessionId: number, signal: AbortSignal): Promise<WorkoutSet[]> {
-  const sets: WorkoutSet[] = []
-  for (let skip = 0; ; skip += SETS_LIMIT) {
-    const page = await listWorkoutSets({ session_id: sessionId, skip, limit: SETS_LIMIT }, { signal })
-    sets.push(...page)
-    if (page.length < SETS_LIMIT) return sets
-  }
 }
 
 function updateGroupRow(
@@ -264,7 +254,7 @@ export function useActiveSession({
         const isEditable = canEditSession(targetSession, user.id)
         const [subtitleInfo, sets] = await Promise.all([
           targetSession.user_id === user.id ? resolveSubtitleInfo(targetSession.week_id, signal) : Promise.resolve(null),
-          loadSessionSets(targetSession.id, signal),
+          listSessionSets(targetSession.id, signal),
         ])
 
         const exerciseIds = sets.map((item) => item.exercise_id)

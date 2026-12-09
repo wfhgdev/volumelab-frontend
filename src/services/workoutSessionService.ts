@@ -14,10 +14,11 @@ import {
 } from '@/utils/activeSession'
 import { canEditSession } from '@/utils/sessionNavigation'
 import api from './api'
+import { collectPages, iteratePages } from './pagination'
 import { getCurrentUser } from './authService'
 import { createCrudService, runRequest, ServiceError, type RequestOptions } from './serviceHelper'
 import { listWeightHistory } from './weightHistoryService'
-import { createWorkoutSet, listWorkoutSets } from './workoutSetService'
+import { createWorkoutSet, listSessionSets } from './workoutSetService'
 
 const workoutSessionCrud = createCrudService<
   WorkoutSession,
@@ -52,89 +53,34 @@ export function exportWorkoutSession(
   )
 }
 
-const SESSION_PAGE_SIZE = 500
-
-export async function listOwnSessionIds(
-  userId: number,
-  options?: RequestOptions,
-): Promise<Set<number>> {
-  const ownSessionIds = new Set<number>()
-  let skip = 0
-
-  while (true) {
-    const page = await workoutSessionCrud.list(
-      { user_id: userId, skip, limit: SESSION_PAGE_SIZE },
-      options,
-    )
-    for (const session of page) {
-      if (session.user_id === userId) {
-        ownSessionIds.add(session.id)
-      }
-    }
-    if (page.length < SESSION_PAGE_SIZE) {
-      break
-    }
-    skip += SESSION_PAGE_SIZE
-  }
-
-  return ownSessionIds
+export async function listOwnWorkoutSessions(userId: number, options?: RequestOptions): Promise<WorkoutSession[]> {
+  const sessions = await collectPages(
+    (page, request) => listWorkoutSessions({ ...page, user_id: userId }, request),
+    options?.signal,
+  )
+  const ownSessions = sessions.filter((session) => session.user_id === userId)
+  return [...new Map(ownSessions.map((session) => [session.id, session])).values()]
 }
 
-export async function listOwnWorkoutSessions(
-  userId: number,
-  options?: RequestOptions,
-): Promise<WorkoutSession[]> {
-  const sessionsById = new Map<number, WorkoutSession>()
-  let skip = 0
-
-  while (true) {
-    const page = await workoutSessionCrud.list(
-      { user_id: userId, skip, limit: SESSION_PAGE_SIZE },
-      options,
-    )
-    for (const session of page) {
-      if (session.user_id === userId) {
-        sessionsById.set(session.id, session)
-      }
-    }
-    if (page.length < SESSION_PAGE_SIZE) {
-      break
-    }
-    skip += page.length
-  }
-
-  return [...sessionsById.values()]
+export async function listOwnSessionIds(userId: number, options?: RequestOptions): Promise<Set<number>> {
+  const sessions = await listOwnWorkoutSessions(userId, options)
+  return new Set(sessions.map((session) => session.id))
 }
 
-export async function findLatestOpenSession(
-  userId: number,
-  options?: RequestOptions,
-): Promise<WorkoutSession | null> {
-  let skip = 0
-
-  while (true) {
-    const page = await workoutSessionCrud.list(
-      { user_id: userId, status: 'ABIERTO', skip, limit: SESSION_PAGE_SIZE },
-      options,
-    )
-    const match = page.find(
-      (session) => session.user_id === userId && session.status === 'ABIERTO',
-    )
-    if (match) {
-      return match
-    }
-    if (page.length < SESSION_PAGE_SIZE) {
-      break
-    }
-    skip += SESSION_PAGE_SIZE
+export async function findLatestOpenSession(userId: number, options?: RequestOptions): Promise<WorkoutSession | null> {
+  const pages = iteratePages(
+    (page, request) => listWorkoutSessions({ ...page, user_id: userId, status: 'ABIERTO' }, request),
+    options?.signal,
+  )
+  for await (const sessions of pages) {
+    const match = sessions.find((session) => session.user_id === userId && session.status === 'ABIERTO')
+    if (match) return match
   }
-
   return null
 }
 
 const DEFAULT_SESSION_TITLE = 'Sesión de entrenamiento'
 const WEIGHT_HISTORY_LIMIT = 100
-const SESSION_SETS_LIMIT = 500
 
 export type AddExerciseToSessionResult = {
   session: WorkoutSession
@@ -179,7 +125,7 @@ export async function addExerciseToActiveSession(
 
   const existingSets = createdNewSession
     ? []
-    : await listWorkoutSets({ session_id: session.id, limit: SESSION_SETS_LIMIT })
+    : await listSessionSets(session.id)
 
   const { exerciseOrder, setNumber, isAdditionalSet } = resolveNextSetPosition(
     existingSets,
