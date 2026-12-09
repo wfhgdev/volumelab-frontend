@@ -1,36 +1,22 @@
 import { useCallback, useEffect, useState } from 'react'
-import { getCurrentUser } from '@/services/authService'
-import { listMuscleGroups } from '@/services/muscleGroupService'
-import { listMuscleWorkouts } from '@/services/muscleWorkoutService'
+import { loadExerciseDetail } from '@/services/exerciseDetailService'
 import { getErrorStatus, isRequestCanceled } from '@/services/serviceHelper'
 import {
-  getOptionalUserWorkoutRate,
   getWorkoutScore,
   upsertWorkoutRate,
 } from '@/services/workoutRateService'
 import {
   deleteWorkout,
   deleteWorkoutImage,
-  getWorkout,
   uploadWorkoutImages,
 } from '@/services/workoutService'
-import { listOwnSessionIds } from '@/services/workoutSessionService'
-import { listWorkoutSets } from '@/services/workoutSetService'
 import type { WorkoutImageSlot } from '@/types/catalog'
 import type { WorkoutImageSelection } from '@/types/createExercise'
 import type { ExerciseDetailData } from '@/types/exerciseDetail'
 import {
-  calculatePersonalBest,
-  canDeleteExercise,
-  mapMuscleBreakdown,
-} from '@/utils/exerciseDetail'
-import {
-  canManageWorkoutImages,
   hasPendingWorkoutImages,
   validateWorkoutImageFile,
 } from '@/utils/workoutImages'
-
-const LIST_LIMIT = 500
 
 type ResolvedDetailState = {
   key: string
@@ -78,58 +64,11 @@ export function useExerciseDetail(exerciseId: number | null) {
     const targetExerciseId = exerciseId
     const currentKey = requestKey
 
-    async function loadExerciseDetail() {
+    async function load() {
       try {
-        const userContextPromise = getCurrentUser({ signal }).then(async (user) => {
-          const [userRateRecord, ownSessionIds] = await Promise.all([
-            getOptionalUserWorkoutRate(targetExerciseId, user.id, { signal }),
-            listOwnSessionIds(user.id, { signal }),
-          ])
-          return {
-            user,
-            userRate: userRateRecord?.rate ?? 0,
-            ownSessionIds,
-          }
-        })
-
-        const [workout, muscleAssociations, muscleGroups, score, sets, userContext] =
-          await Promise.all([
-            getWorkout(targetExerciseId, { signal }),
-            listMuscleWorkouts({ workout_id: targetExerciseId, limit: LIST_LIMIT }, { signal }),
-            listMuscleGroups({ limit: LIST_LIMIT }, { signal }),
-            getWorkoutScore(targetExerciseId, { signal }),
-            listWorkoutSets({ exercise_id: targetExerciseId, limit: LIST_LIMIT }, { signal }),
-            userContextPromise,
-          ])
-
-        if (signal.aborted) {
-          return
-        }
-
-        const muscles = mapMuscleBreakdown(muscleAssociations, muscleGroups)
-        const personalBest = calculatePersonalBest(
-          sets,
-          userContext.ownSessionIds,
-          workout.type,
-        )
-
-        setResolved({
-          key: currentKey,
-          data: {
-            workout,
-            muscles,
-            averageRate: score.avg_rate,
-            totalRates: score.total_rates,
-            userRate: userContext.userRate,
-            personalBest,
-            canRate: workout.public && workout.state,
-            canDelete: canDeleteExercise(workout, userContext.user),
-            canManageImages: canManageWorkoutImages(workout, userContext.user),
-            exerciseType: workout.type,
-          },
-          error: null,
-          isNotFound: false,
-        })
+        const data = await loadExerciseDetail(targetExerciseId, signal)
+        if (signal.aborted) return
+        setResolved({ key: currentKey, data, error: null, isNotFound: false })
       } catch (err) {
         if (isRequestCanceled(err) || signal.aborted) {
           return
@@ -155,7 +94,7 @@ export function useExerciseDetail(exerciseId: number | null) {
       }
     }
 
-    void loadExerciseDetail()
+    void load()
 
     return () => {
       controller.abort()
