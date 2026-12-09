@@ -126,11 +126,11 @@ export function Sessions() {
   const header = (
     <NavigationHeader
       title="Sesiones"
+      searchButtonRef={searchTriggerRef}
       search={{
         label: isSearchOpen ? 'Cerrar búsqueda' : 'Buscar sesiones',
         expanded: isSearchOpen,
         controls: 'sessions-search-bar',
-        triggerRef: searchTriggerRef,
         onClick: handleToggleSearch,
       }}
     />

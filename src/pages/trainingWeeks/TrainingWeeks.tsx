@@ -150,11 +150,11 @@ export function TrainingWeeks() {
   const headerContent = (
     <NavigationHeader
       title="Semanas"
+      searchButtonRef={searchTriggerRef}
       search={{
         label: isSearchOpen ? 'Cerrar búsqueda' : 'Buscar semanas',
         expanded: isSearchOpen,
         controls: 'training-weeks-search-bar',
-        triggerRef: searchTriggerRef,
         onClick: handleToggleSearch,
       }}
     />

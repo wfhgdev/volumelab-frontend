@@ -319,11 +319,11 @@ export function Catalog() {
   const headerContent = (
     <NavigationHeader
       title="Catálogo"
+      searchButtonRef={searchTriggerRef}
       search={{
         label: isSearchOpen ? 'Cerrar búsqueda' : searchLabel,
         expanded: isSearchOpen,
         controls: 'catalog-search-bar',
-        triggerRef: searchTriggerRef,
         onClick: handleToggleSearch,
       }}
     />

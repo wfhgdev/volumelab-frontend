@@ -44,7 +44,10 @@ async function openSession({ owner = 7, isPublic = false, closed = false, missin
       createWorkoutSession: mutation, updateWorkoutSession: mutation,
     },
     '@/services/workoutSetService': {
-      listWorkoutSets: async ({ skip, limit }: { skip: number; limit: number }) => sets.slice(skip, skip + limit),
+      listSessionSets: async (sessionId: number) => {
+        assert.equal(sessionId, id)
+        return sets
+      },
       createWorkoutSet: mutation, deleteWorkoutSet: mutation, updateWorkoutSet: mutation,
     },
   }

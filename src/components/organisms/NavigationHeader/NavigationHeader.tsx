@@ -10,10 +10,15 @@ type SearchAction = {
   onClick: () => void
   expanded?: boolean
   controls?: string
-  triggerRef?: Ref<HTMLButtonElement>
 }
 
-export function NavigationHeader({ title, search }: { title: string; search?: SearchAction }) {
+type NavigationHeaderProps = {
+  title: string
+  search?: SearchAction
+  searchButtonRef?: Ref<HTMLButtonElement>
+}
+
+export function NavigationHeader({ title, search, searchButtonRef }: NavigationHeaderProps) {
   const logout = useLogout()
   return (
     <PageHeader
@@ -21,7 +26,7 @@ export function NavigationHeader({ title, search }: { title: string; search?: Se
       leftAction={<NavigationMenu onLogout={logout} />}
       rightAction={search && (
         <IconButton
-          ref={search.triggerRef}
+          ref={searchButtonRef}
           variant={search.expanded ? 'surface-accent' : 'surface'}
           size="md"
           ariaLabel={search.label}

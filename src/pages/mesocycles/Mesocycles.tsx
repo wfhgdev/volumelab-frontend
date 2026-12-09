@@ -49,11 +49,11 @@ export function Mesocycles() {
   const header = (
     <NavigationHeader
       title="Mesociclos"
+      searchButtonRef={searchTrigger}
       search={{
         label: isSearchOpen ? 'Cerrar búsqueda de mesociclos' : 'Buscar mesociclos',
         expanded: isSearchOpen,
         controls: 'mesocycles-search',
-        triggerRef: searchTrigger,
         onClick: () => isSearchOpen ? closeSearch() : setIsSearchOpen(true),
       }}
     />

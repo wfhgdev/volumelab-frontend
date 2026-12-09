@@ -7,6 +7,8 @@ import { collectPages } from '../src/services/pagination.ts'
 import { sortMesocyclesForPicker } from '../src/utils/sessionMetadata.ts'
 import { summarizeMesocycleSessions } from '../src/utils/mesocycles.ts'
 
+import { createServiceTestServer } from './helpers/serviceTestServer.ts'
+
 const require = createRequire(import.meta.url)
 type DashboardService = typeof import('../src/services/mesocycleDashboardService.ts')
 
@@ -52,21 +54,31 @@ test('detail loads every week scoped to its mesocycle, without including foreign
   assert.ok(result.every((week) => week.mesocycle_id === 1))
 })
 
-test('weekly sessions load all sets and never query the sets of a foreign session', async () => {
+test('weekly sessions load all sets and never query the sets of a foreign session', async (context) => {
   const sets = Array.from({ length: 501 }, (_, index) => ({ session_id: 10, exercise_id: index % 2, completed: index < 400 }))
   const setPages: number[] = []
-  const service = loadService({
-    './workoutSessionService': { listWorkoutSessions: async ({ user_id, week_id }: { user_id: number; week_id: number }) => {
+  const { server, api } = await createServiceTestServer()
+  context.after(() => server.close())
+  const service = await server.ssrLoadModule('/src/services/mesocycleDashboardService.ts') as DashboardService
+  api.defaults.adapter = async (config) => {
+    const { user_id, week_id, session_id, skip, limit } = config.params
+    let data: unknown
+    if (config.url === '/workout-sessions/') {
       assert.equal(user_id, 7)
       assert.equal(week_id, 2)
-      return [{ id: 10, user_id: 7, week_id: 2, session_date: '2026-12-08' }, { id: 11, user_id: 8, week_id: 2 }, { id: 12, user_id: 7, week_id: 3 }]
-    } },
-    './workoutSetService': { listWorkoutSets: async ({ session_id, skip, limit }: { session_id: number; skip: number; limit: number }) => {
+      data = [
+        { id: 10, user_id: 7, week_id: 2, session_date: '2026-12-08' },
+        { id: 11, user_id: 8, week_id: 2 },
+        { id: 12, user_id: 7, week_id: 3 },
+      ]
+    } else {
+      assert.equal(config.url, '/workout-sets/')
       assert.equal(session_id, 10)
       setPages.push(skip)
-      return sets.slice(skip, skip + limit)
-    } },
-  })
+      data = sets.slice(skip, skip + limit)
+    }
+    return { data, status: 200, statusText: 'OK', headers: {}, config }
+  }
   const result = await service.loadMesocycleWeekSessions(7, 2, new AbortController().signal)
   assert.equal(result.length, 1)
   assert.equal(result[0].exerciseCount, 2)
