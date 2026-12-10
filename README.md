@@ -17,14 +17,14 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 > Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben. La fecha de «Última actualización» se muestra en hora de Madrid (`Europe/Madrid`, con CET/CEST según la época del año).
 
 <!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=feature%2Festado-pruebas-horario-madrid)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 2.9 s |
+| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 3.0 s |
 
-- **Rama:** `main` · **Commit:** [`deb052e`](https://github.com/wfhgdev/volumelab-frontend/commit/deb052ed55f01f440c9e3c6a1301a92fb7774759) · **Ejecución:** [#48519267888](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48519267888)
-- **Última actualización:** 10/12/2026 09:54 UTC
+- **Rama:** `feature/estado-pruebas-horario-madrid` · **Commit:** [`cef75be`](https://github.com/wfhgdev/volumelab-frontend/commit/cef75be65c3d0d380f327477f852bb5c37c55eab) · **Ejecución:** [#48523340476](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48523340476)
+- **Última actualización:** 10/12/2026 11:17 CET
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
