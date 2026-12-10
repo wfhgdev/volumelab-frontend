@@ -10,7 +10,7 @@ const Account = lazy(() =>
   import('@/pages/account/Account').then((module) => ({ default: module.Account })),
 )
 const ActiveSession = lazy(() =>
-  import('@/pages/activeSession/ActiveSession').then((module) => ({
+  import('@/pages/active-session/ActiveSession').then((module) => ({
     default: module.ActiveSession,
   })),
 )
@@ -18,17 +18,17 @@ const Catalog = lazy(() =>
   import('@/pages/catalog/Catalog').then((module) => ({ default: module.Catalog })),
 )
 const CreateExercise = lazy(() =>
-  import('@/pages/createExercise/CreateExercise').then((module) => ({
+  import('@/pages/create-exercise/CreateExercise').then((module) => ({
     default: module.CreateExercise,
   })),
 )
 const ExerciseDetail = lazy(() =>
-  import('@/pages/exerciseDetail/ExerciseDetail').then((module) => ({
+  import('@/pages/exercise-detail/ExerciseDetail').then((module) => ({
     default: module.ExerciseDetail,
   })),
 )
 const ForgotPassword = lazy(() =>
-  import('@/pages/forgotPassword/ForgotPassword').then((module) => ({
+  import('@/pages/forgot-password/ForgotPassword').then((module) => ({
     default: module.ForgotPassword,
   })),
 )
@@ -51,7 +51,7 @@ const Sessions = lazy(() =>
   import('@/pages/sessions/Sessions').then((module) => ({ default: module.Sessions })),
 )
 const TrainingWeeks = lazy(() =>
-  import('@/pages/trainingWeeks/TrainingWeeks').then((module) => ({
+  import('@/pages/training-weeks/TrainingWeeks').then((module) => ({
     default: module.TrainingWeeks,
   })),
 )
