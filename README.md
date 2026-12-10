@@ -14,17 +14,17 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 ## Estado de los tests
 
-> Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben.
+> Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben. La fecha de «Última actualización» se muestra en hora de Madrid (`Europe/Madrid`, con CET/CEST según la época del año).
 
 <!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=feature%2Festado-pruebas-horario-madrid)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 2.9 s |
+| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 3.0 s |
 
-- **Rama:** `main` · **Commit:** [`deb052e`](https://github.com/wfhgdev/volumelab-frontend/commit/deb052ed55f01f440c9e3c6a1301a92fb7774759) · **Ejecución:** [#48519267888](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48519267888)
-- **Última actualización:** 10/12/2026 09:54 UTC
+- **Rama:** `feature/estado-pruebas-horario-madrid` · **Commit:** [`cef75be`](https://github.com/wfhgdev/volumelab-frontend/commit/cef75be65c3d0d380f327477f852bb5c37c55eab) · **Ejecución:** [#48523340476](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48523340476)
+- **Última actualización:** 10/12/2026 11:17 CET
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
@@ -81,6 +81,7 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 13. [Estándares de desarrollo](#estándares-de-desarrollo)
 14. [Limitaciones conocidas y hoja de ruta](#limitaciones-conocidas-y-hoja-de-ruta)
 15. [Solución de problemas](#solución-de-problemas)
+16. [Equipo](#equipo)
 
 ---
 
@@ -93,10 +94,12 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | **Mesociclos** | ✅ | Listado, búsqueda, creación, edición, eliminación y detalle de mesociclos con sus semanas y sesiones. |
 | **Semanas** | ✅ | Listado, filtros y búsqueda de semanas de entrenamiento; creación, edición y eliminación mediante modal. |
 | **Sesiones** | ✅ | Listado de sesiones privadas y públicas, creación de sesión, edición de metadatos, registro de series, exportación CSV/Excel, cierre de sesión y vista de solo lectura. |
-| **Progreso** | ✅ | Gráficas de volumen, 1RM por ejercicio, series por grupo muscular y peso corporal; registro de peso y eliminación de cuenta. |
+| **Progreso** | ✅ | Gráficas de volumen, intensidad %1RM por ejercicio, series por grupo muscular y peso corporal; registro de peso. |
 | **Catálogo** | ✅ | Búsqueda y filtros de ejercicios y sesiones públicas, detalle de ejercicio, creación de ejercicios, imágenes (posición inicial y final) y valoraciones. |
+| **Mi cuenta** | ✅ | Edición del perfil (nombre, apellidos, fecha de nacimiento, género y altura) y eliminación de la cuenta. |
+| **Acerca de** | ✅ | Versión de la aplicación, equipo de desarrollo y créditos del catálogo de ejercicios (RepDB). |
 
-Menú de navegación compartido: Inicio, Mesociclos, Semanas, Sesiones, Progreso, Catálogo, Buscar y Cerrar sesión.
+Menú de navegación compartido: Inicio, Mesociclos, Semanas, Sesiones, Progreso, Catálogo, Mi cuenta, Acerca de y Cerrar sesión. La búsqueda es un botón de la cabecera en las pantallas que la ofrecen (Inicio, Mesociclos, Semanas, Sesiones, Catálogo y Progreso).
 
 ---
 
@@ -191,7 +194,9 @@ Centralizadas en `src/routes/paths.ts`, en `kebab-case`. Todas, salvo login y re
 | `/catalog` | `Catalog` | Catálogo de ejercicios y sesiones públicas. |
 | `/create-exercise` | `CreateExercise` | Alta de ejercicio con músculos e imágenes. |
 | `/exercise-detail/:id` | `ExerciseDetail` | Detalle, valoración e imágenes de un ejercicio. |
-| `/progress` | `Progress` | Panel de progreso y perfil. |
+| `/progress` | `Progress` | Panel de progreso: gráficas y peso corporal. |
+| `/account` | `Account` | Perfil del usuario y eliminación de la cuenta. |
+| `/about` | `About` | Versión, equipo de desarrollo y créditos. |
 
 ---
 
@@ -226,7 +231,8 @@ Centralizadas en `src/routes/paths.ts`, en `kebab-case`. Todas, salvo login y re
 - **Crear:** nombre (1–200 caracteres), fecha de inicio, fecha de fin (igual o posterior a la de inicio) y estado `PLANIFICADO`, `ACTIVO` o `FINALIZADO`. Se crea siempre para el usuario autenticado.
 - **Detalle (modal):** estado, fechas, selector de semanas (`Sem N`), sesiones de la semana elegida y barra de series completadas. Se preselecciona la semana que contiene hoy o, si no hay, la primera.
 - **Eliminar:** pide confirmación. Se borran el mesociclo y sus semanas; las sesiones y sus series se conservan, sin semana asignada.
-- Las semanas se crean y editan desde [Semanas](#semanas); las sesiones se vinculan a una semana desde el editor de la sesión. Hoy no se puede editar un mesociclo desde la interfaz.
+- **Editar:** desde el detalle se abre el mismo formulario con los datos actuales; permite cambiar nombre, fechas y estado.
+- Las semanas se crean y editan desde [Semanas](#semanas); las sesiones se vinculan a una semana desde el editor de la sesión.
 
 ### Semanas
 
@@ -242,6 +248,7 @@ Centralizadas en `src/routes/paths.ts`, en `kebab-case`. Todas, salvo login y re
 - «Añadir ejercicio» conserva el `sessionId` en la URL al pasar por Catálogo, creación y detalle de ejercicio. Un contexto inválido, una sesión ajena o una cerrada no permiten crear series ni elegir otra sesión automáticamente.
 - Los ejercicios pendientes de añadir se guardan en `sessionStorage` por sesión (`volumelab:active-session:<id>:pending-exercises`).
 - Se puede cerrar la sesión con confirmación; cerrada, pasa a solo lectura.
+- **Exportar:** la cabecera de la sesión permite descargarla en **CSV** o **Excel** (`GET /workout-sessions/{id}/export`). El archivo se nombra a partir de los datos de la sesión y, si la descarga falla, se muestra un aviso en español.
 
 ### Catálogo y ejercicios
 
@@ -254,7 +261,16 @@ Centralizadas en `src/routes/paths.ts`, en `kebab-case`. Todas, salvo login y re
 
 - Pestañas **Volumen**, **Intensidad %1RM** (por ejercicio, diaria o semanal) y **Series/Músculo**.
 - Tarjeta de **peso corporal** con histórico y diálogo para registrar un nuevo peso.
-- Sección de perfil con **eliminar cuenta**.
+- El perfil y la eliminación de la cuenta están en [Mi cuenta](#mi-cuenta).
+
+### Mi cuenta
+
+- **Perfil:** nombre (1–150 caracteres), apellidos (hasta 150), fecha de nacimiento (válida y no futura), género y altura (50–300 cm). Solo se envían a `PUT /app-users/{id}` los campos que han cambiado.
+- **Eliminar cuenta:** pide confirmación en un modal. Si se elimina, se cierra la sesión.
+
+### Acerca de
+
+Muestra la versión de la aplicación, el equipo de desarrollo (con enlaces a sus perfiles de GitHub) y el crédito a [RepDB](https://repdb.co), cuyo conjunto de datos publicado se usa como base del catálogo de ejercicios y grupos musculares.
 
 ---
 
@@ -280,14 +296,16 @@ Centralizadas en `src/routes/paths.ts`, en `kebab-case`. Todas, salvo login y re
 │   │   ├── organisms/          # Tarjetas de progreso, formularios, carrusel, modales de dominio
 │   │   └── templates/          # AppLayout y AuthLayout
 │   ├── config/env.ts           # Lectura de VITE_API_URL
+│   ├── context/                # LogoutContext: acción de cierre de sesión para el menú
 │   ├── hooks/                  # Casos de uso con estado (catálogo, sesión, semanas, mesociclos…)
-│   ├── pages/                  # Una carpeta por pantalla
+│   ├── pages/                  # Una carpeta por pantalla, en kebab-case (active-session/, training-weeks/…)
 │   ├── routes/                 # router.tsx, paths.ts, ProtectedRoute.tsx
 │   ├── services/               # Instancia Axios y servicios por dominio
 │   ├── styles/                 # Tema global (Tailwind + variables CSS)
 │   ├── types/                  # Tipos de dominio y de formularios
 │   └── utils/                  # Lógica pura: cálculos, validaciones, filtros, navegación
-├── tests/                      # Pruebas unitarias (node:test) de utils/
+├── tests/                      # Pruebas unitarias (node:test) de utils/ y servicios
+│   └── helpers/                # serviceTestServer.ts: servidor HTTP local para probar servicios
 ├── eslint.config.js
 ├── vite.config.ts              # Alias @ → src, React Compiler y Tailwind
 └── package.json
@@ -301,13 +319,13 @@ ESLint (`no-restricted-imports`) impide las importaciones contrarias al flujo de
 
 | Nivel | Puede importar | Responsabilidad |
 | --- | --- | --- |
-| Átomos | Ni molecules, organisms, templates, pages, hooks ni services | Elementos básicos: `Button`, `TextField`, `Card`, `IconButton`, `DeleteButton`, `Logo`, `LineChart`… |
+| Átomos | Ni molecules, organisms, templates, pages, hooks ni services | Elementos básicos: `Button`, `TextField`, `Card`, `IconButton`, `DeleteButton`, `SearchIcon`, `TrashIcon`, `Logo`, `LineChart`… |
 | Moléculas | Átomos | Composiciones pequeñas: `NavigationMenu`, `SessionCard`, `MesocycleCard`, `FormField`, `Modal`… |
-| Organismos | Moléculas y átomos | Bloques que **reciben datos y acciones por props**: `HomeHeader`, `Carousel`, `CreateMesocycleModal`, `VolumeChartCard`… |
+| Organismos | Moléculas y átomos | Bloques que **reciben datos y acciones por props**: `NavigationHeader`, `HomeHeader`, `Carousel`, `CreateMesocycleModal`, `AccountProfileForm`, `VolumeChartCard`… |
 | Templates | Organismos, moléculas y átomos | Marco de página: `AppLayout` (marco móvil de hasta 448 px) y `AuthLayout`. |
 | Páginas | Todo lo anterior, hooks y servicios | Coordinan consultas, estado y navegación. |
 
-> Los organismos reciben datos por props, pero algunos modales (`MesocycleDetailModal`) usan hooks propios. ESLint solo prohíbe que organismos importen `services/`, no `hooks/`.
+> Los organismos reciben datos por props, pero algunos usan hooks propios (`MesocycleDetailModal`) o el contexto de cierre de sesión (`NavigationHeader`). ESLint solo prohíbe que organismos importen `services/`, no `hooks/` ni `context/`.
 
 Antes de crear un componente, revisa los existentes y amplía sus propiedades en lugar de duplicarlos. Los componentes nuevos usan carpetas PascalCase y, si necesitan estilos propios, una hoja `.css` con el mismo nombre.
 
@@ -316,6 +334,10 @@ Antes de crear un componente, revisa los existentes y amplía sus propiedades en
 | Pieza | Responsabilidad |
 | --- | --- |
 | `useAsyncResource` | Carga cancelable con `AbortController`, estados `data`/`error`/`isLoading`, `reload` y actualización local optimista (`updateData`). Base de `useMesocycles` y `useMesocycleDetail`. |
+| `LogoutContext` / `useLogout` (`context/`) | `ProtectedRoute` ofrece el cierre de sesión a todas las pantallas protegidas; `NavigationHeader` lo usa para el menú, por lo que las páginas ya no reciben `onLogout` por props. |
+| `useAuth` | Inicio de sesión: llama a `authService` y notifica el token a `App`. |
+| `NavigationHeader` | Cabecera común (menú, título y botón de búsqueda opcional) usada por las pantallas protegidas. |
+| `services/progressService.ts` (`loadProgress`) | Carga en paralelo y con cancelación todos los datos de Progreso, reutilizando `collectPages`. |
 | `services/pagination.ts` (`collectPages`) | Recorre las páginas del backend (500 por página) con soporte de cancelación. |
 | `services/mesocycleDashboardService.ts` | Compone usuario, mesociclos, semanas, sesiones y series para el panel de mesociclos. |
 | `utils/*` | Lógica pura y probada: filtros, ordenación, validaciones, cálculos de volumen, 1RM y series. |
@@ -341,20 +363,20 @@ Interfaz oscura con acento dorado, definida con variables CSS en `src/styles/ind
 | Dominio | Endpoints |
 | --- | --- |
 | Autenticación | `POST /auth/login`, `POST /auth/register`, `GET /auth/me` |
-| Usuarios | `DELETE /app-users/{id}` |
+| Usuarios | `PUT /app-users/{id}` (perfil), `DELETE /app-users/{id}` (eliminar cuenta) |
 | Peso corporal | `GET/POST /weight-history/` |
 | Mesociclos y semanas | `GET/POST/PUT/DELETE /mesocycles/`, `GET/POST/PUT/DELETE /training-weeks/` |
 | Sesiones | `GET/POST/PUT /workout-sessions/`, `GET /workout-sessions/{id}`, `GET /workout-sessions/{id}/export` |
 | Series | `GET/POST/PUT/DELETE /workout-sets/` |
-| Ejercicios | `GET/POST/PUT/DELETE /workouts/`, `POST/DELETE /workouts/{id}/images[/{slot}]` |
-| Músculos | `GET /muscle-groups/`, `GET/POST/PUT/DELETE /muscle-workouts/` |
-| Valoraciones | `POST /workout-rates/upsert`, `GET /workout-rates/workout/{id}/score`, `GET /session-rates/session/{id}/score` |
+| Ejercicios | `GET/POST /workouts/`, `GET/DELETE /workouts/{id}`, `POST/DELETE /workouts/{id}/images[/{slot}]` |
+| Músculos | `GET /muscle-groups/`, `GET/POST /muscle-workouts/` |
+| Valoraciones | `POST /workout-rates/upsert`, `GET /workout-rates/workout/{id}/score`, `GET /workout-rates/workout/{id}/user/{userId}`, `GET /session-rates/session/{id}/score` |
 
-Los servicios de auditoría (`/audits`) y de gestión completa de usuarios existen en `src/services/`, pero ninguna pantalla los usa todavía.
+Cada servicio exporta únicamente las operaciones que la interfaz utiliza.
 
 ### Autenticación
 
-`App.tsx` lee `authToken` de `localStorage` al arrancar para saber si hay sesión; cerrar sesión lo elimina. Como cualquier script de la página puede leer `localStorage`, evita incluir contenido de terceros no confiable.
+`App.tsx` lee `authToken` de `localStorage` al arrancar para saber si hay sesión; cerrar sesión lo elimina. El inicio de sesión pasa por `useAuth` y `ProtectedRoute` expone el cierre de sesión mediante `LogoutContext`. Como cualquier script de la página puede leer `localStorage`, evita incluir contenido de terceros no confiable.
 
 ---
 
@@ -363,13 +385,13 @@ Los servicios de auditoría (`/audits`) y de gestión completa de usuarios exist
 ### Ejecución local
 
 ```bash
-npm test          # 84 pruebas en 19 archivos
+npm test          # 104 pruebas en 26 archivos
 npm run test:ci   # igual, y genera test-results.xml
 npm run lint
 npm run build
 ```
 
-Las pruebas cubren la lógica pura de `src/utils/` y de composición de peticiones: filtros y privacidad de sesiones, ordenación, fechas y semanas, mesociclos, búsqueda del catálogo, navegación, validación de formularios, series e imágenes. **Todavía no hay pruebas de componentes ni de extremo a extremo.** `test-results.xml` está en `.gitignore`.
+Las pruebas cubren la lógica pura de `src/utils/` y de composición de peticiones: filtros y privacidad de sesiones, ordenación, fechas y semanas, mesociclos, búsqueda del catálogo, navegación, validación de formularios, perfil de cuenta, errores de autenticación, exportación de sesiones, series e imágenes. Las pruebas de servicios usan un servidor HTTP local (`tests/helpers/serviceTestServer.ts`). **Todavía no hay pruebas de componentes ni de extremo a extremo.** `test-results.xml` está en `.gitignore`.
 
 ### Integración continua (GitHub Actions)
 
@@ -382,57 +404,14 @@ El workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) se ejec
 
 El informe lo genera [`.github/scripts/junitByFileReporter.mjs`](.github/scripts/junitByFileReporter.mjs). El reporter JUnit incluido en Node marca todos los casos con `classname="test"`, sin el archivo, y no permitiría el desglose por módulo; este los agrupa por nombre de archivo (`mesocycles.test.ts` → `mesocycles`).
 
-La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
-
-| Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 2.9 s |
-
-- **Rama:** `main` · **Commit:** [`deb052e`](https://github.com/wfhgdev/volumelab-frontend/commit/deb052ed55f01f440c9e3c6a1301a92fb7774759) · **Ejecución:** [#48519267888](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48519267888)
-- **Última actualización:** 10/12/2026 09:54 UTC
-
-<details>
-<summary><strong>Resultados por módulo de test (26)</strong></summary>
-
-| Módulo | Passed | Failed | Errores | Skipped | Duración |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `accountProfile` | 4 | 0 | 0 | 0 | 0.0 s |
-| `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
-| `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
-| `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
-| `catalogRequests` | 2 | 0 | 0 | 0 | 0.4 s |
-| `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
-| `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
-| `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
-| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.4 s |
-| `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.6 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.4 s |
-| `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
-| `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
-| `pagination` | 3 | 0 | 0 | 0 | 0.0 s |
-| `progressRequests` | 3 | 0 | 0 | 0 | 0.3 s |
-| `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.7 s |
-| `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
-| `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
-| `sessionNavigation` | 5 | 0 | 0 | 0 | 0.0 s |
-| `trainingWeeks` | 6 | 0 | 0 | 0 | 0.0 s |
-| `weeklyOneRm` | 3 | 0 | 0 | 0 | 0.0 s |
-| `weeklySets` | 4 | 0 | 0 | 0 | 0.0 s |
-| `workoutImages` | 7 | 0 | 0 | 0 | 0.1 s |
-
-</details>
-<!-- TEST-RESULTS:END -->`:
+La sección del README contiene, entre los marcadores `TEST-RESULTS:START` y `TEST-RESULTS:END` (escritos como comentarios HTML):
 
 - la insignia de GitHub Actions de la rama (`?branch=<rama>`);
 - la tabla de totales con el resultado (✅ Correcto / ❌ Con fallos), *passed*, *failed*, errores, *skipped* y duración;
-- rama, commit, enlace a la ejecución y fecha de actualización;
+- rama, commit, enlace a la ejecución y fecha de actualización (en hora de Madrid);
 - un desplegable con el desglose por módulo de test.
 
-Si faltan los marcadores, el script termina con código 1 y el paso falla. Para regenerar la sección en local:
+Si faltan los marcadores, el script termina con código 1 y el paso falla. Solo se reescribe la **primera** pareja de marcadores del archivo. Si el sistema no tiene la base de zonas horarias (por ejemplo, Windows sin el paquete `tzdata`), la fecha se muestra en UTC en lugar de fallar. Para regenerar la sección en local:
 
 ```bash
 npm run test:ci
@@ -456,6 +435,9 @@ Con una sesión real:
 - Semanas: crear, editar y eliminar.
 - Sesiones: crear, añadir ejercicios, guardar series y cerrar.
 - Progreso: registro de peso y gráficas.
+- Mi cuenta: editar el perfil y comprobar los errores de validación; eliminar la cuenta con una cuenta de prueba.
+- Sesiones: exportar una sesión en CSV y en Excel.
+- Acerca de: enlaces del equipo y de RepDB.
 - Anchos de 320, 375 y 448 px, y marco móvil centrado en monitor.
 
 Para ver filtros y carruseles con contenido, la cuenta necesita mesociclos, semanas y sesiones; la sección pública requiere sesiones marcadas como públicas. Una base vacía muestra mensajes específicos, sin simular datos.
@@ -477,7 +459,7 @@ Para ver filtros y carruseles con contenido, la cuenta necesita mesociclos, sema
 Resumen de [`docs/codingStandards.md`](docs/codingStandards.md) (cumplimiento estricto):
 
 - **Idioma:** código, archivos, carpetas y commits en **inglés**; todo el texto visible al usuario en **español**.
-- **Nomenclatura:** `camelCase` general; componentes (carpetas, `.tsx` y `.css`) en `PascalCase`; carpetas de `pages/` en minúsculas con archivos en `PascalCase`; rutas en `kebab-case`.
+- **Nomenclatura:** `camelCase` general; componentes (carpetas, `.tsx` y `.css`) en `PascalCase`; carpetas de `pages/` en minúsculas (en `kebab-case` si el nombre es compuesto, p. ej. `training-weeks/`) con archivos en `PascalCase`; rutas en `kebab-case`.
 - **Código limpio:** sin comentarios, sin código muerto ni importaciones sin usar, funciones pequeñas y retornos tempranos.
 - **HTTP:** solo a través de `services/`, con `async/await`, `try…catch` y `AbortController` en los efectos.
 - **Imágenes:** locales en `src/assets/`; URLs externas solo si proceden de la API.
@@ -489,10 +471,24 @@ Resumen de [`docs/codingStandards.md`](docs/codingStandards.md) (cumplimiento es
 
 ## Limitaciones conocidas y hoja de ruta
 
-- **Recuperación automática de contraseña:** `/forgot-password` muestra una pantalla informativa; falta el endpoint en backend para restablecimiento autoservicio por email.
-- **Rendimiento en grandes historiales:** la búsqueda y el listado recorren toda la paginación y filtran en cliente. Convendría añadir búsqueda y filtrado por propietario en el servidor.
-- **Calidad y CI:** añadir un workflow de GitHub Actions (`lint`, `typecheck`, `test`, `build`), pruebas de componentes y declarar `engines.node` (`>=22.18`) en `package.json`.
-- **Auditoría y administración de usuarios** disponen de servicios pero no de pantallas.
+**Funcionalidad**
+
+- **Recuperación automática de contraseña:** `/forgot-password` muestra una pantalla informativa; falta el endpoint en backend para el restablecimiento autoservicio por email.
+- **Rendimiento en grandes historiales:** la búsqueda y varios listados recorren toda la paginación y filtran en cliente. Convendría añadir búsqueda y filtrado por propietario en el servidor.
+
+**Deuda técnica**
+
+- **Tamaño de funciones:** según una medición aproximada, 52 funciones o componentes superan las 60 líneas y 26 las 100. Los mayores son `useActiveSession` (≈780 líneas), `ExerciseDetail` (≈445), `ActiveSession` (≈425) y `useExerciseDetail` (≈330). Conviene dividirlos en hooks y subcomponentes de responsabilidad única, añadiendo antes pruebas de los hooks.
+- **Líneas muy largas:** hay muchas líneas JSX de más de 140 caracteres (por ejemplo en `MesocycleDetailModal`, `HomeSearch` y `Mesocycles`) que conviene dividir.
+- **Metadatos:** `package.json` mantiene el nombre `volumelab-atomic` y la versión `0.0.0`, mientras que «Acerca de» muestra la versión 1.0.0. Falta declarar `engines.node` (`>=22.18`).
+- **Guía de estándares:** `docs/codingStandards.md` pide carpetas de páginas «estrictamente en minúsculas», pero el proyecto usa `kebab-case` para nombres compuestos; conviene reflejarlo en la guía.
+- **Bundle:** las rutas se cargan de forma diferida. El chunk mayor es `Progress` (≈483 kB, por Recharts) y el principal ronda los 327 kB.
+
+**Calidad y CI**
+
+- El workflow solo ejecuta las pruebas: faltan `lint`, `typecheck` y `build`.
+- No hay pruebas de componentes ni de extremo a extremo.
+- El repositorio no incluye `vercel.json`: comprueba el *rewrite* SPA descrito en [Despliegue](#despliegue).
 
 ---
 
