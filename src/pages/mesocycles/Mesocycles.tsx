@@ -6,7 +6,7 @@ import { NavigationHeader } from '@/components/organisms/NavigationHeader/Naviga
 import { SearchBar } from '@/components/molecules/SearchBar/SearchBar'
 import { CreateMesocycleModal } from '@/components/organisms/CreateMesocycleModal/CreateMesocycleModal'
 import { MesocycleDetailModal } from '@/components/organisms/MesocycleDetailModal/MesocycleDetailModal'
-import { AppLayout } from '@/components/templates/appLayout/AppLayout'
+import { AppLayout } from '@/components/templates/AppLayout/AppLayout'
 import { useMesocycles } from '@/hooks/useMesocycles'
 import type { Mesocycle } from '@/types/training'
 import { filterMesocycles } from '@/utils/mesocycles'

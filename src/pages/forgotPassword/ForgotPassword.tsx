@@ -3,7 +3,7 @@ import { Button } from '@/components/atoms/Button/Button'
 import { Card } from '@/components/atoms/Card/Card'
 import { Logo } from '@/components/atoms/Logo/Logo'
 import { TextLink } from '@/components/atoms/TextLink/TextLink'
-import { AuthLayout } from '@/components/templates/authLayout/AuthLayout'
+import { AuthLayout } from '@/components/templates/AuthLayout/AuthLayout'
 import { PATHS } from '@/routes/paths'
 
 export function ForgotPassword() {

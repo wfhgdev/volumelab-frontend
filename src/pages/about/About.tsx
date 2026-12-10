@@ -3,7 +3,7 @@ import { Badge } from '@/components/atoms/Badge/Badge'
 import { Card } from '@/components/atoms/Card/Card'
 import { TextLink } from '@/components/atoms/TextLink/TextLink'
 import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
-import { AppLayout } from '@/components/templates/appLayout/AppLayout'
+import { AppLayout } from '@/components/templates/AppLayout/AppLayout'
 
 const developmentTeam = [
   { name: 'Jesús González Gómez', profile: 'https://github.com/El-Jesule' },

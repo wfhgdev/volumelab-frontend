@@ -11,7 +11,7 @@ import { NavigationHeader } from '@/components/organisms/NavigationHeader/Naviga
 import { SearchBar } from '@/components/molecules/SearchBar/SearchBar'
 import { TrainingWeekCard } from '@/components/molecules/TrainingWeekCard/TrainingWeekCard'
 import { TrainingWeekModal } from '@/components/organisms/TrainingWeekModal/TrainingWeekModal'
-import { AppLayout } from '@/components/templates/appLayout/AppLayout'
+import { AppLayout } from '@/components/templates/AppLayout/AppLayout'
 import { useTrainingWeeks } from '@/hooks/useTrainingWeeks'
 import { PATHS } from '@/routes/paths'
 import type { TrainingWeek } from '@/types/training'

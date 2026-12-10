@@ -5,7 +5,7 @@ import { DeleteAccountButton } from '@/components/atoms/DeleteAccountButton/Dele
 import { Modal } from '@/components/molecules/Modal/Modal'
 import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
 import { AccountProfileForm } from '@/components/organisms/AccountProfileForm/AccountProfileForm'
-import { AppLayout } from '@/components/templates/appLayout/AppLayout'
+import { AppLayout } from '@/components/templates/AppLayout/AppLayout'
 import { useLogout } from '@/context/logoutContext'
 import { useAccount } from '@/hooks/useAccount'
 import { formatSessionDate } from '@/utils/homeData'
