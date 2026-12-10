@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { canEditSession, canViewSession, createUnavailableSessionWorkout, getSessionContext, getSessionPath, parseSessionId, withSessionContext } from '../src/utils/sessionNavigation.ts'
+import { canEditSession, canEditSessionObservation, canViewSession, createUnavailableSessionWorkout, getSessionContext, getSessionPath, parseSessionId, withSessionContext } from '../src/utils/sessionNavigation.ts'
 import { getActiveNavigationPath } from '../src/utils/navigation.ts'
 import { PATHS } from '../src/routes/paths.ts'
 import type { WorkoutSet } from '../src/types/training.ts'
@@ -35,6 +35,10 @@ test('only an owner can edit an open session; public visibility grants reading o
   assert.equal(canViewSession({ ...ownSession, public: true }, 8), true)
   assert.equal(canEditSession({ ...ownSession, public: true }, 8), false)
   assert.equal(canEditSession(null, 7), false)
+  assert.equal(canEditSessionObservation(ownSession, 7), true)
+  assert.equal(canEditSessionObservation({ ...ownSession, status: 'CERRADO' }, 7), true)
+  assert.equal(canEditSessionObservation({ ...ownSession, public: true }, 8), false)
+  assert.equal(canEditSessionObservation(null, 7), false)
 })
 
 test('unavailable exercises retain session set metrics without exposing private workout metadata', () => {

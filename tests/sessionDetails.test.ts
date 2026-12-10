@@ -4,7 +4,12 @@ import { createRequire } from 'node:module'
 import { setImmediate } from 'node:timers/promises'
 import { test } from 'node:test'
 import ts from 'typescript'
-import { canEditSession, canViewSession, createUnavailableSessionWorkout } from '../src/utils/sessionNavigation.ts'
+import {
+  canEditSession,
+  canEditSessionObservation,
+  canViewSession,
+  createUnavailableSessionWorkout,
+} from '../src/utils/sessionNavigation.ts'
 
 const require = createRequire(import.meta.url)
 type HookResult = ReturnType<typeof import('../src/hooks/useActiveSession.ts').useActiveSession>
@@ -27,7 +32,7 @@ async function openSession({ owner = 7, isPublic = false, closed = false, missin
   let cursor = 0
   const reads: string[] = []
   const writes: string[] = []
-  const session = { id, user_id: owner, status: closed ? 'CERRADO' : 'ABIERTO', public: isPublic, week_id: 3 }
+  const session = { id, user_id: owner, status: closed ? 'CERRADO' : 'ABIERTO', public: isPublic, week_id: 3, observation: null }
   const workout = { id: 8, name: 'Press', type: 'DINAMICO', is_bodyweight: false, allow_positive_ballast: true, allow_negative_ballast: false, state: true }
   const sets = Array.from({ length: setCount }, (_, index) => ({ id: index + 1, exercise_id: 8, exercise_order: 1, set_number: index + 1, added_weight_kg: '20', reps: 10, duration_second: null, rir: 2, completed: true }))
   const mutation = async () => { writes.push('mutation'); return {} }
@@ -87,8 +92,14 @@ async function openSession({ owner = 7, isPublic = false, closed = false, missin
     '@/hooks/useSaveSessionSets': saveSessionSetsHook,
     '@/utils/activeSession': activeSessionUtils,
     '@/utils/activeSessionStorage': activeSessionStorage,
+    '@/utils/saveSessionSets': saveSessionSetsUtils,
     '@/utils/setPersistence': setPersistence,
-    '@/utils/sessionNavigation': { canEditSession, canViewSession, createUnavailableSessionWorkout },
+    '@/utils/sessionNavigation': {
+      canEditSession,
+      canEditSessionObservation,
+      canViewSession,
+      createUnavailableSessionWorkout,
+    },
   })
   const render = () => { cursor = 0; return runHook({ initialSessionId: id, onConsumeLocationState() {} }) }
   render()
@@ -118,17 +129,20 @@ test('public sessions of another user skip private planning and every mutation s
   assert.ok(!reads.includes('week') && !reads.includes('mesocycle'))
   await result.toggleVisibility(false)
   result.updateSetField(8, 'set-1', 'weightInput', '50')
+  result.updateObservationDraft('No debería guardarse')
   await result.toggleSetComplete(8, 'set-1')
   result.addDraftSet(8)
   await result.deleteLastSet(8)
+  assert.equal(await result.saveAllSets(), null)
   assert.equal(await result.closeSession(), false)
   await result.startSession()
   assert.deepEqual(writes, [])
 })
 
-test('closed sessions preserve all sets beyond the first backend page and remain read only', async () => {
+test('closed sessions preserve all sets beyond the first backend page and keep sets read only while allowing owner comments', async () => {
   const { result } = await openSession({ closed: true, setCount: 501 })
   assert.equal(result.isReadOnly, true)
+  assert.equal(result.canEditObservation, true)
   assert.equal(result.groups[0].sets.length, 501)
 })
 

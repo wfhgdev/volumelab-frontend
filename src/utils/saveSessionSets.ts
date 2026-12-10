@@ -22,6 +22,15 @@ export function countSavableRows(groups: ReadonlyArray<SessionExerciseGroup>): n
   return count
 }
 
+export function normalizeSessionObservation(value: string): string | null {
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+export function hasObservationChanged(draft: string, savedObservation: string | null): boolean {
+  return normalizeSessionObservation(draft) !== normalizeSessionObservation(savedObservation ?? '')
+}
+
 export function formatSaveAllNotice(savedCount: number, failedCount: number): string | null {
   if (savedCount === 0 && failedCount === 0) {
     return null
@@ -38,4 +47,28 @@ export function formatSaveAllNotice(savedCount: number, failedCount: number): st
       ? '1 fila incompleta sin guardar'
       : `${failedCount} filas incompletas sin guardar`
   return `${savedLabel} · ${failedLabel}`
+}
+
+export function formatSaveSessionNotice(
+  savedSetCount: number,
+  failedSetCount: number,
+  observationSaved: boolean,
+): string | null {
+  if (!observationSaved) {
+    return formatSaveAllNotice(savedSetCount, failedSetCount)
+  }
+  const failedLabel =
+    failedSetCount === 1
+      ? '1 fila incompleta sin guardar'
+      : `${failedSetCount} filas incompletas sin guardar`
+  if (savedSetCount === 0) {
+    return failedSetCount === 0
+      ? 'Comentarios guardados'
+      : `Comentarios guardados · ${failedLabel}`
+  }
+  const savedLabel =
+    savedSetCount === 1
+      ? '1 serie y comentarios guardados'
+      : `${savedSetCount} series y comentarios guardados`
+  return failedSetCount === 0 ? savedLabel : `${savedLabel} · ${failedLabel}`
 }

@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { isRequestCanceled } from '@/services/serviceHelper'
+import { updateWorkoutSession } from '@/services/workoutSessionService'
 import type { EditableSetRow, SessionExerciseGroup } from '@/types/activeSession'
 import type { WorkoutSession } from '@/types/training'
 import { validateSetRow } from '@/utils/activeSession'
-import { countSavableRows, formatSaveAllNotice, isRowSavable } from '@/utils/saveSessionSets'
+import {
+  countSavableRows,
+  formatSaveSessionNotice,
+  hasObservationChanged,
+  isRowSavable,
+  normalizeSessionObservation,
+} from '@/utils/saveSessionSets'
 import {
   BODYWEIGHT_REQUIRED_ERROR,
   persistWorkoutSet,
@@ -14,8 +21,11 @@ type UseSaveSessionSetsParams = {
   session: WorkoutSession | null
   groups: ReadonlyArray<SessionExerciseGroup>
   canEdit: boolean
+  canEditObservation: boolean
+  observationDraft: string
   viewerIdRef: RefObject<number | null>
   onSessionUpdated: (updatedSession: WorkoutSession) => void
+  onObservationSaved: (updatedSession: WorkoutSession) => void
   onUpdateRow: (
     exerciseId: number,
     localKey: string,
@@ -27,8 +37,11 @@ export function useSaveSessionSets({
   session,
   groups,
   canEdit,
+  canEditObservation,
+  observationDraft,
   viewerIdRef,
   onSessionUpdated,
+  onObservationSaved,
   onUpdateRow,
 }: UseSaveSessionSetsParams) {
   const [isSavingAll, setIsSavingAll] = useState(false)
@@ -41,18 +54,27 @@ export function useSaveSessionSets({
     }
   }, [])
 
-  const savableRowCount = useMemo(() => countSavableRows(groups), [groups])
+  const savableRowCount = useMemo(() => (canEdit ? countSavableRows(groups) : 0), [canEdit, groups])
+  const isObservationDirty = Boolean(
+    canEditObservation && session && hasObservationChanged(observationDraft, session.observation),
+  )
+  const hasUnsavedChanges = savableRowCount > 0 || isObservationDirty
 
   const saveAllSets = useCallback(async (): Promise<string | null> => {
-    if (!session || !canEdit || isSavingAll) {
+    if (!session || (!canEdit && !canEditObservation) || isSavingAll) {
       return null
     }
 
-    const sortedGroups = [...groups]
-      .sort((first, second) => first.exerciseOrder - second.exerciseOrder)
-      .filter((group) => group.sets.some(isRowSavable))
+    const sortedGroups = canEdit
+      ? [...groups]
+          .sort((first, second) => first.exerciseOrder - second.exerciseOrder)
+          .filter((group) => group.sets.some(isRowSavable))
+      : []
 
-    if (sortedGroups.length === 0) {
+    const shouldSaveObservation =
+      canEditObservation && hasObservationChanged(observationDraft, session.observation)
+
+    if (sortedGroups.length === 0 && !shouldSaveObservation) {
       return null
     }
 
@@ -95,6 +117,7 @@ export function useSaveSessionSets({
 
     let savedCount = 0
     let failedCount = 0
+    let observationSaved = false
 
     try {
       await Promise.all(
@@ -157,7 +180,7 @@ export function useSaveSessionSets({
               activeSession = result.session
               onUpdateRow(group.exerciseId, row.localKey, {
                 id: result.savedSet.id,
-                savedRir: result.savedSet.rir,
+                rirInput: result.savedSet.rir === null ? '' : String(result.savedSet.rir),
                 completed: result.savedSet.completed,
                 isSaving: false,
                 isDirty: false,
@@ -184,18 +207,55 @@ export function useSaveSessionSets({
         return null
       }
 
-      return formatSaveAllNotice(savedCount, failedCount)
+      if (shouldSaveObservation) {
+        try {
+          const updatedSession = await updateWorkoutSession(
+            activeSession.id,
+            { observation: normalizeSessionObservation(observationDraft) },
+            { signal },
+          )
+          if (signal.aborted) {
+            return null
+          }
+          activeSession = updatedSession
+          onObservationSaved(updatedSession)
+          observationSaved = true
+        } catch (err) {
+          if (isRequestCanceled(err) || signal.aborted) {
+            return null
+          }
+          setSaveAllError(
+            err instanceof Error
+              ? err.message
+              : 'No se pudieron guardar los comentarios de la sesión.',
+          )
+        }
+      }
+
+      return formatSaveSessionNotice(savedCount, failedCount, observationSaved)
     } finally {
       if (!signal.aborted) {
         setIsSavingAll(false)
       }
     }
-  }, [canEdit, groups, isSavingAll, onSessionUpdated, onUpdateRow, session, viewerIdRef])
+  }, [
+    canEdit,
+    canEditObservation,
+    groups,
+    isSavingAll,
+    observationDraft,
+    onObservationSaved,
+    onSessionUpdated,
+    onUpdateRow,
+    session,
+    viewerIdRef,
+  ])
 
   return {
     saveAllSets,
     isSavingAll,
     saveAllError,
     savableRowCount,
+    hasUnsavedChanges,
   }
 }

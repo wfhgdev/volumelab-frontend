@@ -41,6 +41,7 @@ test('validateSetRow defaults rir to 0 for new dynamic sets', () => {
     metricInput: '8',
   }
 
+  assert.equal(row.rirInput, '0')
   const result = validateSetRow(row, dynamicWorkout)
   assert.equal(result.isValid, true)
   assert.deepEqual(result.payload, {
@@ -51,16 +52,26 @@ test('validateSetRow defaults rir to 0 for new dynamic sets', () => {
   })
 })
 
-test('validateSetRow sends rir null for new isometric sets', () => {
-  const row = {
+test('validateSetRow defaults rir to 0 and allows empty rir for isometric sets', () => {
+  const defaultRow = {
     ...createDraftSetRow(isometricWorkout.id, 2, 1),
     weightInput: '0',
     metricInput: '45',
   }
 
-  const result = validateSetRow(row, isometricWorkout)
-  assert.equal(result.isValid, true)
-  assert.deepEqual(result.payload, {
+  assert.equal(defaultRow.rirInput, '0')
+  const defaultResult = validateSetRow(defaultRow, isometricWorkout)
+  assert.equal(defaultResult.isValid, true)
+  assert.deepEqual(defaultResult.payload, {
+    added_weight_kg: 0,
+    reps: null,
+    duration_second: 45,
+    rir: 0,
+  })
+
+  const emptyRirResult = validateSetRow({ ...defaultRow, rirInput: '' }, isometricWorkout)
+  assert.equal(emptyRirResult.isValid, true)
+  assert.deepEqual(emptyRirResult.payload, {
     added_weight_kg: 0,
     reps: null,
     duration_second: 45,
@@ -68,7 +79,34 @@ test('validateSetRow sends rir null for new isometric sets', () => {
   })
 })
 
-test('validateSetRow preserves existing savedRir when editing a saved dynamic set', () => {
+test('validateSetRow enforces rir between 0 and 10 and requires it for dynamic sets', () => {
+  const baseDynamic = {
+    ...createDraftSetRow(dynamicWorkout.id, 1, 1),
+    weightInput: '80',
+    metricInput: '8',
+  }
+
+  assert.equal(validateSetRow({ ...baseDynamic, rirInput: '' }, dynamicWorkout).isValid, false)
+  assert.equal(validateSetRow({ ...baseDynamic, rirInput: '11' }, dynamicWorkout).isValid, false)
+  assert.equal(validateSetRow({ ...baseDynamic, rirInput: '-1' }, dynamicWorkout).isValid, false)
+  assert.equal(validateSetRow({ ...baseDynamic, rirInput: '2.5' }, dynamicWorkout).isValid, false)
+
+  const validDynamic = validateSetRow({ ...baseDynamic, rirInput: '3' }, dynamicWorkout)
+  assert.equal(validDynamic.isValid, true)
+  assert.equal(validDynamic.payload?.rir, 3)
+
+  const baseIsometric = {
+    ...createDraftSetRow(isometricWorkout.id, 2, 1),
+    weightInput: '0',
+    metricInput: '30',
+  }
+  assert.equal(validateSetRow({ ...baseIsometric, rirInput: '12' }, isometricWorkout).isValid, false)
+  const validIsometric = validateSetRow({ ...baseIsometric, rirInput: '10' }, isometricWorkout)
+  assert.equal(validIsometric.isValid, true)
+  assert.equal(validIsometric.payload?.rir, 10)
+})
+
+test('validateSetRow preserves and updates existing rirInput when editing a saved dynamic set', () => {
   const existingSet: WorkoutSet = {
     id: 50,
     session_id: 10,
@@ -92,12 +130,13 @@ test('validateSetRow preserves existing savedRir when editing a saved dynamic se
     new Map([[dynamicWorkout.id, dynamicWorkout]]),
   )
   assert.equal(groups.length, 1)
-  assert.equal(groups[0].sets[0].savedRir, 2)
+  assert.equal(groups[0].sets[0].rirInput, '2')
 
   const editedRow = {
     ...groups[0].sets[0],
     weightInput: '82.5',
     metricInput: '6',
+    rirInput: '1',
   }
   const result = validateSetRow(editedRow, dynamicWorkout)
   assert.equal(result.isValid, true)
@@ -105,6 +144,6 @@ test('validateSetRow preserves existing savedRir when editing a saved dynamic se
     added_weight_kg: 82.5,
     reps: 6,
     duration_second: null,
-    rir: 2,
+    rir: 1,
   })
 })
