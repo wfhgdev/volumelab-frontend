@@ -6,6 +6,8 @@ import type { WorkoutSet } from '@/types/training'
 const DECIMAL_INPUT_PATTERN = /^-?\d+(?:[.,]\d{1,2})?$/
 const INTEGER_INPUT_PATTERN = /^\d+$/
 const MAX_WEIGHT_ABS = 9999.99
+const DEFAULT_RIR_INPUT = '0'
+const MAX_RIR = 10
 
 let draftCounter = 0
 
@@ -89,7 +91,7 @@ export function createDraftSetRow(
     setNumber,
     weightInput: previousWeightInput,
     metricInput: '',
-    savedRir: null,
+    rirInput: DEFAULT_RIR_INPUT,
     completed: false,
     isSaving: false,
     isDirty: false,
@@ -142,7 +144,7 @@ export function groupSetsByExercise(
             group.workout.type === 'ISOMETRICO'
               ? formatIntegerValue(workoutSet.duration_second)
               : formatIntegerValue(workoutSet.reps),
-          savedRir: workoutSet.rir,
+          rirInput: formatIntegerValue(workoutSet.rir),
           completed: workoutSet.completed,
           isSaving: false,
           isDirty: false,
@@ -259,6 +261,14 @@ function parseNonNegativeInt(raw: string): number | null {
   return numeric
 }
 
+function parseRirInput(raw: string): number | null {
+  const numeric = parseNonNegativeInt(raw)
+  if (numeric === null || numeric > MAX_RIR) {
+    return null
+  }
+  return numeric
+}
+
 export function validateSetRow(row: EditableSetRow, workout: Workout): SetValidationResult {
   const weight = parseDecimalInput(row.weightInput)
   if (weight === null) {
@@ -308,7 +318,27 @@ export function validateSetRow(row: EditableSetRow, workout: Workout): SetValida
     }
   }
 
-  const rir = workout.type === 'DINAMICO' ? (row.savedRir ?? 0) : row.savedRir
+  const trimmedRir = row.rirInput.trim()
+  let rir: number | null = null
+  if (trimmedRir.length === 0) {
+    if (workout.type === 'DINAMICO') {
+      return {
+        isValid: false,
+        error: 'Introduce un RIR válido entre 0 y 10.',
+        payload: null,
+      }
+    }
+  } else {
+    const parsedRir = parseRirInput(trimmedRir)
+    if (parsedRir === null) {
+      return {
+        isValid: false,
+        error: 'Introduce un RIR válido entre 0 y 10.',
+        payload: null,
+      }
+    }
+    rir = parsedRir
+  }
 
   return {
     isValid: true,

@@ -26,7 +26,13 @@ import type {
 } from '@/types/activeSession'
 import type { Workout } from '@/types/catalog'
 import type { WorkoutSession, WorkoutSet } from '@/types/training'
-import { canEditSession, canViewSession, createUnavailableSessionWorkout } from '@/utils/sessionNavigation'
+import {
+  canEditSession,
+  canEditSessionObservation,
+  canViewSession,
+  createUnavailableSessionWorkout,
+} from '@/utils/sessionNavigation'
+import { hasObservationChanged, normalizeSessionObservation } from '@/utils/saveSessionSets'
 import {
   appendExerciseDraftGroup,
   createDraftSetRow,
@@ -323,6 +329,7 @@ export function useActiveSession({
             session: targetSession,
             subtitleInfo,
             groups,
+            observationDraft: targetSession.observation ?? '',
           },
           error: null,
           isNotFound: false,
@@ -367,8 +374,11 @@ export function useActiveSession({
   const error = activeResolved?.error ?? null
   const isNotFound = activeResolved?.isNotFound ?? false
   const session = activeResolved?.data?.session ?? null
-  const isReadOnly = session !== null && !canEditSession(session, activeResolved?.data?.viewerId ?? null)
+  const viewerId = activeResolved?.data?.viewerId ?? null
+  const isReadOnly = session !== null && !canEditSession(session, viewerId)
+  const canEditObservation = session !== null && canEditSessionObservation(session, viewerId)
   const subtitleInfo = activeResolved?.data?.subtitleInfo ?? null
+  const observationDraft = activeResolved?.data?.observationDraft ?? ''
   const groups = useMemo(
     () => activeResolved?.data?.groups ?? [],
     [activeResolved],
@@ -392,6 +402,7 @@ export function useActiveSession({
           session: created,
           subtitleInfo: null,
           groups: [],
+          observationDraft: created.observation ?? '',
         },
         error: null,
         isNotFound: false,
@@ -617,7 +628,7 @@ export function useActiveSession({
                 groups: updateGroupRow(current.data.groups, exerciseId, localKey, (row) => ({
                   ...row,
                   id: result.savedSet.id,
-                  savedRir: result.savedSet.rir,
+                  rirInput: result.savedSet.rir === null ? '' : String(result.savedSet.rir),
                   completed: result.savedSet.completed,
                   isSaving: false,
                   isDirty: false,
@@ -792,6 +803,9 @@ export function useActiveSession({
       await updateWorkoutSession(session.id, {
         status: 'CERRADO',
         closed_at: new Date().toISOString(),
+        ...(hasObservationChanged(observationDraft, session.observation)
+          ? { observation: normalizeSessionObservation(observationDraft) }
+          : {}),
       })
       clearPendingExerciseIds(session.id)
       return true
@@ -803,7 +817,7 @@ export function useActiveSession({
     } finally {
       setIsClosingSession(false)
     }
-  }, [isClosingSession, session])
+  }, [isClosingSession, observationDraft, session])
 
   const addExercise = useCallback(
     (workout: Workout): 'added' | 'duplicate' | 'closed' => {
@@ -887,18 +901,65 @@ export function useActiveSession({
     [loadKey],
   )
 
-  const { saveAllSets, isSavingAll, saveAllError, savableRowCount } = useSaveSessionSets({
-    session,
-    groups,
-    canEdit: Boolean(session && !isReadOnly),
-    viewerIdRef: currentUserIdRef,
-    onSessionUpdated: handleSessionUpdated,
-    onUpdateRow: handleUpdateRow,
-  })
+  const updateObservationDraft = useCallback(
+    (value: string) => {
+      setResolved((current) => {
+        if (
+          !current ||
+          current.key !== loadKey ||
+          !current.data ||
+          !canEditSessionObservation(current.data.session, currentUserIdRef.current)
+        ) {
+          return current
+        }
+        return {
+          ...current,
+          data: {
+            ...current.data,
+            observationDraft: value,
+          },
+        }
+      })
+    },
+    [loadKey],
+  )
+
+  const handleObservationSaved = useCallback(
+    (updatedSession: WorkoutSession) => {
+      setResolved((current) =>
+        current && current.key === loadKey && current.data
+          ? {
+            ...current,
+            data: {
+              ...current.data,
+              session: updatedSession,
+              observationDraft: updatedSession.observation ?? '',
+            },
+          }
+          : current,
+      )
+    },
+    [loadKey],
+  )
+
+  const { saveAllSets, isSavingAll, saveAllError, savableRowCount, hasUnsavedChanges } =
+    useSaveSessionSets({
+      session,
+      groups,
+      canEdit: Boolean(session && !isReadOnly),
+      canEditObservation,
+      observationDraft,
+      viewerIdRef: currentUserIdRef,
+      onSessionUpdated: handleSessionUpdated,
+      onObservationSaved: handleObservationSaved,
+      onUpdateRow: handleUpdateRow,
+    })
 
   return {
     session,
     isReadOnly,
+    canEditObservation,
+    observationDraft,
     subtitleInfo,
     groups,
     isLoading,
@@ -915,11 +976,13 @@ export function useActiveSession({
     isSavingAll,
     saveAllError,
     savableRowCount,
+    hasUnsavedChanges,
     reload,
     startSession,
     toggleVisibility,
     addExercise,
     applySessionMetadata,
+    updateObservationDraft,
     updateSetField,
     toggleSetComplete,
     saveAllSets,

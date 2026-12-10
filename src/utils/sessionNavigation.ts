@@ -34,6 +34,10 @@ export function canEditSession(session: SessionAccess | null, userId: number | n
   return session !== null && session.user_id === userId && session.status === 'ABIERTO'
 }
 
+export function canEditSessionObservation(session: SessionAccess | null, userId: number | null): boolean {
+  return session !== null && session.user_id === userId
+}
+
 export function createUnavailableSessionWorkout(exerciseId: number, sets: ReadonlyArray<WorkoutSet>): Workout {
   return {
     id: exerciseId,

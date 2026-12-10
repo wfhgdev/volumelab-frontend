@@ -8,6 +8,7 @@ import {
   type SegmentedOption,
 } from '@/components/molecules/SegmentedControl/SegmentedControl'
 import { SessionHeader } from '@/components/molecules/SessionHeader/SessionHeader'
+import { TextAreaField } from '@/components/molecules/TextAreaField/TextAreaField'
 import { AddExerciseModal } from '@/components/organisms/AddExerciseModal/AddExerciseModal'
 import { EditSessionModal } from '@/components/organisms/EditSessionModal/EditSessionModal'
 import { ExerciseSetsCard } from '@/components/organisms/ExerciseSetsCard/ExerciseSetsCard'
@@ -74,6 +75,8 @@ export function ActiveSession() {
   const {
     session,
     isReadOnly,
+    canEditObservation,
+    observationDraft,
     subtitleInfo,
     groups,
     isLoading,
@@ -89,12 +92,13 @@ export function ActiveSession() {
     closeSessionError,
     isSavingAll,
     saveAllError,
-    savableRowCount,
+    hasUnsavedChanges,
     reload,
     startSession,
     toggleVisibility,
     addExercise,
     applySessionMetadata,
+    updateObservationDraft,
     updateSetField,
     toggleSetComplete,
     saveAllSets,
@@ -238,26 +242,29 @@ export function ActiveSession() {
     </header>
   )
 
-  const showFooter = !isLoading && !isNotFound && !error && Boolean(session) && !isReadOnly
+  const showFooter =
+    !isLoading && !isNotFound && !error && Boolean(session) && (!isReadOnly || canEditObservation)
   const footer = showFooter ? (
     <div className="flex items-center gap-3">
+      {!isReadOnly && (
+        <Button
+          type="button"
+          size="cta"
+          fullWidth={false}
+          className="min-w-0 flex-1"
+          onClick={() => setIsAddExerciseOpen(true)}
+        >
+          + Añadir ejercicio
+        </Button>
+      )}
       <Button
         type="button"
+        variant={isReadOnly ? 'primary' : 'outline'}
         size="cta"
-        fullWidth={false}
-        className="min-w-0 flex-1"
-        onClick={() => setIsAddExerciseOpen(true)}
-      >
-        + Añadir ejercicio
-      </Button>
-      <Button
-        type="button"
-        variant="outline"
-        size="cta"
-        fullWidth={false}
-        disabled={savableRowCount === 0 || isSavingAll}
+        fullWidth={isReadOnly}
+        disabled={!hasUnsavedChanges || isSavingAll}
         aria-busy={isSavingAll}
-        className="shrink-0 px-6"
+        className={isReadOnly ? '' : 'shrink-0 px-6'}
         onClick={() => void handleSaveAllSets()}
       >
         {isSavingAll ? 'Guardando…' : 'Guardar'}
@@ -331,7 +338,11 @@ export function ActiveSession() {
 
           {isReadOnly && (
             <p className="rounded-xl border border-divider bg-surface px-4 py-2.5 text-center text-xs font-medium text-muted">
-              {isClosed ? 'Sesión cerrada · Solo lectura' : 'Sesión pública · Solo lectura'}
+              {isClosed && canEditObservation
+                ? 'Sesión cerrada · Series en solo lectura (puedes editar los comentarios)'
+                : isClosed
+                  ? 'Sesión cerrada · Solo lectura'
+                  : 'Sesión pública · Solo lectura'}
             </p>
           )}
 
@@ -402,6 +413,29 @@ export function ActiveSession() {
                 />
               ))}
             </div>
+          )}
+
+          {canEditObservation ? (
+            <Card className="p-4">
+              <TextAreaField
+                id="session-observation"
+                label="Comentarios de la sesión"
+                placeholder="Añade sensaciones, técnica o comentarios sobre la sesión…"
+                rows={3}
+                value={observationDraft}
+                disabled={isSavingAll}
+                onChange={(event) => updateObservationDraft(event.target.value)}
+              />
+            </Card>
+          ) : (
+            session.observation?.trim() && (
+              <Card className="p-4">
+                <h2 className="text-sm font-medium text-muted">Comentarios de la sesión</h2>
+                <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-white">
+                  {session.observation}
+                </p>
+              </Card>
+            )
           )}
         </>
       )}

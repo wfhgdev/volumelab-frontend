@@ -14,7 +14,7 @@ export type SessionSubtitleInfo = {
   mesocycleName: string
 }
 
-export type SetEditableField = 'weightInput' | 'metricInput'
+export type SetEditableField = 'weightInput' | 'metricInput' | 'rirInput'
 
 export type EditableSetRow = {
   localKey: string
@@ -24,7 +24,7 @@ export type EditableSetRow = {
   setNumber: number
   weightInput: string
   metricInput: string
-  savedRir: number | null
+  rirInput: string
   completed: boolean
   isSaving: boolean
   isDirty: boolean
@@ -43,4 +43,5 @@ export type ActiveSessionViewData = {
   session: WorkoutSession
   subtitleInfo: SessionSubtitleInfo | null
   groups: SessionExerciseGroup[]
+  observationDraft: string
 }
