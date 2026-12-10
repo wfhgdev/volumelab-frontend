@@ -21,13 +21,13 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 95 | 95 | 0 | 0 | 0 | 1.5 s |
+| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 2.0 s |
 
-- **Rama:** `main` · **Commit:** [`158f0ad`](https://github.com/wfhgdev/volumelab-frontend/commit/158f0ad16c4e3988a12dc44bfc874f81d6475fb7) · **Ejecución:** [#48291771381](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48291771381)
-- **Última actualización:** 09/12/2026 11:29 UTC
+- **Rama:** `main` · **Commit:** [`0c8e8dc`](https://github.com/wfhgdev/volumelab-frontend/commit/0c8e8dc95d5c18880cb0bd8def32affd0c409413) · **Ejecución:** [#48513343641](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48513343641)
+- **Última actualización:** 10/12/2026 09:20 UTC
 
 <details>
-<summary><strong>Resultados por módulo de test (22)</strong></summary>
+<summary><strong>Resultados por módulo de test (26)</strong></summary>
 
 | Módulo | Passed | Failed | Errores | Skipped | Duración |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -35,16 +35,20 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
+| `catalogRequests` | 2 | 0 | 0 | 0 | 0.3 s |
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
+| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.3 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.2 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.4 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.4 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
+| `pagination` | 3 | 0 | 0 | 0 | 0.0 s |
+| `progressRequests` | 3 | 0 | 0 | 0 | 0.2 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.8 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
@@ -383,13 +387,13 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 95 | 95 | 0 | 0 | 0 | 1.5 s |
+| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 2.0 s |
 
-- **Rama:** `main` · **Commit:** [`158f0ad`](https://github.com/wfhgdev/volumelab-frontend/commit/158f0ad16c4e3988a12dc44bfc874f81d6475fb7) · **Ejecución:** [#48291771381](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48291771381)
-- **Última actualización:** 09/12/2026 11:29 UTC
+- **Rama:** `main` · **Commit:** [`0c8e8dc`](https://github.com/wfhgdev/volumelab-frontend/commit/0c8e8dc95d5c18880cb0bd8def32affd0c409413) · **Ejecución:** [#48513343641](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48513343641)
+- **Última actualización:** 10/12/2026 09:20 UTC
 
 <details>
-<summary><strong>Resultados por módulo de test (22)</strong></summary>
+<summary><strong>Resultados por módulo de test (26)</strong></summary>
 
 | Módulo | Passed | Failed | Errores | Skipped | Duración |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -397,16 +401,20 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
+| `catalogRequests` | 2 | 0 | 0 | 0 | 0.3 s |
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
+| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.3 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.2 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.4 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.4 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
+| `pagination` | 3 | 0 | 0 | 0 | 0.0 s |
+| `progressRequests` | 3 | 0 | 0 | 0 | 0.2 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.8 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
