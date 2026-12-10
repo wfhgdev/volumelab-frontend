@@ -55,7 +55,7 @@ export function Account() {
             </dl>
           </Card>
           <AccountProfileForm user={user} onSave={save} isSaving={operation !== null} />
-          <Card>
+          <Card className="flex justify-center">
             <DeleteAccountButton disabled={operation !== null} onClick={() => {
               setDeleteError('')
               setConfirmDelete(true)
