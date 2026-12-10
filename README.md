@@ -508,3 +508,13 @@ Resumen de [`docs/codingStandards.md`](docs/codingStandards.md) (cumplimiento es
 | Cambios en `.env` sin efecto | Vite lee las variables al arrancar | Reinicia el servidor de desarrollo. |
 | 404 al recargar una ruta en producción | Falta el *rewrite* SPA en el hosting | Configura que todas las rutas sirvan `index.html`. |
 | Estados vacíos en Inicio, Mesociclos, Catálogo o Sesiones | Base de datos sin datos | Carga el catálogo con el seeder del backend y crea mesociclos, semanas y sesiones desde la app. |
+
+## Equipo
+
+| Miembro | Rol |
+| --- | --- |
+| **Jesús González** | Scrum Master |
+| **William Hérnandez** | Product Owner |
+| **Oscar Mauricio Mejía** | Developer |
+| **Moisés García** | Developer |
+| **Beatriz Iñiguez Cascales** | Developer |
