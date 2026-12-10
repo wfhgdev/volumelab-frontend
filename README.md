@@ -21,10 +21,10 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 2.0 s |
+| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 1.7 s |
 
-- **Rama:** `main` · **Commit:** [`0c8e8dc`](https://github.com/wfhgdev/volumelab-frontend/commit/0c8e8dc95d5c18880cb0bd8def32affd0c409413) · **Ejecución:** [#48513343641](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48513343641)
-- **Última actualización:** 10/12/2026 09:20 UTC
+- **Rama:** `main` · **Commit:** [`5670bcb`](https://github.com/wfhgdev/volumelab-frontend/commit/5670bcb34f8f76c18b186e97d2db107c9dcbe1b5) · **Ejecución:** [#48516061070](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48516061070)
+- **Última actualización:** 10/12/2026 09:35 UTC
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
@@ -39,7 +39,7 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
-| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.3 s |
+| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.2 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
 | `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.4 s |
 | `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
@@ -48,7 +48,7 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `pagination` | 3 | 0 | 0 | 0 | 0.0 s |
 | `progressRequests` | 3 | 0 | 0 | 0 | 0.2 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.4 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
@@ -387,10 +387,10 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 2.0 s |
+| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 1.7 s |
 
-- **Rama:** `main` · **Commit:** [`0c8e8dc`](https://github.com/wfhgdev/volumelab-frontend/commit/0c8e8dc95d5c18880cb0bd8def32affd0c409413) · **Ejecución:** [#48513343641](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48513343641)
-- **Última actualización:** 10/12/2026 09:20 UTC
+- **Rama:** `main` · **Commit:** [`5670bcb`](https://github.com/wfhgdev/volumelab-frontend/commit/5670bcb34f8f76c18b186e97d2db107c9dcbe1b5) · **Ejecución:** [#48516061070](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48516061070)
+- **Última actualización:** 10/12/2026 09:35 UTC
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
@@ -405,7 +405,7 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
-| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.3 s |
+| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.2 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
 | `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.4 s |
 | `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
@@ -414,7 +414,7 @@ La sección del README contiene, entre `<!-- TEST-RESULTS:START -->
 | `pagination` | 3 | 0 | 0 | 0 | 0.0 s |
 | `progressRequests` | 3 | 0 | 0 | 0 | 0.2 s |
 | `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.4 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
