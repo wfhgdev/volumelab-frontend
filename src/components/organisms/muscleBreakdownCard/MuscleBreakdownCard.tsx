@@ -1,4 +1,4 @@
-import { MuscleRow } from '@/components/molecules/muscleRow/MuscleRow'
+import { MuscleRow } from '@/components/molecules/MuscleRow/MuscleRow'
 import type { MuscleBreakdownItem } from '@/types/exerciseDetail'
 
 type MuscleBreakdownCardProps = {

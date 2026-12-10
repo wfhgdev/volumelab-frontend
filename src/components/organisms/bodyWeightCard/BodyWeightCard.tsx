@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
-import { Card } from '@/components/atoms/card/Card'
-import { LineChart, type ChartPoint } from '@/components/atoms/lineChart/LineChart'
-import { RegisterWeightButton } from '@/components/atoms/registerWeightButton/RegisterWeightButton'
+import { Card } from '@/components/atoms/Card/Card'
+import { LineChart, type ChartPoint } from '@/components/atoms/LineChart/LineChart'
+import { RegisterWeightButton } from '@/components/atoms/RegisterWeightButton/RegisterWeightButton'
 import { PillToggleGroup } from '@/components/molecules/PillToggleGroup/PillToggleGroup'
-import { SectionHeader } from '@/components/molecules/sectionHeader/SectionHeader'
+import { SectionHeader } from '@/components/molecules/SectionHeader/SectionHeader'
 
 type WeightValue = number | string
 type Range = 'week' | 'month' | 'year'

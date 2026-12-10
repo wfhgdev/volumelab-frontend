@@ -1,4 +1,4 @@
-import { SET_GRID_CLASSES, SetRow } from '@/components/molecules/setRow/SetRow'
+import { SET_GRID_CLASSES, SetRow } from '@/components/molecules/SetRow/SetRow'
 import type { SessionExerciseGroup, SetEditableField } from '@/types/activeSession'
 import { validateSetRow } from '@/utils/activeSession'
 import { getExerciseTypeLabel } from '@/utils/exerciseDetail'

@@ -3,8 +3,8 @@ import {
   SelectField,
   type SelectOption,
   type SelectOptionGroup,
-} from '@/components/atoms/selectField/SelectField'
-import { FieldWrapper } from '@/components/molecules/fieldWrapper/FieldWrapper'
+} from '@/components/atoms/SelectField/SelectField'
+import { FieldWrapper } from '@/components/molecules/FieldWrapper/FieldWrapper'
 
 type SelectFormFieldProps = SelectHTMLAttributes<HTMLSelectElement> & {
   id: string

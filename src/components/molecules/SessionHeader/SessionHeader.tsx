@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Button } from '@/components/atoms/button/Button'
+import { Button } from '@/components/atoms/Button/Button'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import type { ExportFormat } from '@/types/training'
 

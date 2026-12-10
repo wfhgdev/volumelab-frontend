@@ -7,7 +7,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { ChartTooltip } from '@/components/atoms/chartTooltip/ChartTooltip'
+import { ChartTooltip } from '@/components/atoms/ChartTooltip/ChartTooltip'
 
 export type ChartPoint = {
   value: number | null

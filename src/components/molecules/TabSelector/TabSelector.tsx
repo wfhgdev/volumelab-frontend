@@ -1,4 +1,4 @@
-import { TabButton } from '@/components/atoms/tabButton/TabButton'
+import { TabButton } from '@/components/atoms/TabButton/TabButton'
 
 type TabSelectorProps = {
   activeTab: string

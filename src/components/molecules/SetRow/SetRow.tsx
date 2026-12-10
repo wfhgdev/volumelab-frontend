@@ -1,5 +1,5 @@
-import { SetCheckButton } from '@/components/atoms/setCheckButton/SetCheckButton'
-import { SetNumberInput } from '@/components/atoms/setNumberInput/SetNumberInput'
+import { SetCheckButton } from '@/components/atoms/SetCheckButton/SetCheckButton'
+import { SetNumberInput } from '@/components/atoms/SetNumberInput/SetNumberInput'
 import type { EditableSetRow, SetEditableField } from '@/types/activeSession'
 import type { ExerciseType } from '@/types/catalog'
 

@@ -1,4 +1,4 @@
-import { ProgressBar } from '@/components/atoms/progressBar/ProgressBar'
+import { ProgressBar } from '@/components/atoms/ProgressBar/ProgressBar'
 import type { MuscleBreakdownItem } from '@/types/exerciseDetail'
 import { getMuscleRoleLabel } from '@/utils/exerciseDetail'
 

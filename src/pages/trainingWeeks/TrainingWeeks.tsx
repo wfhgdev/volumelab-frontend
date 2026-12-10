@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Button } from '@/components/atoms/button/Button'
-import { Card } from '@/components/atoms/card/Card'
+import { Button } from '@/components/atoms/Button/Button'
+import { Card } from '@/components/atoms/Card/Card'
 import {
   FilterChipList,
   type FilterChipOption,

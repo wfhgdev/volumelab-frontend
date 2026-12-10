@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from 'react'
-import { StarIcon } from '@/components/atoms/starIcon/StarIcon'
+import { StarIcon } from '@/components/atoms/StarIcon/StarIcon'
 
 type StarRatingInputProps = {
   value: number

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
-import { Button } from '@/components/atoms/button/Button'
-import { Card } from '@/components/atoms/card/Card'
+import { Button } from '@/components/atoms/Button/Button'
+import { Card } from '@/components/atoms/Card/Card'
 import { MesocycleCard } from '@/components/molecules/MesocycleCard/MesocycleCard'
 import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
 import { SearchBar } from '@/components/molecules/SearchBar/SearchBar'

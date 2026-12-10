@@ -10,8 +10,8 @@ import {
   buildSetsByExercise, buildRepsByExercise, buildDurationByExercise,
   buildMuscleGroupSets, getMusclePeriodRange,
 } from '@/utils/weeklySets'
-import { TabSelector } from '@/components/molecules/tabSelector/TabSelector'
-import { RegisterWeightDialog } from '@/components/molecules/registerWeightDialog/RegisterWeightDialog'
+import { TabSelector } from '@/components/molecules/TabSelector/TabSelector'
+import { RegisterWeightDialog } from '@/components/molecules/RegisterWeightDialog/RegisterWeightDialog'
 import { VolumeChartCard } from '@/components/organisms/volumeChartCard/VolumeChartCard'
 import { OneRmChartCard } from '@/components/organisms/oneRmChartCard/OneRmChartCard'
 import { MuscleSetsCard } from '@/components/organisms/muscleSetsCard/MuscleSetsCard'

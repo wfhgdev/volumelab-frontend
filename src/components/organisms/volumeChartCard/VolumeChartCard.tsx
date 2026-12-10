@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { Card } from '@/components/atoms/card/Card'
-import { LineChart, type ChartPoint } from '@/components/atoms/lineChart/LineChart'
+import { Card } from '@/components/atoms/Card/Card'
+import { LineChart, type ChartPoint } from '@/components/atoms/LineChart/LineChart'
 import { PillToggleGroup } from '@/components/molecules/PillToggleGroup/PillToggleGroup'
-import { SectionHeader } from '@/components/molecules/sectionHeader/SectionHeader'
+import { SectionHeader } from '@/components/molecules/SectionHeader/SectionHeader'
 import type { WeeklyVolumePoint } from '@/utils/weeklyVolume'
 
 const MAX_POINTS = 4

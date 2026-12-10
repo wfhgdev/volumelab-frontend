@@ -1,4 +1,4 @@
-import { PersonalBestDisplay } from '@/components/molecules/personalBestDisplay/PersonalBestDisplay'
+import { PersonalBestDisplay } from '@/components/molecules/PersonalBestDisplay/PersonalBestDisplay'
 import type { ExerciseType } from '@/types/catalog'
 import type { PersonalBestRecord } from '@/types/exerciseDetail'
 

@@ -8,11 +8,11 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { Card } from '@/components/atoms/card/Card'
-import { ChartTooltip } from '@/components/atoms/chartTooltip/ChartTooltip'
-import { LineChart, type ChartPoint } from '@/components/atoms/lineChart/LineChart'
+import { Card } from '@/components/atoms/Card/Card'
+import { ChartTooltip } from '@/components/atoms/ChartTooltip/ChartTooltip'
+import { LineChart, type ChartPoint } from '@/components/atoms/LineChart/LineChart'
 import { PillToggleGroup } from '@/components/molecules/PillToggleGroup/PillToggleGroup'
-import { SectionHeader } from '@/components/molecules/sectionHeader/SectionHeader'
+import { SectionHeader } from '@/components/molecules/SectionHeader/SectionHeader'
 import { normalizeSearchText } from '@/utils/catalogSearch'
 import { buildEmptyChartPoints } from '@/utils/periods'
 

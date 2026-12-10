@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import { Button } from '@/components/atoms/button/Button'
-import { Card } from '@/components/atoms/card/Card'
+import { Button } from '@/components/atoms/Button/Button'
+import { Card } from '@/components/atoms/Card/Card'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import {
   SegmentedControl,
   type SegmentedOption,
-} from '@/components/molecules/segmentedControl/SegmentedControl'
-import { SessionHeader } from '@/components/molecules/sessionHeader/SessionHeader'
+} from '@/components/molecules/SegmentedControl/SegmentedControl'
+import { SessionHeader } from '@/components/molecules/SessionHeader/SessionHeader'
 import { AddExerciseModal } from '@/components/organisms/AddExerciseModal/AddExerciseModal'
 import { EditSessionModal } from '@/components/organisms/EditSessionModal/EditSessionModal'
 import { ExerciseSetsCard } from '@/components/organisms/exerciseSetsCard/ExerciseSetsCard'

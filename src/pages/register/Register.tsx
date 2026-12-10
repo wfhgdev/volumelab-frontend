@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { Logo } from '@/components/atoms/Logo/Logo'
-import { TextLink } from '@/components/atoms/textLink/TextLink'
+import { TextLink } from '@/components/atoms/TextLink/TextLink'
 import { RegisterForm } from '@/components/organisms/registerForm/RegisterForm'
 import { AuthLayout } from '@/components/templates/authLayout/AuthLayout'
 import { PATHS } from '@/routes/paths'

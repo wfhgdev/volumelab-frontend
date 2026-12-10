@@ -1,6 +1,6 @@
 import { useState, type InputHTMLAttributes } from 'react'
-import { TextField } from '@/components/atoms/textField/TextField'
-import { FieldWrapper } from '@/components/molecules/fieldWrapper/FieldWrapper'
+import { TextField } from '@/components/atoms/TextField/TextField'
+import { FieldWrapper } from '@/components/molecules/FieldWrapper/FieldWrapper'
 
 type FormFieldProps = InputHTMLAttributes<HTMLInputElement> & {
   id: string

@@ -1,5 +1,5 @@
 import type { SelectHTMLAttributes } from 'react'
-import { UNDERLINE_FIELD_CLASSES } from '@/components/atoms/textField/TextField'
+import { UNDERLINE_FIELD_CLASSES } from '@/components/atoms/TextField/TextField'
 
 export type SelectOption = {
   value: string

@@ -1,8 +1,8 @@
 import { useNavigate } from 'react-router-dom'
-import { Button } from '@/components/atoms/button/Button'
-import { Card } from '@/components/atoms/card/Card'
+import { Button } from '@/components/atoms/Button/Button'
+import { Card } from '@/components/atoms/Card/Card'
 import { Logo } from '@/components/atoms/Logo/Logo'
-import { TextLink } from '@/components/atoms/textLink/TextLink'
+import { TextLink } from '@/components/atoms/TextLink/TextLink'
 import { AuthLayout } from '@/components/templates/authLayout/AuthLayout'
 import { PATHS } from '@/routes/paths'
 

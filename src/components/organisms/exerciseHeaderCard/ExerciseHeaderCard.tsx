@@ -1,5 +1,5 @@
-import { StarIcon } from '@/components/atoms/starIcon/StarIcon'
-import { StarRatingInput } from '@/components/molecules/starRatingInput/StarRatingInput'
+import { StarIcon } from '@/components/atoms/StarIcon/StarIcon'
+import { StarRatingInput } from '@/components/molecules/StarRatingInput/StarRatingInput'
 
 type ExerciseHeaderCardProps = {
   name: string

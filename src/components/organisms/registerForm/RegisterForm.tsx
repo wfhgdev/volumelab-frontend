@@ -1,7 +1,7 @@
 import { useState, type SubmitEvent } from 'react'
-import { Button } from '@/components/atoms/button/Button'
-import { FormField } from '@/components/molecules/formField/FormField'
-import { SelectFormField } from '@/components/molecules/selectFormField/SelectFormField'
+import { Button } from '@/components/atoms/Button/Button'
+import { FormField } from '@/components/molecules/FormField/FormField'
+import { SelectFormField } from '@/components/molecules/SelectFormField/SelectFormField'
 import { RegisterServiceError } from '@/utils/authErrors'
 import type { RegisterFieldErrors, RegisterFieldName, RegisterPayload } from '@/types/auth'
 import {

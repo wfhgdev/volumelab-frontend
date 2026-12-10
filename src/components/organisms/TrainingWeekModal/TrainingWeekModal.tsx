@@ -1,10 +1,10 @@
 import { useId, useMemo, useState, type FormEvent } from 'react'
-import { Button } from '@/components/atoms/button/Button'
+import { Button } from '@/components/atoms/Button/Button'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
-import type { SelectOption } from '@/components/atoms/selectField/SelectField'
-import { FormField } from '@/components/molecules/formField/FormField'
+import type { SelectOption } from '@/components/atoms/SelectField/SelectField'
+import { FormField } from '@/components/molecules/FormField/FormField'
 import { Modal } from '@/components/molecules/Modal/Modal'
-import { SelectFormField } from '@/components/molecules/selectFormField/SelectFormField'
+import { SelectFormField } from '@/components/molecules/SelectFormField/SelectFormField'
 import type {
   Mesocycle,
   TrainingWeek,

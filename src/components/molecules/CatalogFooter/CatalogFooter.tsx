@@ -1,4 +1,4 @@
-import { Button } from '@/components/atoms/button/Button'
+import { Button } from '@/components/atoms/Button/Button'
 import { QuotaCounter } from '@/components/atoms/QuotaCounter/QuotaCounter'
 
 export type CatalogFooterProps = {
