@@ -10,7 +10,7 @@ import { NavigationHeader } from '@/components/organisms/NavigationHeader/Naviga
 import { SearchBar } from '@/components/molecules/SearchBar/SearchBar'
 import { TabBar, type TabBarOption } from '@/components/molecules/TabBar/TabBar'
 import { ExerciseList } from '@/components/organisms/ExerciseList/ExerciseList'
-import { AppLayout } from '@/components/templates/appLayout/AppLayout'
+import { AppLayout } from '@/components/templates/AppLayout/AppLayout'
 import { useCatalog } from '@/hooks/useCatalog'
 import { PATHS } from '@/routes/paths'
 import { getCurrentUser } from '@/services/authService'

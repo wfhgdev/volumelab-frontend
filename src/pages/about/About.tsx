@@ -1,9 +1,9 @@
 import { Logo } from '@/components/atoms/Logo/Logo'
-import { Badge } from '@/components/atoms/badge/Badge'
-import { Card } from '@/components/atoms/card/Card'
-import { TextLink } from '@/components/atoms/textLink/TextLink'
+import { Badge } from '@/components/atoms/Badge/Badge'
+import { Card } from '@/components/atoms/Card/Card'
+import { TextLink } from '@/components/atoms/TextLink/TextLink'
 import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
-import { AppLayout } from '@/components/templates/appLayout/AppLayout'
+import { AppLayout } from '@/components/templates/AppLayout/AppLayout'
 
 const developmentTeam = [
   { name: 'Jesús González Gómez', profile: 'https://github.com/El-Jesule' },

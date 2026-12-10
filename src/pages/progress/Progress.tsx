@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
-import { AppLayout } from '@/components/templates/appLayout/AppLayout'
+import { AppLayout } from '@/components/templates/AppLayout/AppLayout'
 import { useAsyncResource } from '@/hooks/useAsyncResource'
 import { createWeightEntry, loadProgress, sortWeightHistory } from '@/services/progressService'
 import { buildWeeklyVolume } from '@/utils/weeklyVolume'
@@ -10,12 +10,12 @@ import {
   buildSetsByExercise, buildRepsByExercise, buildDurationByExercise,
   buildMuscleGroupSets, getMusclePeriodRange,
 } from '@/utils/weeklySets'
-import { TabSelector } from '@/components/molecules/tabSelector/TabSelector'
-import { RegisterWeightDialog } from '@/components/molecules/registerWeightDialog/RegisterWeightDialog'
-import { VolumeChartCard } from '@/components/organisms/volumeChartCard/VolumeChartCard'
-import { OneRmChartCard } from '@/components/organisms/oneRmChartCard/OneRmChartCard'
-import { MuscleSetsCard } from '@/components/organisms/muscleSetsCard/MuscleSetsCard'
-import { BodyWeightCard } from '@/components/organisms/bodyWeightCard/BodyWeightCard'
+import { TabSelector } from '@/components/molecules/TabSelector/TabSelector'
+import { RegisterWeightDialog } from '@/components/molecules/RegisterWeightDialog/RegisterWeightDialog'
+import { VolumeChartCard } from '@/components/organisms/VolumeChartCard/VolumeChartCard'
+import { OneRmChartCard } from '@/components/organisms/OneRmChartCard/OneRmChartCard'
+import { MuscleSetsCard } from '@/components/organisms/MuscleSetsCard/MuscleSetsCard'
+import { BodyWeightCard } from '@/components/organisms/BodyWeightCard/BodyWeightCard'
 import { PATHS } from '@/routes/paths'
 
 function LoadingState({ header }: { header: ReactNode }) {

@@ -1,6 +1,6 @@
 import { FilterChip } from '@/components/atoms/FilterChip/FilterChip'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
-import { ProgressBar } from '@/components/atoms/progressBar/ProgressBar'
+import { ProgressBar } from '@/components/atoms/ProgressBar/ProgressBar'
 import type { MuscleGroup, MuscleRole } from '@/types/catalog'
 import type { MuscleAssignmentInput } from '@/types/createExercise'
 import {

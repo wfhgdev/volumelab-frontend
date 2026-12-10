@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Button } from '@/components/atoms/button/Button'
-import { Card } from '@/components/atoms/card/Card'
-import { FormField } from '@/components/molecules/formField/FormField'
-import { SelectFormField } from '@/components/molecules/selectFormField/SelectFormField'
+import { Button } from '@/components/atoms/Button/Button'
+import { Card } from '@/components/atoms/Card/Card'
+import { FormField } from '@/components/molecules/FormField/FormField'
+import { SelectFormField } from '@/components/molecules/SelectFormField/SelectFormField'
 import type { AuthUser } from '@/types/auth'
 import {
   buildAccountProfileUpdate,

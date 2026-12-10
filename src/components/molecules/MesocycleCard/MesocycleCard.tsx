@@ -1,5 +1,5 @@
-import { Badge } from '@/components/atoms/badge/Badge'
-import { Card } from '@/components/atoms/card/Card'
+import { Badge } from '@/components/atoms/Badge/Badge'
+import { Card } from '@/components/atoms/Card/Card'
 import type { Mesocycle } from '@/types/training'
 import { formatSessionDate } from '@/utils/homeData'
 import { getMesocycleStatusLabel } from '@/utils/sessionMetadata'

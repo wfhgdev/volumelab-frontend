@@ -1,5 +1,5 @@
-import { Badge } from '@/components/atoms/badge/Badge'
-import { Card } from '@/components/atoms/card/Card'
+import { Badge } from '@/components/atoms/Badge/Badge'
+import { Card } from '@/components/atoms/Card/Card'
 import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import type { Mesocycle, TrainingWeek } from '@/types/training'
 import { formatSessionDateEs } from '@/utils/activeSession'

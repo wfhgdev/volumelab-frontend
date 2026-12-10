@@ -1,6 +1,6 @@
 import type { TextareaHTMLAttributes } from 'react'
 import { TextArea } from '@/components/atoms/TextArea/TextArea'
-import { FieldWrapper } from '@/components/molecules/fieldWrapper/FieldWrapper'
+import { FieldWrapper } from '@/components/molecules/FieldWrapper/FieldWrapper'
 
 type TextAreaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   id: string
