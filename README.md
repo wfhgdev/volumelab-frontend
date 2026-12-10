@@ -17,14 +17,14 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 > Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben. La fecha de «Última actualización» se muestra en hora de Madrid (`Europe/Madrid`, con CET/CEST según la época del año).
 
 <!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=feature%2Fsession-rir-and-comments)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 2.9 s |
+| **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.0 s |
 
-- **Rama:** `main` · **Commit:** [`a749f8c`](https://github.com/wfhgdev/volumelab-frontend/commit/a749f8c6b0b6eaef54c4dc8ddf11d67637acd909) · **Ejecución:** [#48525205797](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48525205797)
-- **Última actualización:** 10/12/2026 11:28 CET
+- **Rama:** `feature/session-rir-and-comments` · **Commit:** [`0c3d36a`](https://github.com/wfhgdev/volumelab-frontend/commit/0c3d36a51c49c1cddcbdd692f47c4539a53dd2fb) · **Ejecución:** [#48535718037](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48535718037)
+- **Última actualización:** 10/12/2026 12:28 CET
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
@@ -33,22 +33,22 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `accountProfile` | 4 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
-| `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
+| `activeSessionValidation` | 4 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
-| `catalogRequests` | 2 | 0 | 0 | 0 | 0.4 s |
+| `catalogRequests` | 2 | 0 | 0 | 0 | 0.3 s |
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
-| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.4 s |
+| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.3 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.6 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.4 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.3 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `pagination` | 3 | 0 | 0 | 0 | 0.0 s |
-| `progressRequests` | 3 | 0 | 0 | 0 | 0.3 s |
-| `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.7 s |
+| `progressRequests` | 3 | 0 | 0 | 0 | 0.2 s |
+| `saveSessionSets` | 4 | 0 | 0 | 0 | 0.0 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
