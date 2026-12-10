@@ -6,7 +6,10 @@ import { createDraftSetRow } from '../src/utils/activeSession.ts'
 import {
   countSavableRows,
   formatSaveAllNotice,
+  formatSaveSessionNotice,
+  hasObservationChanged,
   isRowSavable,
+  normalizeSessionObservation,
 } from '../src/utils/saveSessionSets.ts'
 
 const sampleWorkout: Workout = {
@@ -71,4 +74,27 @@ test('formatSaveAllNotice formats full, partial, and zero-saved messages', () =>
     formatSaveAllNotice(0, 2),
     'No se pudo guardar ninguna serie. Revisa las filas marcadas.',
   )
+})
+
+test('observation helpers normalize whitespace, detect edits, and format combined notices', () => {
+  assert.equal(normalizeSessionObservation('   '), null)
+  assert.equal(normalizeSessionObservation('  Buen ritmo  '), 'Buen ritmo')
+
+  assert.equal(hasObservationChanged('   ', null), false)
+  assert.equal(hasObservationChanged('Buen ritmo', 'Buen ritmo'), false)
+  assert.equal(hasObservationChanged('Buen ritmo', null), true)
+  assert.equal(hasObservationChanged('', 'Buen ritmo'), true)
+
+  assert.equal(formatSaveSessionNotice(0, 0, true), 'Comentarios guardados')
+  assert.equal(formatSaveSessionNotice(1, 0, true), '1 serie y comentarios guardados')
+  assert.equal(formatSaveSessionNotice(2, 0, true), '2 series y comentarios guardados')
+  assert.equal(
+    formatSaveSessionNotice(0, 1, true),
+    'Comentarios guardados · 1 fila incompleta sin guardar',
+  )
+  assert.equal(
+    formatSaveSessionNotice(2, 1, true),
+    '2 series y comentarios guardados · 1 fila incompleta sin guardar',
+  )
+  assert.equal(formatSaveSessionNotice(2, 0, false), '2 series guardadas')
 })
