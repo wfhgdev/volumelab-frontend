@@ -3,14 +3,15 @@ import { Button } from '@/components/atoms/button/Button'
 import { Card } from '@/components/atoms/card/Card'
 import { DeleteAccountButton } from '@/components/atoms/deleteAccountButton/DeleteAccountButton'
 import { Modal } from '@/components/molecules/Modal/Modal'
-import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
-import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
+import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
 import { AccountProfileForm } from '@/components/organisms/AccountProfileForm/AccountProfileForm'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
+import { useLogout } from '@/context/logoutContext'
 import { useAccount } from '@/hooks/useAccount'
 import { formatSessionDate } from '@/utils/homeData'
 
-export function Account({ onLogout }: { onLogout: () => void }) {
+export function Account() {
+  const onLogout = useLogout()
   const { user, isLoading, error, reload, operation, save, remove } = useAccount()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -29,9 +30,7 @@ export function Account({ onLogout }: { onLogout: () => void }) {
   return (
     <AppLayout
       mainClassName="gap-4 py-6"
-      header={<PageHeader title="Mi cuenta" leftAction={
-        <NavigationMenu onLogout={onLogout} />
-      } />}
+      header={<NavigationHeader title="Mi cuenta" />}
     >
       {isLoading && <p role="status" className="py-8 text-center text-sm text-muted">Cargando tu cuenta…</p>}
       {error && (
@@ -56,7 +55,7 @@ export function Account({ onLogout }: { onLogout: () => void }) {
             </dl>
           </Card>
           <AccountProfileForm user={user} onSave={save} isSaving={operation !== null} />
-          <Card>
+          <Card className="flex justify-center">
             <DeleteAccountButton disabled={operation !== null} onClick={() => {
               setDeleteError('')
               setConfirmDelete(true)

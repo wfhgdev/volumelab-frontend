@@ -10,7 +10,7 @@ import { getSessionPath } from '@/utils/sessionNavigation'
 import type { HomeData, Workout } from '@/types/home'
 import './Home.css'
 
-export function Home({ onLogout }: { onLogout: () => void }) {
+export function Home() {
   const [data, setData] = useState<HomeData | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
@@ -56,7 +56,7 @@ export function Home({ onLogout }: { onLogout: () => void }) {
 
   function openSearch() { setSearchError(''); setIsSearchLoading(true); setIsSearchOpen(true) }
 
-  return <AppLayout header={<HomeHeader name={data?.user.name} onSearch={openSearch} onLogout={onLogout} />} mainClassName="home-content">
+  return <AppLayout header={<HomeHeader name={data?.user.name} onSearch={openSearch} />} mainClassName="home-content">
     {!data && !error && <p role="status">Cargando tu inicio…</p>}
     {error && <div role="alert"><p>{error}</p><button className="home-action" type="button" onClick={() => { setError(''); setAttempt(attempt + 1) }}>Reintentar</button></div>}
     {data && <>

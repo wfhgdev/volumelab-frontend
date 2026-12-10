@@ -32,7 +32,7 @@ export type WeekWithMesocycle = {
   mesocycle: Mesocycle
 }
 
-export type SessionMetadataDraft = {
+type SessionMetadataDraft = {
   title: string
   sessionDate: string
   weekId: number | null

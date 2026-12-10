@@ -2,8 +2,7 @@ import { Logo } from '@/components/atoms/Logo/Logo'
 import { Badge } from '@/components/atoms/badge/Badge'
 import { Card } from '@/components/atoms/card/Card'
 import { TextLink } from '@/components/atoms/textLink/TextLink'
-import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
-import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
+import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
 
 const developmentTeam = [
@@ -14,10 +13,10 @@ const developmentTeam = [
   { name: 'Óscar Mauricio Mejía', profile: 'https://github.com/oscarmmejia' },
 ]
 
-export function About({ onLogout }: { onLogout: () => void }) {
+export function About() {
   return (
     <AppLayout
-      header={<PageHeader title="Acerca de" leftAction={<NavigationMenu onLogout={onLogout} />} />}
+      header={<NavigationHeader title="Acerca de" />}
       mainClassName="gap-4 py-6"
     >
       <Card className="space-y-4">

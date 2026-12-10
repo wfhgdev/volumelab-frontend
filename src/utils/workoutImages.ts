@@ -2,7 +2,7 @@ import type { AuthUser } from '@/types/auth'
 import type { Workout, WorkoutImageSlot } from '@/types/catalog'
 import type { WorkoutImageSelection } from '@/types/createExercise'
 
-export const ALLOWED_WORKOUT_IMAGE_TYPES = [
+const ALLOWED_WORKOUT_IMAGE_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
@@ -18,7 +18,7 @@ const WORKOUT_IMAGE_SLOT_LABELS: Record<WorkoutImageSlot, string> = {
   end: 'Posición final',
 }
 
-export type WorkoutImageFileLike = {
+type WorkoutImageFileLike = {
   type: string
   size: number
 }

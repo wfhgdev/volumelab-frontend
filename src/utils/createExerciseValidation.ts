@@ -11,17 +11,11 @@ import type {
 const MAX_NAME_LENGTH = 150
 const MAX_DESCRIPTION_LENGTH = 1000
 
-export const MUSCLE_ROLE_WEIGHT_PERCENT: Record<MuscleRole, number> = {
+const MUSCLE_ROLE_WEIGHT_PERCENT: Record<MuscleRole, number> = {
   PRIMARIO: 100,
   SECUNDARIO: 50,
   TERCIARIO: 10,
 }
-
-export const MUSCLE_ROLE_OPTIONS: ReadonlyArray<{ value: MuscleRole; label: string }> = [
-  { value: 'PRIMARIO', label: 'Primario (100%)' },
-  { value: 'SECUNDARIO', label: 'Secundario (50%)' },
-  { value: 'TERCIARIO', label: 'Terciario (10%)' },
-]
 
 export const INITIAL_CREATE_EXERCISE_VALUES: CreateExerciseFormValues = {
   name: '',

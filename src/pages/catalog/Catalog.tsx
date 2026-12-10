@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { Rating } from '@/components/atoms/Rating/Rating'
 import { CatalogFooter } from '@/components/molecules/CatalogFooter/CatalogFooter'
 import {
   FilterChipList,
   type FilterChipOption,
 } from '@/components/molecules/FilterChipList/FilterChipList'
-import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
-import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
+import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
 import { SearchBar } from '@/components/molecules/SearchBar/SearchBar'
 import { TabBar, type TabBarOption } from '@/components/molecules/TabBar/TabBar'
 import { ExerciseList } from '@/components/organisms/ExerciseList/ExerciseList'
@@ -19,7 +17,7 @@ import { getCurrentUser } from '@/services/authService'
 import { listWeightHistory } from '@/services/weightHistoryService'
 import { addExerciseToActiveSession, createWorkoutSession } from '@/services/workoutSessionService'
 import { getLatestBodyweightKg, getLocalTodayIsoDate } from '@/utils/activeSession'
-import { getSessionContext, getSessionPath, withSessionContext } from '@/utils/sessionNavigation'
+import { getSessionContext, getSessionPath, sessionEntryState, withSessionContext } from '@/utils/sessionNavigation'
 import type {
   CatalogTab,
   ExerciseCatalogItem,
@@ -162,11 +160,7 @@ type StatusNotice = {
   isError: boolean
 }
 
-type CatalogProps = {
-  onLogout: () => void
-}
-
-export function Catalog({ onLogout }: CatalogProps) {
+export function Catalog() {
   const navigate = useNavigate()
   const { search } = useLocation()
   const targetSessionId = getSessionContext(search)
@@ -289,7 +283,7 @@ export function Catalog({ onLogout }: CatalogProps) {
         week_id: null,
         current_bodyweight_kg: getLatestBodyweightKg(weights),
       })
-      navigate(getSessionPath(created.id))
+      navigate(getSessionPath(created.id), { state: sessionEntryState })
     } catch (error) {
       showStatusNotice(
         error instanceof Error ? error.message : 'No se pudo crear la sesión.',
@@ -323,37 +317,15 @@ export function Catalog({ onLogout }: CatalogProps) {
     : 'Buscar sesiones públicas…'
 
   const headerContent = (
-    <PageHeader
+    <NavigationHeader
       title="Catálogo"
-      leftAction={
-        <NavigationMenu onLogout={onLogout} />
-      }
-      rightAction={
-        <IconButton
-          ref={searchTriggerRef}
-          variant={isSearchOpen ? 'surface-accent' : 'surface'}
-          size="md"
-          ariaLabel={isSearchOpen ? 'Cerrar búsqueda' : searchLabel}
-          aria-expanded={isSearchOpen}
-          aria-controls="catalog-search-bar"
-          onClick={handleToggleSearch}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <line x1="20" y1="20" x2="16.65" y2="16.65" />
-          </svg>
-        </IconButton>
-      }
+      searchButtonRef={searchTriggerRef}
+      search={{
+        label: isSearchOpen ? 'Cerrar búsqueda' : searchLabel,
+        expanded: isSearchOpen,
+        controls: 'catalog-search-bar',
+        onClick: handleToggleSearch,
+      }}
     />
   )
 

@@ -6,9 +6,9 @@ import {
   sortMesocyclesForPicker,
 } from './sessionMetadata.ts'
 
-export type WeekLifecycleStatus = 'En curso' | 'Próxima' | 'Finalizada'
+type WeekLifecycleStatus = 'En curso' | 'Próxima' | 'Finalizada'
 
-export type TrainingWeekFormValues = {
+type TrainingWeekFormValues = {
   mesocycleId: string
   weekOrder: string
   startDate: string
@@ -17,7 +17,7 @@ export type TrainingWeekFormValues = {
 
 export type TrainingWeekFormErrors = Partial<Record<keyof TrainingWeekFormValues, string>>
 
-export type TrainingWeekValidationResult = {
+type TrainingWeekValidationResult = {
   isValid: boolean
   errors: TrainingWeekFormErrors
   parsedMesocycleId: number | null

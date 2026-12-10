@@ -1,6 +1,6 @@
-export type UserRole = 'ADMIN' | 'CLIENTE'
+type UserRole = 'ADMIN' | 'CLIENTE'
 
-export type UserStatus = 'ACTIVO' | 'BLOQUEADO'
+type UserStatus = 'ACTIVO' | 'BLOQUEADO'
 
 export type UserGender = 'HOMBRE' | 'MUJER' | 'PREFIERO NO DECIR'
 

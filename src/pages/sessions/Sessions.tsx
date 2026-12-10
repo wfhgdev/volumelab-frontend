@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Button } from '@/components/atoms/button/Button'
-import { IconButton } from '@/components/atoms/IconButton/IconButton'
 import { Card } from '@/components/atoms/card/Card'
-import { NavigationMenu } from '@/components/molecules/NavigationMenu/NavigationMenu'
-import { PageHeader } from '@/components/molecules/PageHeader/PageHeader'
+import { NavigationHeader } from '@/components/organisms/NavigationHeader/NavigationHeader'
 import { TabBar, type TabBarOption } from '@/components/molecules/TabBar/TabBar'
 import { SearchBar } from '@/components/molecules/SearchBar/SearchBar'
 import { AppLayout } from '@/components/templates/appLayout/AppLayout'
@@ -21,11 +19,7 @@ import {
   sortSessionsByDateDesc,
   type SessionVisibility,
 } from '@/utils/sessionList'
-import { getSessionPath } from '@/utils/sessionNavigation'
-
-type SessionsProps = {
-  onLogout: () => void
-}
+import { getSessionPath, sessionEntryState } from '@/utils/sessionNavigation'
 
 type VisibilityFilter = SessionVisibility
 
@@ -34,11 +28,7 @@ const VISIBILITY_TABS: ReadonlyArray<TabBarOption<VisibilityFilter>> = [
   { id: 'public', label: 'Públicas', controlsId: 'sessions-panel-public' },
 ]
 
-function getSessionDetailPath(sessionId: number): string {
-  return getSessionPath(sessionId)
-}
-
-export function Sessions({ onLogout }: SessionsProps) {
+export function Sessions() {
   const navigate = useNavigate()
   const searchTriggerRef = useRef<HTMLButtonElement>(null)
   const [sessions, setSessions] = useState<WorkoutSession[]>([])
@@ -125,7 +115,7 @@ export function Sessions({ onLogout }: SessionsProps) {
         week_id: null,
         current_bodyweight_kg: latestWeight,
       })
-      navigate(getSessionDetailPath(created.id))
+      navigate(getSessionPath(created.id), { state: sessionEntryState })
     } catch (err) {
       setCreateError(err instanceof Error ? err.message : 'No se pudo crear la sesión.')
     } finally {
@@ -134,37 +124,15 @@ export function Sessions({ onLogout }: SessionsProps) {
   }
 
   const header = (
-    <PageHeader
+    <NavigationHeader
       title="Sesiones"
-      leftAction={
-        <NavigationMenu onLogout={onLogout} />
-      }
-      rightAction={
-        <IconButton
-          ref={searchTriggerRef}
-          variant={isSearchOpen ? 'surface-accent' : 'surface'}
-          size="md"
-          ariaLabel={isSearchOpen ? 'Cerrar búsqueda' : 'Buscar sesiones'}
-          aria-expanded={isSearchOpen}
-          aria-controls="sessions-search-bar"
-          onClick={handleToggleSearch}
-        >
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="7" />
-            <line x1="20" y1="20" x2="16.65" y2="16.65" />
-          </svg>
-        </IconButton>
-      }
+      searchButtonRef={searchTriggerRef}
+      search={{
+        label: isSearchOpen ? 'Cerrar búsqueda' : 'Buscar sesiones',
+        expanded: isSearchOpen,
+        controls: 'sessions-search-bar',
+        onClick: handleToggleSearch,
+      }}
     />
   )
 
@@ -265,7 +233,7 @@ export function Sessions({ onLogout }: SessionsProps) {
               <li key={session.id}>
                 <button
                   type="button"
-                  onClick={() => navigate(getSessionDetailPath(session.id))}
+                  onClick={() => navigate(getSessionPath(session.id), { state: sessionEntryState })}
                   className="block w-full rounded-2xl border border-line bg-surface p-4 text-left transition-colors hover:border-accent-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-light"
                 >
                   <div className="flex items-start justify-between gap-3">

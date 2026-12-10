@@ -5,7 +5,7 @@ import {
   buildWeeklyOneRmByExercise,
 } from '../src/utils/weeklyOneRm.ts'
 import { addDays, localTodayKey } from '../src/utils/periods.ts'
-import type { WorkoutSession, WorkoutSet } from '../src/services/progressService.ts'
+import type { WorkoutSession, WorkoutSet } from '../src/types/progress.ts'
 
 type SessionOverrides = Partial<WorkoutSession> & Pick<WorkoutSession, 'id'>
 

@@ -11,7 +11,7 @@ export function localTodayKey(): string {
   return `${year}-${month}-${day}`
 }
 
-export function localCurrentWeekStartKey(): string {
+function localCurrentWeekStartKey(): string {
   const now = new Date()
   const date = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()))
   const weekday = date.getUTCDay()
@@ -43,7 +43,7 @@ export function addDays(dateKey: string, days: number): string {
   return date.toISOString().slice(0, 10)
 }
 
-export function enumerateDayKeys(start: string, end: string): string[] {
+function enumerateDayKeys(start: string, end: string): string[] {
   const keys: string[] = []
   let current = start
   for (let i = 0; i < 370 && current <= end; i += 1) {
@@ -53,7 +53,7 @@ export function enumerateDayKeys(start: string, end: string): string[] {
   return keys
 }
 
-export function enumerateWeekKeys(start: string, end: string): string[] {
+function enumerateWeekKeys(start: string, end: string): string[] {
   const keys: string[] = []
   let current = start
   for (let i = 0; i < 120 && current <= end; i += 1) {
@@ -72,7 +72,7 @@ export function getPeriodWindowKeys(period: Period, maxPoints: number): string[]
   return allKeys.slice(-maxPoints)
 }
 
-export type EmptyChartPoint = {
+type EmptyChartPoint = {
   value: number
   label: string
   valueLabel: string

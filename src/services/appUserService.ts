@@ -11,9 +11,5 @@ const appUserCrud = createCrudService<AppUser, AppUserCreate, AppUserUpdate, Pag
     remove: 'No se pudo eliminar el usuario.',
   },
 )
-
-export const listAppUsers = appUserCrud.list
-export const getAppUser = appUserCrud.getById
-export const createAppUser = appUserCrud.create
 export const updateAppUser = appUserCrud.update
 export const deleteAppUser = appUserCrud.remove

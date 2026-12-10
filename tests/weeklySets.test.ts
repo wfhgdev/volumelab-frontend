@@ -7,7 +7,7 @@ import {
   buildSetsByExercise,
 } from '../src/utils/weeklySets.ts'
 import { addDays, formatDayLabel, localTodayKey } from '../src/utils/periods.ts'
-import type { WorkoutSession, WorkoutSet } from '../src/services/progressService.ts'
+import type { WorkoutSession, WorkoutSet } from '../src/types/progress.ts'
 import type { MuscleGroup, MuscleWorkout } from '../src/types/catalog.ts'
 
 type SessionOverrides = Partial<WorkoutSession> & Pick<WorkoutSession, 'id'>

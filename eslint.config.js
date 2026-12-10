@@ -28,6 +28,10 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'no-console': 'error' },
+  },
   restrictLayers(
     ['src/components/atoms/**/*.{ts,tsx}'],
     ['**/molecules/**', '**/organisms/**', '**/templates/**', '**/pages/**', '**/hooks/**', '**/services/**'],

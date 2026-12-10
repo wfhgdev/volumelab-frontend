@@ -11,7 +11,7 @@ export function DeleteAccountButton({ onClick, disabled }: DeleteAccountButtonPr
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="flex w-full items-center gap-2 rounded-xl border border-danger bg-transparent px-4 py-3 text-left text-sm font-medium text-danger transition-colors enabled:hover:bg-danger enabled:hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:opacity-60"
+      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-danger bg-transparent px-4 py-2 text-center text-sm font-medium text-danger transition-colors enabled:hover:bg-danger enabled:hover:text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-danger disabled:opacity-60"
     >
       <TrashIcon />
       Eliminar cuenta

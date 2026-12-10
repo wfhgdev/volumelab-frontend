@@ -1,4 +1,4 @@
-import type { WorkoutSession, WorkoutSet } from '@/services/progressService'
+import type { WorkoutSession, WorkoutSet } from '@/types/progress'
 
 export type WeeklyVolumePoint = {
   weekStart: string

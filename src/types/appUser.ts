@@ -1,7 +1,7 @@
 import type { UserGender } from '@/types/auth'
 
-export type UserRole = 'ADMIN' | 'CLIENTE'
-export type UserStatus = 'ACTIVO' | 'BLOQUEADO'
+type UserRole = 'ADMIN' | 'CLIENTE'
+type UserStatus = 'ACTIVO' | 'BLOQUEADO'
 
 export type PaginationParams = {
   skip?: number

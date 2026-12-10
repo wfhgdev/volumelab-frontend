@@ -1,4 +1,4 @@
-import type { WorkoutSession, WorkoutSet } from '@/services/progressService'
+import type { WorkoutSession, WorkoutSet } from '@/types/progress'
 import {
   formatDayLabel,
   getDayKey,
@@ -16,8 +16,6 @@ export type OneRmPoint = {
   label: string
   value: number | null
 }
-
-export type WeeklyOneRmPoint = OneRmPoint & { weekStart: string }
 
 function buildMap(
   sessions: WorkoutSession[],

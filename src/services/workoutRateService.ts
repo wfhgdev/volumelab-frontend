@@ -1,38 +1,16 @@
 import type {
   WorkoutRate,
   WorkoutRateCreate,
-  WorkoutRateListParams,
-  WorkoutRateUpdate,
   WorkoutScore,
 } from '@/types/tracking'
 import api from './api'
 import {
-  createCrudService,
   getErrorStatus,
   runRequest,
   type RequestOptions,
 } from './serviceHelper'
 
 const BASE_PATH = '/workout-rates'
-
-const workoutRateCrud = createCrudService<
-  WorkoutRate,
-  WorkoutRateCreate,
-  WorkoutRateUpdate,
-  WorkoutRateListParams
->(BASE_PATH, {
-  list: 'No se pudieron obtener las valoraciones del ejercicio.',
-  get: 'No se pudo obtener la valoración del ejercicio.',
-  create: 'No se pudo registrar la valoración del ejercicio.',
-  update: 'No se pudo actualizar la valoración del ejercicio.',
-  remove: 'No se pudo eliminar la valoración del ejercicio.',
-})
-
-export const listWorkoutRates = workoutRateCrud.list
-export const getWorkoutRate = workoutRateCrud.getById
-export const createWorkoutRate = workoutRateCrud.create
-export const updateWorkoutRate = workoutRateCrud.update
-export const deleteWorkoutRate = workoutRateCrud.remove
 
 export function upsertWorkoutRate(payload: WorkoutRateCreate): Promise<WorkoutRate> {
   return runRequest<WorkoutRate>(
@@ -54,7 +32,7 @@ export function getWorkoutScore(
   )
 }
 
-export function getUserWorkoutRate(
+function getUserWorkoutRate(
   workoutId: number,
   userId: number,
   options?: RequestOptions,

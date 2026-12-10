@@ -1,7 +1,7 @@
 import type { PaginationParams } from '@/types/appUser'
 
 export type MesocycleStatus = 'PLANIFICADO' | 'ACTIVO' | 'FINALIZADO'
-export type SessionStatus = 'ABIERTO' | 'CERRADO'
+type SessionStatus = 'ABIERTO' | 'CERRADO'
 export type ExportFormat = 'csv' | 'xlsx'
 
 export type Mesocycle = {

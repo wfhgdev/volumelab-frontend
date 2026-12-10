@@ -20,7 +20,7 @@ import type { ExerciseCatalogItem } from '@/types/catalog'
 import type { ExportFormat } from '@/types/training'
 import { formatSessionDateEs } from '@/utils/activeSession'
 import { buildSessionExportFilename, downloadBlob } from '@/utils/sessionExport'
-import { getSessionPath, parseSessionId } from '@/utils/sessionNavigation'
+import { getSessionPath, parseSessionId, sessionEntryState } from '@/utils/sessionNavigation'
 
 const STATUS_NOTICE_DURATION_MS = 3500
 
@@ -45,6 +45,7 @@ export function ActiveSession() {
   const navigate = useNavigate()
   const { sessionId } = useParams<{ sessionId: string }>()
   const locationState = location.state as ActiveSessionLocationState | null
+  const fromApp = locationState?.fromApp === true
   const requestedSessionId = sessionId === undefined ? locationState?.sessionId : parseSessionId(sessionId) ?? 0
 
   const [isCloseDialogOpen, setIsCloseDialogOpen] = useState(false)
@@ -59,15 +60,15 @@ export function ActiveSession() {
 
   const handleConsumeLocationState = useCallback((resolvedSessionId: number) => {
     const destination = requestedSessionId === undefined ? location.pathname : getSessionPath(resolvedSessionId)
-    navigate(destination, { replace: true, state: null })
-  }, [location.pathname, navigate, requestedSessionId])
+    navigate(destination, { replace: true, state: fromApp ? sessionEntryState : null })
+  }, [fromApp, location.pathname, navigate, requestedSessionId])
 
   function handleBack() {
-    if (window.history.state?.idx > 0) {
+    if (fromApp) {
       navigate(-1)
       return
     }
-    navigate(PATHS.HOME)
+    navigate(PATHS.HOME, { replace: true })
   }
 
   const {

@@ -4,6 +4,8 @@ import type { WorkoutSet } from '../types/training.ts'
 
 type SessionAccess = { user_id: number; status: string; public: boolean }
 
+export const sessionEntryState = { fromApp: true } as const
+
 export function parseSessionId(value: string | undefined): number | null {
   if (!value || !/^[1-9]\d*$/.test(value)) return null
   const sessionId = Number(value)

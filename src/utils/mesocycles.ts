@@ -6,7 +6,7 @@ export const MESOCYCLE_STATUSES: readonly MesocycleStatus[] = ['PLANIFICADO', 'A
 
 export type MesocycleDraft = { name: string; startDate: string; endDate: string; status: string }
 export type MesocycleFormErrors = Partial<Record<keyof MesocycleDraft, string>>
-export type MesocycleSessionSummary = { session: WorkoutSession; exerciseCount: number; totalSets: number; completedSets: number }
+type MesocycleSessionSummary = { session: WorkoutSession; exerciseCount: number; totalSets: number; completedSets: number }
 
 export function filterMesocycles(mesocycles: readonly Mesocycle[], query: string): Mesocycle[] {
   const search = normalizeSearch(query)

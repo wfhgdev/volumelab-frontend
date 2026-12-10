@@ -22,7 +22,7 @@ type SetLike = {
   duration_second?: number | null
 }
 
-export type WeeklyPoint = { label: string; value: number }
+type WeeklyPoint = { label: string; value: number }
 
 type SessionInfo = { userId: number; dateKey: string; dayKey: string }
 
@@ -117,16 +117,6 @@ export function buildDurationByExercise(
     const seconds = set.duration_second
     return typeof seconds === 'number' && Number.isFinite(seconds) ? seconds : 0
   })
-}
-
-export function buildWeeklySetsByExercise(sessions: ReadonlyArray<SessionLike>, sets: ReadonlyArray<SetLike>, userId: number) {
-  return buildSetsByExercise(sessions, sets, userId, 'week')
-}
-export function buildWeeklyRepsByExercise(sessions: ReadonlyArray<SessionLike>, sets: ReadonlyArray<SetLike>, userId: number) {
-  return buildRepsByExercise(sessions, sets, userId, 'week')
-}
-export function buildWeeklyDurationByExercise(sessions: ReadonlyArray<SessionLike>, sets: ReadonlyArray<SetLike>, userId: number) {
-  return buildDurationByExercise(sessions, sets, userId, 'week')
 }
 
 export function getMusclePeriodRange(period: Period): { start: string; end: string; label: string } {
