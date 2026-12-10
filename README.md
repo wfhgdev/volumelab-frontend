@@ -17,14 +17,14 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 > Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben. La fecha de «Última actualización» se muestra en hora de Madrid (`Europe/Madrid`, con CET/CEST según la época del año).
 
 <!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=feature%2Fsession-rir-and-comments)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.0 s |
+| **✅ Correcto** | 104 | 104 | 0 | 0 | 0 | 2.9 s |
 
-- **Rama:** `feature/session-rir-and-comments` · **Commit:** [`0c3d36a`](https://github.com/wfhgdev/volumelab-frontend/commit/0c3d36a51c49c1cddcbdd692f47c4539a53dd2fb) · **Ejecución:** [#48535718037](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48535718037)
-- **Última actualización:** 10/12/2026 12:28 CET
+- **Rama:** `main` · **Commit:** [`a749f8c`](https://github.com/wfhgdev/volumelab-frontend/commit/a749f8c6b0b6eaef54c4dc8ddf11d67637acd909) · **Ejecución:** [#48525205797](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48525205797)
+- **Última actualización:** 10/12/2026 11:28 CET
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
@@ -33,22 +33,22 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `accountProfile` | 4 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
-| `activeSessionValidation` | 4 | 0 | 0 | 0 | 0.0 s |
+| `activeSessionValidation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
-| `catalogRequests` | 2 | 0 | 0 | 0 | 0.3 s |
+| `catalogRequests` | 2 | 0 | 0 | 0 | 0.4 s |
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
-| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.3 s |
+| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.4 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.3 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.6 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.4 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `pagination` | 3 | 0 | 0 | 0 | 0.0 s |
-| `progressRequests` | 3 | 0 | 0 | 0 | 0.2 s |
-| `saveSessionSets` | 4 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
+| `progressRequests` | 3 | 0 | 0 | 0 | 0.3 s |
+| `saveSessionSets` | 3 | 0 | 0 | 0 | 0.0 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.7 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
@@ -395,12 +395,17 @@ Las pruebas cubren la lógica pura de `src/utils/` y de composición de peticion
 
 ### Integración continua (GitHub Actions)
 
-El workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) se ejecuta en cada *push* a `main`, `master`, `feature/**` y `fix/**`, y en cada *pull request* hacia `main` / `master`:
+El workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) se ejecuta en cada *push* a `main`, `master`, `feature/**` y `fix/**`, y en cada *pull request* hacia `dev`, `main` y `master`. El job *Run Node Test Suite* ejecuta estos pasos en orden; si uno falla, los siguientes se omiten, salvo la subida del informe y la actualización del README, que solo se ejecutan si existe `test-results.xml` (es decir, si llegaron a correr las pruebas):
 
-1. Instala Node.js 22 y las dependencias (`npm ci`).
-2. Ejecuta `npm run test:ci`.
-3. Sube `test-results.xml` como *artifact*, aunque haya fallos.
-4. Solo en *push*, regenera la sección [Estado de los tests](#estado-de-los-tests) con [`.github/scripts/update_readme_tests.py`](.github/scripts/update_readme_tests.py) y hace un commit automático `docs: update test results summary [skip ci]` en la misma rama (el `[skip ci]` evita bucles).
+1. Instala Node.js 22 (con caché de npm) y las dependencias (`npm ci`).
+2. **Lint:** `npm run lint`.
+3. **Tipos:** `npm run typecheck`.
+4. **Build:** `npm run build` (comprueba tipos y genera `dist/`; el resultado no se despliega).
+5. **Pruebas:** `npm run test:ci`.
+6. Sube `test-results.xml` como *artifact*, aunque haya fallos.
+7. Solo en *push*, regenera la sección [Estado de los tests](#estado-de-los-tests) con [`.github/scripts/update_readme_tests.py`](.github/scripts/update_readme_tests.py) y hace un commit automático `docs: update test results summary [skip ci]` en la misma rama (el `[skip ci]` evita bucles). En los *pull requests* no se modifica el README.
+
+Una ejecución completa tarda unos 40 segundos.
 
 El informe lo genera [`.github/scripts/junitByFileReporter.mjs`](.github/scripts/junitByFileReporter.mjs). El reporter JUnit incluido en Node marca todos los casos con `classname="test"`, sin el archivo, y no permitiría el desglose por módulo; este los agrupa por nombre de archivo (`mesocycles.test.ts` → `mesocycles`).
 
@@ -422,7 +427,7 @@ python3 .github/scripts/update_readme_tests.py test-results.xml README.md
 
 - Al fusionar una rama de trabajo puede aparecer un conflicto en el bloque entre marcadores: quédate con cualquiera de las dos versiones, porque el siguiente *push* a `main` lo regenera.
 - Si `main` tiene protección de rama que impide el *push* del bot, hay que permitir a `github-actions[bot]` saltarse esa regla o cambiar a un flujo con Pull Request.
-- Las pruebas actuales no necesitan variables de entorno, ni siquiera `VITE_API_URL`. Si en el futuro hay pruebas o pasos de compilación que la necesiten, defínela en *Settings → Secrets and variables → Actions*.
+- Ni las pruebas ni el paso de *build* necesitan variables de entorno: sin `VITE_API_URL` la compilación usa la URL por defecto y su resultado no se publica. Si algún paso futuro la necesita, defínela en *Settings → Secrets and variables → Actions*.
 - La insignia apunta a `wfhgdev/volumelab-frontend` mientras no exista `GITHUB_REPOSITORY`; en Actions se toma del propio repositorio.
 
 ### Comprobaciones manuales recomendadas
@@ -433,10 +438,9 @@ Con una sesión real:
 - Carruseles, sección activa del menú, navegación por teclado, cierre con `Escape` y retorno del foco al cerrar la búsqueda.
 - Mesociclos: crear, buscar, abrir el detalle, cambiar de semana y eliminar (comprobando que las sesiones se conservan).
 - Semanas: crear, editar y eliminar.
-- Sesiones: crear, añadir ejercicios, guardar series y cerrar.
+- Sesiones: crear, añadir ejercicios, guardar series, exportar en CSV y en Excel, y cerrar.
 - Progreso: registro de peso y gráficas.
 - Mi cuenta: editar el perfil y comprobar los errores de validación; eliminar la cuenta con una cuenta de prueba.
-- Sesiones: exportar una sesión en CSV y en Excel.
 - Acerca de: enlaces del equipo y de RepDB.
 - Anchos de 320, 375 y 448 px, y marco móvil centrado en monitor.
 
@@ -480,15 +484,6 @@ Resumen de [`docs/codingStandards.md`](docs/codingStandards.md) (cumplimiento es
 
 - **Tamaño de funciones:** según una medición aproximada, 52 funciones o componentes superan las 60 líneas y 26 las 100. Los mayores son `useActiveSession` (≈780 líneas), `ExerciseDetail` (≈445), `ActiveSession` (≈425) y `useExerciseDetail` (≈330). Conviene dividirlos en hooks y subcomponentes de responsabilidad única, añadiendo antes pruebas de los hooks.
 - **Líneas muy largas:** hay muchas líneas JSX de más de 140 caracteres (por ejemplo en `MesocycleDetailModal`, `HomeSearch` y `Mesocycles`) que conviene dividir.
-- **Metadatos:** `package.json` mantiene el nombre `volumelab-atomic` y la versión `0.0.0`, mientras que «Acerca de» muestra la versión 1.0.0. Falta declarar `engines.node` (`>=22.18`).
-- **Guía de estándares:** `docs/codingStandards.md` pide carpetas de páginas «estrictamente en minúsculas», pero el proyecto usa `kebab-case` para nombres compuestos; conviene reflejarlo en la guía.
-- **Bundle:** las rutas se cargan de forma diferida. El chunk mayor es `Progress` (≈483 kB, por Recharts) y el principal ronda los 327 kB.
-
-**Calidad y CI**
-
-- El workflow solo ejecuta las pruebas: faltan `lint`, `typecheck` y `build`.
-- No hay pruebas de componentes ni de extremo a extremo.
-- El repositorio no incluye `vercel.json`: comprueba el *rewrite* SPA descrito en [Despliegue](#despliegue).
 
 ---
 
@@ -510,7 +505,7 @@ Resumen de [`docs/codingStandards.md`](docs/codingStandards.md) (cumplimiento es
 | Miembro | Rol |
 | --- | --- |
 | **Jesús González** | Scrum Master |
-| **William Hérnandez** | Product Owner |
+| **William Hernández** | Product Owner |
 | **Oscar Mauricio Mejía** | Developer |
 | **Moisés García** | Developer |
 | **Beatriz Iñiguez Cascales** | Developer |
