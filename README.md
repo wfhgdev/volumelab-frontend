@@ -21,10 +21,10 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.3 s |
+| **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.2 s |
 
-- **Rama:** `main` · **Commit:** [`a24d925`](https://github.com/wfhgdev/volumelab-frontend/commit/a24d92572aa87334250f5cfb4631daccd588d36a) · **Ejecución:** [#48543558153](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48543558153)
-- **Última actualización:** 10/12/2026 13:15 CET
+- **Rama:** `main` · **Commit:** [`901b0d7`](https://github.com/wfhgdev/volumelab-frontend/commit/901b0d7c196c55f8ce010aa30ae2bb6a3bc6ce4e) · **Ejecución:** [#48549315525](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48549315525)
+- **Última actualización:** 10/12/2026 13:48 CET
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
@@ -56,7 +56,7 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `trainingWeeks` | 6 | 0 | 0 | 0 | 0.0 s |
 | `weeklyOneRm` | 3 | 0 | 0 | 0 | 0.0 s |
 | `weeklySets` | 4 | 0 | 0 | 0 | 0.0 s |
-| `workoutImages` | 7 | 0 | 0 | 0 | 0.1 s |
+| `workoutImages` | 7 | 0 | 0 | 0 | 0.0 s |
 
 </details>
 <!-- TEST-RESULTS:END -->
