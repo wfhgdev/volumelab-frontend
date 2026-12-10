@@ -42,7 +42,12 @@ export function About({ onLogout }: { onLogout: () => void }) {
         <ul className="divide-y divide-divider">
           {developmentTeam.map(({ name, profile }) => (
             <li key={profile}>
-              <TextLink to={profile} className="flex min-h-11 items-center rounded-sm text-sm font-medium underline underline-offset-4">
+              <TextLink
+                to={profile}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-h-11 items-center rounded-sm text-sm font-medium underline underline-offset-4"
+              >
                 {name}
               </TextLink>
             </li>
@@ -53,8 +58,21 @@ export function About({ onLogout }: { onLogout: () => void }) {
       <footer className="mt-auto border-t border-divider pt-4 text-sm leading-relaxed text-muted">
         <p>
           El catálogo de ejercicios y grupos musculares se basa en los datos de{' '}
-          <TextLink to="https://repdb.co" className="underline underline-offset-4">RepDB (repdb.co)</TextLink>,{' '}
-          publicados en <TextLink to="https://github.com/RepDB/exercise-dataset" className="underline underline-offset-4">
+          <TextLink
+            to="https://repdb.co"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4"
+          >
+            RepDB (repdb.co)
+          </TextLink>,{' '}
+          publicados en{' '}
+          <TextLink
+            to="https://github.com/RepDB/exercise-dataset"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-4"
+          >
             RepDB Exercise Dataset
           </TextLink>.
         </p>
