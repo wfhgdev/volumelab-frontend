@@ -23,8 +23,8 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.3 s |
 
-- **Rama:** `main` · **Commit:** [`e23b511`](https://github.com/wfhgdev/volumelab-frontend/commit/e23b511d88ddaf30437cf1121ec1a7a75d9a2142) · **Ejecución:** [#48542336389](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48542336389)
-- **Última actualización:** 10/12/2026 13:08 CET
+- **Rama:** `main` · **Commit:** [`a24d925`](https://github.com/wfhgdev/volumelab-frontend/commit/a24d92572aa87334250f5cfb4631daccd588d36a) · **Ejecución:** [#48543558153](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48543558153)
+- **Última actualización:** 10/12/2026 13:15 CET
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
@@ -35,7 +35,7 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 4 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
-| `catalogRequests` | 2 | 0 | 0 | 0 | 0.4 s |
+| `catalogRequests` | 2 | 0 | 0 | 0 | 0.3 s |
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
@@ -56,7 +56,7 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `trainingWeeks` | 6 | 0 | 0 | 0 | 0.0 s |
 | `weeklyOneRm` | 3 | 0 | 0 | 0 | 0.0 s |
 | `weeklySets` | 4 | 0 | 0 | 0 | 0.0 s |
-| `workoutImages` | 7 | 0 | 0 | 0 | 0.0 s |
+| `workoutImages` | 7 | 0 | 0 | 0 | 0.1 s |
 
 </details>
 <!-- TEST-RESULTS:END -->
