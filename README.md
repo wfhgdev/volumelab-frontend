@@ -14,10 +14,10 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 ## Estado de los tests
 
-> Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben. La fecha de «Última actualización» se muestra en hora de Madrid (`Europe/Madrid`, con CET/CEST según la época del año).
+> Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben. La fecha de «Última actualización» se muestra en hora de Madrid (`Europe/Madrid`, con CET/CEST según la época del año).
 
 <!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![CI](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/ci.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -284,7 +284,8 @@ Muestra la versión de la aplicación, el equipo de desarrollo (con enlaces a su
 │   ├── scripts/
 │   │   ├── junitByFileReporter.mjs   # Reporter de node:test que emite JUnit XML agrupado por archivo
 │   │   └── update_readme_tests.py    # Reescribe la sección «Estado de los tests» del README
-│   └── workflows/tests.yml           # CI: pruebas, informe y actualización del README
+│   │   └── update_readme_quality.py  # Resúmenes de CodeQL y Lighthouse
+│   └── workflows/ci.yml              # CI: pruebas, CodeQL, Lighthouse e informe
 ├── docs/
 │   └── codingStandards.md      # Guía de estándares del equipo
 ├── public/                     # favicon.svg e icons.svg
@@ -395,28 +396,14 @@ Las pruebas cubren la lógica pura de `src/utils/` y de composición de peticion
 
 ### Integración continua (GitHub Actions)
 
-El workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) se ejecuta en cada *push* a `main`, `master`, `feature/**` y `fix/**`, y en cada *pull request* hacia `dev`, `main` y `master`. El job *Run Node Test Suite* ejecuta estos pasos en orden; si uno falla, los siguientes se omiten, salvo la subida del informe y la actualización del README, que solo se ejecutan si existe `test-results.xml` (es decir, si llegaron a correr las pruebas):
+El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada *push* a `main`, `master`, `feature/**` y `fix/**`, en cada *pull request* hacia `dev`, `main` y `master`, y los lunes. Tiene cuatro jobs:
 
-1. Instala Node.js 22 (con caché de npm) y las dependencias (`npm ci`).
-2. **Lint:** `npm run lint`.
-3. **Tipos:** `npm run typecheck`.
-4. **Build:** `npm run build` (comprueba tipos y genera `dist/`; el resultado no se despliega).
-5. **Pruebas:** `npm run test:ci`.
-6. Sube `test-results.xml` como *artifact*, aunque haya fallos.
-7. Solo en *push*, regenera la sección [Estado de los tests](#estado-de-los-tests) con [`.github/scripts/update_readme_tests.py`](.github/scripts/update_readme_tests.py) y hace un commit automático `docs: update test results summary [skip ci]` en la misma rama (el `[skip ci]` evita bucles). En los *pull requests* no se modifica el README.
+- `tests`: lint, comprobación de tipos, *build* y pruebas.
+- `lighthouse`: auditoría automática de accesibilidad de `/login` y `/register` (no certifica WCAG 2.2 AA).
+- `codeql`: análisis de seguridad del código.
+- `report`: solo en `main` y fuera de *pull requests*, actualiza los resúmenes del README en un único commit. Es el único job que puede escribir en el repositorio.
 
-Una ejecución completa tarda unos 40 segundos.
-
-El informe lo genera [`.github/scripts/junitByFileReporter.mjs`](.github/scripts/junitByFileReporter.mjs). El reporter JUnit incluido en Node marca todos los casos con `classname="test"`, sin el archivo, y no permitiría el desglose por módulo; este los agrupa por nombre de archivo (`mesocycles.test.ts` → `mesocycles`).
-
-La sección del README contiene, entre los marcadores `TEST-RESULTS:START` y `TEST-RESULTS:END` (escritos como comentarios HTML):
-
-- la insignia de GitHub Actions de la rama (`?branch=<rama>`);
-- la tabla de totales con el resultado (✅ Correcto / ❌ Con fallos), *passed*, *failed*, errores, *skipped* y duración;
-- rama, commit, enlace a la ejecución y fecha de actualización (en hora de Madrid);
-- un desplegable con el desglose por módulo de test.
-
-Si faltan los marcadores, el script termina con código 1 y el paso falla. Solo se reescribe la **primera** pareja de marcadores del archivo. Si el sistema no tiene la base de zonas horarias (por ejemplo, Windows sin el paquete `tzdata`), la fecha se muestra en UTC en lugar de fallar. Para regenerar la sección en local:
+Para regenerar la sección de tests en local:
 
 ```bash
 npm run test:ci
@@ -425,10 +412,7 @@ python3 .github/scripts/update_readme_tests.py test-results.xml README.md
 
 **Notas de uso**
 
-- Al fusionar una rama de trabajo puede aparecer un conflicto en el bloque entre marcadores: quédate con cualquiera de las dos versiones, porque el siguiente *push* a `main` lo regenera.
-- Si `main` tiene protección de rama que impide el *push* del bot, hay que permitir a `github-actions[bot]` saltarse esa regla o cambiar a un flujo con Pull Request.
-- Ni las pruebas ni el paso de *build* necesitan variables de entorno: sin `VITE_API_URL` la compilación usa la URL por defecto y su resultado no se publica. Si algún paso futuro la necesita, defínela en *Settings → Secrets and variables → Actions*.
-- La insignia apunta a `wfhgdev/volumelab-frontend` mientras no exista `GITHUB_REPOSITORY`; en Actions se toma del propio repositorio.
+- Si `main` tiene protección de rama, hay que permitir el *push* de `github-actions[bot]`.
 
 ### Comprobaciones manuales recomendadas
 
