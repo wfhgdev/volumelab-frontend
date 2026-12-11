@@ -23,8 +23,8 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.2 s |
 
-- **Rama:** `main` · **Commit:** [`901b0d7`](https://github.com/wfhgdev/volumelab-frontend/commit/901b0d7c196c55f8ce010aa30ae2bb6a3bc6ce4e) · **Ejecución:** [#48549315525](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48549315525)
-- **Última actualización:** 10/12/2026 13:48 CET
+- **Rama:** `main` · **Commit:** [`3836592`](https://github.com/wfhgdev/volumelab-frontend/commit/383659213b014208d9527e9582e442a6f2ad1b61) · **Ejecución:** [#48752321497](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48752321497)
+- **Última actualización:** 11/12/2026 10:15 CET
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
