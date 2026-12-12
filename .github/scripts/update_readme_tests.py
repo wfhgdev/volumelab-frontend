@@ -85,8 +85,8 @@ def build_block(modules, totals) -> str:
     commit = f"[`{sha[:7]}`]({server}/{repo}/commit/{sha})" if sha else "—"
 
     lines = [
-        f"[![Tests]({server}/{repo}/actions/workflows/tests.yml/badge.svg?branch={quote(branch, safe='')})]"
-        f"({server}/{repo}/actions/workflows/tests.yml)",
+        f"[![CI]({server}/{repo}/actions/workflows/ci.yml/badge.svg?branch={quote(branch, safe='')})]"
+        f"({server}/{repo}/actions/workflows/ci.yml)",
         "",
         "| Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",

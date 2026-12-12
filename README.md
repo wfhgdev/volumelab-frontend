@@ -14,17 +14,17 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 ## Estado de los tests
 
-> Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main`, `feature/**` y `fix/**` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben. La fecha de «Última actualización» se muestra en hora de Madrid (`Europe/Madrid`, con CET/CEST según la época del año).
+> Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben. La fecha de «Última actualización» se muestra en hora de Madrid (`Europe/Madrid`, con CET/CEST según la época del año).
 
 <!-- TEST-RESULTS:START -->
-[![Tests](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/tests.yml)
+[![CI](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/ci.yml/badge.svg?branch=feature%2Flighhouse-codeql)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/ci.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.2 s |
+| **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.6 s |
 
-- **Rama:** `main` · **Commit:** [`3836592`](https://github.com/wfhgdev/volumelab-frontend/commit/383659213b014208d9527e9582e442a6f2ad1b61) · **Ejecución:** [#48752321497](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48752321497)
-- **Última actualización:** 11/12/2026 10:15 CET
+- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`17788d5`](https://github.com/wfhgdev/volumelab-frontend/commit/17788d53669a0287c6f8f06702f2259be92b3a8d) · **Ejecución:** [#48951843896](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48951843896)
+- **Última actualización:** 12/12/2026 09:23 CET
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
@@ -35,13 +35,13 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 4 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
-| `catalogRequests` | 2 | 0 | 0 | 0 | 0.3 s |
+| `catalogRequests` | 2 | 0 | 0 | 0 | 0.4 s |
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
-| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.3 s |
+| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.4 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.4 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.5 s |
 | `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
@@ -60,6 +60,53 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 </details>
 <!-- TEST-RESULTS:END -->
+
+## Estado de accesibilidad (Lighthouse CI)
+
+<!-- LIGHTHOUSE:START -->
+> **¿Qué es?** [Lighthouse](https://developer.chrome.com/docs/lighthouse) es una herramienta de Google que abre la aplicación en un Chrome automático y la puntúa de 0 a 100 en rendimiento, accesibilidad, buenas prácticas y SEO. Aquí se ejecuta en cada cambio sobre las páginas públicas (`/login` y `/register`) y **la integración falla si la accesibilidad baja de 100**.
+>
+> **Límites:** solo detecta los fallos que una máquina puede comprobar (contraste, etiquetas, tamaño de los botones…). No sustituye la revisión manual con teclado y lector de pantalla, así que un 100 **no certifica por sí solo el cumplimiento de WCAG 2.2 AA**.
+
+**✅ Accesibilidad correcta**
+
+| Página | Accesibilidad | Rendimiento | Buenas prácticas | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| `/login` | **100** | 98 | 100 | 100 |
+| `/register` | **100** | 97 | 100 | 100 |
+
+| Página | Auditorías de accesibilidad superadas | Revisión manual pendiente | LCP | TBT | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/login` | 14 de 14 | 10 | 2.2 s | 10 ms | 0 |
+| `/register` | 21 de 21 | 10 | 2.4 s | 10 ms | 0 |
+
+<sub>LCP: tiempo hasta mostrar el contenido principal · TBT: tiempo que la página no responde · CLS: saltos visuales. Simulación de móvil con Lighthouse 12.6.1, 1 ejecución por página.</sub>
+
+- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`17788d5`](https://github.com/wfhgdev/volumelab-frontend/commit/17788d53669a0287c6f8f06702f2259be92b3a8d) · **Ejecución:** [ver](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48951843896)
+- **Última actualización:** 12/12/2026 09:23 CET
+<!-- LIGHTHOUSE:END -->
+
+## Estado de seguridad (CodeQL)
+
+<!-- CODEQL:START -->
+> **¿Qué es?** [CodeQL](https://codeql.github.com/) es el analizador de código de GitHub. Lee el código fuente sin ejecutarlo y busca patrones que suelen producir vulnerabilidades (XSS, inyecciones SQL, uso inseguro de datos del usuario, criptografía débil…).
+>
+> **Límites:** analiza el código de este repositorio, no la infraestructura ni el backend. El detalle de cualquier alerta se consulta en la pestaña *Security* de GitHub, no en este README.
+
+**✅ Sin hallazgos**
+
+| Críticas | Altas | Medias | Bajas | Sin severidad | Total |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0 | 0 | 0 | 0 | **0** |
+
+| Lenguaje | Archivos analizados | Reglas aplicadas | Versión de CodeQL |
+| --- | ---: | ---: | --- |
+| JavaScript / TypeScript | — | 87 | 2.27.6 |
+
+- **Alertas en GitHub:** [ver en Security](https://github.com/wfhgdev/volumelab-frontend/security/code-scanning)
+- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`17788d5`](https://github.com/wfhgdev/volumelab-frontend/commit/17788d53669a0287c6f8f06702f2259be92b3a8d) · **Ejecución:** [ver](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48951843896)
+- **Última actualización:** 12/12/2026 09:23 CET
+<!-- CODEQL:END -->
 
 ---
 
@@ -284,7 +331,8 @@ Muestra la versión de la aplicación, el equipo de desarrollo (con enlaces a su
 │   ├── scripts/
 │   │   ├── junitByFileReporter.mjs   # Reporter de node:test que emite JUnit XML agrupado por archivo
 │   │   └── update_readme_tests.py    # Reescribe la sección «Estado de los tests» del README
-│   └── workflows/tests.yml           # CI: pruebas, informe y actualización del README
+│   │   └── update_readme_quality.py  # Resúmenes de CodeQL y Lighthouse
+│   └── workflows/ci.yml              # CI: pruebas, CodeQL, Lighthouse e informe
 ├── docs/
 │   └── codingStandards.md      # Guía de estándares del equipo
 ├── public/                     # favicon.svg e icons.svg
@@ -395,28 +443,14 @@ Las pruebas cubren la lógica pura de `src/utils/` y de composición de peticion
 
 ### Integración continua (GitHub Actions)
 
-El workflow [`.github/workflows/tests.yml`](.github/workflows/tests.yml) se ejecuta en cada *push* a `main`, `master`, `feature/**` y `fix/**`, y en cada *pull request* hacia `dev`, `main` y `master`. El job *Run Node Test Suite* ejecuta estos pasos en orden; si uno falla, los siguientes se omiten, salvo la subida del informe y la actualización del README, que solo se ejecutan si existe `test-results.xml` (es decir, si llegaron a correr las pruebas):
+El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en cada *push* a `main`, `master`, `feature/**` y `fix/**`, en cada *pull request* hacia `dev`, `main` y `master`, y los lunes. Tiene cuatro jobs:
 
-1. Instala Node.js 22 (con caché de npm) y las dependencias (`npm ci`).
-2. **Lint:** `npm run lint`.
-3. **Tipos:** `npm run typecheck`.
-4. **Build:** `npm run build` (comprueba tipos y genera `dist/`; el resultado no se despliega).
-5. **Pruebas:** `npm run test:ci`.
-6. Sube `test-results.xml` como *artifact*, aunque haya fallos.
-7. Solo en *push*, regenera la sección [Estado de los tests](#estado-de-los-tests) con [`.github/scripts/update_readme_tests.py`](.github/scripts/update_readme_tests.py) y hace un commit automático `docs: update test results summary [skip ci]` en la misma rama (el `[skip ci]` evita bucles). En los *pull requests* no se modifica el README.
+- `tests`: lint, comprobación de tipos, *build* y pruebas.
+- `lighthouse`: auditoría automática de accesibilidad de `/login` y `/register` (no certifica WCAG 2.2 AA).
+- `codeql`: análisis de seguridad del código.
+- `report`: solo en `main` y fuera de *pull requests*, actualiza los resúmenes del README en un único commit. Es el único job que puede escribir en el repositorio.
 
-Una ejecución completa tarda unos 40 segundos.
-
-El informe lo genera [`.github/scripts/junitByFileReporter.mjs`](.github/scripts/junitByFileReporter.mjs). El reporter JUnit incluido en Node marca todos los casos con `classname="test"`, sin el archivo, y no permitiría el desglose por módulo; este los agrupa por nombre de archivo (`mesocycles.test.ts` → `mesocycles`).
-
-La sección del README contiene, entre los marcadores `TEST-RESULTS:START` y `TEST-RESULTS:END` (escritos como comentarios HTML):
-
-- la insignia de GitHub Actions de la rama (`?branch=<rama>`);
-- la tabla de totales con el resultado (✅ Correcto / ❌ Con fallos), *passed*, *failed*, errores, *skipped* y duración;
-- rama, commit, enlace a la ejecución y fecha de actualización (en hora de Madrid);
-- un desplegable con el desglose por módulo de test.
-
-Si faltan los marcadores, el script termina con código 1 y el paso falla. Solo se reescribe la **primera** pareja de marcadores del archivo. Si el sistema no tiene la base de zonas horarias (por ejemplo, Windows sin el paquete `tzdata`), la fecha se muestra en UTC en lugar de fallar. Para regenerar la sección en local:
+Para regenerar la sección de tests en local:
 
 ```bash
 npm run test:ci
@@ -425,10 +459,7 @@ python3 .github/scripts/update_readme_tests.py test-results.xml README.md
 
 **Notas de uso**
 
-- Al fusionar una rama de trabajo puede aparecer un conflicto en el bloque entre marcadores: quédate con cualquiera de las dos versiones, porque el siguiente *push* a `main` lo regenera.
-- Si `main` tiene protección de rama que impide el *push* del bot, hay que permitir a `github-actions[bot]` saltarse esa regla o cambiar a un flujo con Pull Request.
-- Ni las pruebas ni el paso de *build* necesitan variables de entorno: sin `VITE_API_URL` la compilación usa la URL por defecto y su resultado no se publica. Si algún paso futuro la necesita, defínela en *Settings → Secrets and variables → Actions*.
-- La insignia apunta a `wfhgdev/volumelab-frontend` mientras no exista `GITHUB_REPOSITORY`; en Actions se toma del propio repositorio.
+- Si `main` tiene protección de rama, hay que permitir el *push* de `github-actions[bot]`.
 
 ### Comprobaciones manuales recomendadas
 

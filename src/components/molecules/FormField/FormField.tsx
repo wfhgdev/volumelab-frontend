@@ -54,7 +54,7 @@ export function FormField({
             onClick={() => setIsPasswordVisible((prev) => !prev)}
             aria-label={isPasswordVisible ? `Ocultar ${label.toLowerCase()}` : `Mostrar ${label.toLowerCase()}`}
             aria-pressed={isPasswordVisible}
-            className="absolute right-0 top-1/2 -translate-y-1/2 pb-2 text-placeholder transition-colors hover:text-accent-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-light"
+            className="absolute right-0 top-1/2 flex min-w-6 -translate-y-1/2 justify-center pb-2 text-placeholder transition-colors hover:text-accent-light focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-light"
           >
             {isPasswordVisible ? (
               <svg
