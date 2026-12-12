@@ -21,10 +21,10 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.9 s |
+| **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 1.9 s |
 
-- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`1b02f46`](https://github.com/wfhgdev/volumelab-frontend/commit/1b02f46b6c0e7f35e438fc54d17a1667863a0c2d) · **Ejecución:** [#48945358776](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48945358776)
-- **Última actualización:** 12/12/2026 08:09 CET
+- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`d92d939`](https://github.com/wfhgdev/volumelab-frontend/commit/d92d939c3e1d2f129b25ee08351e05003738a5ea) · **Ejecución:** [#48949930940](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48949930940)
+- **Última actualización:** 12/12/2026 09:01 CET
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
@@ -35,20 +35,20 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 4 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
-| `catalogRequests` | 2 | 0 | 0 | 0 | 0.4 s |
+| `catalogRequests` | 2 | 0 | 0 | 0 | 0.3 s |
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
-| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.4 s |
+| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.3 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.5 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.4 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.3 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.2 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `pagination` | 3 | 0 | 0 | 0 | 0.0 s |
-| `progressRequests` | 3 | 0 | 0 | 0 | 0.3 s |
+| `progressRequests` | 3 | 0 | 0 | 0 | 0.2 s |
 | `saveSessionSets` | 4 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.7 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.5 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
@@ -64,28 +64,49 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 ## Estado de accesibilidad (Lighthouse CI)
 
 <!-- LIGHTHOUSE:START -->
-**✅ Correcto**
+> **¿Qué es?** [Lighthouse](https://developer.chrome.com/docs/lighthouse) es una herramienta de Google que abre la aplicación en un Chrome automático y la puntúa de 0 a 100 en rendimiento, accesibilidad, buenas prácticas y SEO. Aquí se ejecuta en cada cambio sobre las páginas públicas (`/login` y `/register`) y **la integración falla si la accesibilidad baja de 100**.
+>
+> **Límites:** solo detecta los fallos que una máquina puede comprobar (contraste, etiquetas, tamaño de los botones…). No sustituye la revisión manual con teclado y lector de pantalla, así que un 100 **no certifica por sí solo el cumplimiento de WCAG 2.2 AA**.
 
-| Página | Accesibilidad | Auditorías fallidas |
-| --- | ---: | --- |
-| `/login` | 100 | Ninguna |
-| `/register` | 100 | Ninguna |
+**✅ Accesibilidad correcta**
 
-> Auditoría automática: no certifica por sí sola el cumplimiento de WCAG 2.2 AA.
+| Página | Accesibilidad | Rendimiento | Buenas prácticas | SEO |
+| --- | ---: | ---: | ---: | ---: |
+| `/login` | **100** | 96 | 100 | 83 |
+| `/register` | **100** | 97 | 100 | 83 |
 
-- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`1b02f46`](https://github.com/wfhgdev/volumelab-frontend/commit/1b02f46b6c0e7f35e438fc54d17a1667863a0c2d) · **Ejecución:** [ver](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48945358776)
-- **Última actualización:** 12/12/2026 08:09 CET
+| Página | Auditorías de accesibilidad superadas | Revisión manual pendiente | LCP | TBT | CLS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/login` | 14 de 14 | 10 | 2.3 s | 100 ms | 0 |
+| `/register` | 21 de 21 | 10 | 2.4 s | 50 ms | 0 |
+
+<sub>LCP: tiempo hasta mostrar el contenido principal · TBT: tiempo que la página no responde · CLS: saltos visuales. Simulación de móvil con Lighthouse 12.6.1, 1 ejecución por página.</sub>
+
+- **Auditorías no superadas fuera de accesibilidad:** SEO (`meta-description`, `robots-txt`)
+- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`d92d939`](https://github.com/wfhgdev/volumelab-frontend/commit/d92d939c3e1d2f129b25ee08351e05003738a5ea) · **Ejecución:** [ver](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48949930940)
+- **Última actualización:** 12/12/2026 09:01 CET
 <!-- LIGHTHOUSE:END -->
 
 ## Estado de seguridad (CodeQL)
 
 <!-- CODEQL:START -->
-| Resultado | Total | Críticas | Altas | Medias | Bajas | Sin severidad |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Sin hallazgos** | 0 | 0 | 0 | 0 | 0 | 0 |
+> **¿Qué es?** [CodeQL](https://codeql.github.com/) es el analizador de código de GitHub. Lee el código fuente sin ejecutarlo y busca patrones que suelen producir vulnerabilidades (XSS, inyecciones SQL, uso inseguro de datos del usuario, criptografía débil…).
+>
+> **Límites:** analiza el código de este repositorio, no la infraestructura ni el backend. El detalle de cualquier alerta se consulta en la pestaña *Security* de GitHub, no en este README.
 
-- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`1b02f46`](https://github.com/wfhgdev/volumelab-frontend/commit/1b02f46b6c0e7f35e438fc54d17a1667863a0c2d) · **Ejecución:** [ver](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48945358776)
-- **Última actualización:** 12/12/2026 08:09 CET
+**✅ Sin hallazgos**
+
+| Críticas | Altas | Medias | Bajas | Sin severidad | Total |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0 | 0 | 0 | 0 | **0** |
+
+| Lenguaje | Archivos analizados | Reglas aplicadas | Versión de CodeQL |
+| --- | ---: | ---: | --- |
+| JavaScript / TypeScript | — | 87 | 2.27.6 |
+
+- **Alertas en GitHub:** [ver en Security](https://github.com/wfhgdev/volumelab-frontend/security/code-scanning)
+- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`d92d939`](https://github.com/wfhgdev/volumelab-frontend/commit/d92d939c3e1d2f129b25ee08351e05003738a5ea) · **Ejecución:** [ver](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48949930940)
+- **Última actualización:** 12/12/2026 09:01 CET
 <!-- CODEQL:END -->
 
 ---
