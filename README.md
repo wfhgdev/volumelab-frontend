@@ -17,14 +17,14 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 > Esta sección se **actualiza automáticamente** al finalizar cada ejecución de GitHub Actions sobre `main` (ver [Integración continua](#integración-continua-github-actions)). No la edites a mano: los cambios entre los marcadores se sobrescriben. La fecha de «Última actualización» se muestra en hora de Madrid (`Europe/Madrid`, con CET/CEST según la época del año).
 
 <!-- TEST-RESULTS:START -->
-[![CI](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/ci.yml)
+[![CI](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/ci.yml/badge.svg?branch=feature%2Flighhouse-codeql)](https://github.com/wfhgdev/volumelab-frontend/actions/workflows/ci.yml)
 
 | Resultado | Total | ✅ Passed | ❌ Failed | 💥 Errores | ⏭️ Skipped | ⏱️ Duración |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.2 s |
+| **✅ Correcto** | 106 | 106 | 0 | 0 | 0 | 2.9 s |
 
-- **Rama:** `main` · **Commit:** [`3836592`](https://github.com/wfhgdev/volumelab-frontend/commit/383659213b014208d9527e9582e442a6f2ad1b61) · **Ejecución:** [#48752321497](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48752321497)
-- **Última actualización:** 11/12/2026 10:15 CET
+- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`1b02f46`](https://github.com/wfhgdev/volumelab-frontend/commit/1b02f46b6c0e7f35e438fc54d17a1667863a0c2d) · **Ejecución:** [#48945358776](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48945358776)
+- **Última actualización:** 12/12/2026 08:09 CET
 
 <details>
 <summary><strong>Resultados por módulo de test (26)</strong></summary>
@@ -35,20 +35,20 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 | `activeSessionOrder` | 3 | 0 | 0 | 0 | 0.0 s |
 | `activeSessionValidation` | 4 | 0 | 0 | 0 | 0.0 s |
 | `authErrors` | 4 | 0 | 0 | 0 | 0.0 s |
-| `catalogRequests` | 2 | 0 | 0 | 0 | 0.3 s |
+| `catalogRequests` | 2 | 0 | 0 | 0 | 0.4 s |
 | `catalogSearch` | 3 | 0 | 0 | 0 | 0.0 s |
 | `createExerciseValidation` | 5 | 0 | 0 | 0 | 0.0 s |
 | `exerciseDetail` | 4 | 0 | 0 | 0 | 0.0 s |
-| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.3 s |
+| `exerciseDetailRequests` | 1 | 0 | 0 | 0 | 0.4 s |
 | `homeData` | 6 | 0 | 0 | 0 | 0.0 s |
-| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.4 s |
-| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.3 s |
+| `mesocycleDashboard` | 3 | 0 | 0 | 0 | 0.5 s |
+| `mesocycleRequests` | 5 | 0 | 0 | 0 | 0.4 s |
 | `mesocycles` | 7 | 0 | 0 | 0 | 0.0 s |
 | `navigation` | 3 | 0 | 0 | 0 | 0.0 s |
 | `pagination` | 3 | 0 | 0 | 0 | 0.0 s |
-| `progressRequests` | 3 | 0 | 0 | 0 | 0.2 s |
+| `progressRequests` | 3 | 0 | 0 | 0 | 0.3 s |
 | `saveSessionSets` | 4 | 0 | 0 | 0 | 0.0 s |
-| `sessionDetails` | 4 | 0 | 0 | 0 | 0.6 s |
+| `sessionDetails` | 4 | 0 | 0 | 0 | 0.7 s |
 | `sessionExport` | 3 | 0 | 0 | 0 | 0.0 s |
 | `sessionList` | 4 | 0 | 0 | 0 | 0.0 s |
 | `sessionMetadata` | 6 | 0 | 0 | 0 | 0.0 s |
@@ -60,6 +60,33 @@ Consume la API REST del repositorio [`wfhgdev/volumelab-backend`](https://github
 
 </details>
 <!-- TEST-RESULTS:END -->
+
+## Estado de accesibilidad (Lighthouse CI)
+
+<!-- LIGHTHOUSE:START -->
+**✅ Correcto**
+
+| Página | Accesibilidad | Auditorías fallidas |
+| --- | ---: | --- |
+| `/login` | 100 | Ninguna |
+| `/register` | 100 | Ninguna |
+
+> Auditoría automática: no certifica por sí sola el cumplimiento de WCAG 2.2 AA.
+
+- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`1b02f46`](https://github.com/wfhgdev/volumelab-frontend/commit/1b02f46b6c0e7f35e438fc54d17a1667863a0c2d) · **Ejecución:** [ver](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48945358776)
+- **Última actualización:** 12/12/2026 08:09 CET
+<!-- LIGHTHOUSE:END -->
+
+## Estado de seguridad (CodeQL)
+
+<!-- CODEQL:START -->
+| Resultado | Total | Críticas | Altas | Medias | Bajas | Sin severidad |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **✅ Sin hallazgos** | 0 | 0 | 0 | 0 | 0 | 0 |
+
+- **Rama:** `feature/lighhouse-codeql` · **Commit:** [`1b02f46`](https://github.com/wfhgdev/volumelab-frontend/commit/1b02f46b6c0e7f35e438fc54d17a1667863a0c2d) · **Ejecución:** [ver](https://github.com/wfhgdev/volumelab-frontend/actions/runs/48945358776)
+- **Última actualización:** 12/12/2026 08:09 CET
+<!-- CODEQL:END -->
 
 ---
 
